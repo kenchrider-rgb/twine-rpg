@@ -19,9 +19,10 @@ jobs:
         run: |
           mkdir -p tweego/storyformats
           curl -sL https://github.com/tmedwards/tweego/releases/download/v2.1.1/tweego-2.1.1-linux-x64.zip -o tweego.zip
-          unzip -q tweego.zip -d tweego
+          unzip -qo tweego.zip -d tweego
+          rm -rf tweego/storyformats/sugarcube-2
           curl -sL https://github.com/tmedwards/sugarcube-2/releases/download/v2.37.3/sugarcube-2.37.3-for-twine-2.1-local.zip -o sugarcube.zip
-          unzip -q sugarcube.zip -d tweego/storyformats
+          unzip -qo sugarcube.zip -d tweego/storyformats
           chmod +x tweego/tweego
 
       - name: Compile Twine project
