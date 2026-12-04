@@ -1,0 +1,252 @@
+:: Tavern_Main {"position":"650,200","size":"100,100"}
+<<nobr>>
+<h2>The Rusty Anchor — Common Room</h2>
+A low hearth crackles against the far wall, filling the room with the smell of roasted onions, spilled ale, and damp wool. Behind the scarred oak counter, innkeeper Marta polishes clay tankards.
+
+<<if _tavernMsg>>
+  <div style="margin: 10px 0; padding: 8px; border-left: 3px solid #ffb74d; background: rgba(255,183,77,0.08);">
+    _tavernMsg
+  </div>
+<</if>>
+
+<hr style="border-color: #333; margin: 12px 0;">
+<b>Actions:</b><br><br>
+
+• <<link "Speak with Innkeeper Marta (5 min)">>
+    <<advanceTime 5>>
+    <<goto "NPC_Marta">>
+  <</link>><br>
+
+• <<link "Buy a Hot Meal & Water at the Counter — 6 coins (15 min)">>
+    <<if $money >= 6>>
+      <<set $money -= 6>>
+      <<set $hunger = Math.clamp($hunger + 55, 0, 100)>>
+      <<set $thirst = Math.clamp($thirst + 50, 0, 100)>>
+      <<set $bladder = Math.clamp($bladder + 20, 0, 100)>>
+      <<set $stamina = Math.clamp($stamina + 15, 0, $maxStamina)>>
+      <<set $stats.social.itemsBought += 1>>
+      <<run window.gainDisciplineXP("mind", 8)>>
+      <<advanceTime 15>>
+      <<set _tavernMsg = "You finish a bowl of thick stew and a pitcher of cold well water. Warmth returns to your limbs.">>
+      <<goto "Tavern_Main">>
+    <<else>>
+      <<set _tavernMsg = "You check your pouch — you don't have 6 coins.">>
+      <<goto "Tavern_Main">>
+    <</if>>
+  <</link>><br>
+
+• <<link "Use the Tavern Privy (5 min)">>
+    <<set $bladder = 0>>
+    <<advanceTime 5>>
+    <<set _tavernMsg = "You relieve yourself in the outhouse behind the tavern.">>
+    <<goto "Tavern_Main">>
+  <</link>><br>
+
+• <<link "⚗️ Use Hearth & Alchemy Workbench (Craft Potions & Traps)">>
+    <<goto "Crafting_Station">>
+  <</link>><br>
+
+• <<if $hasInnRoom>>
+    <<link "Go Upstairs to Your Rented Room (0 min)">>
+      <<goto "Tavern_Room">>
+    <</link>>
+  <<else>>
+    <span style="color: #777;">Upstairs Rooms (Locked — Rent a room from Marta)</span>
+  <</if>><br>
+
+<br>
+• <<link "Step Outside to Central Square (5 min)">>
+    <<advanceTime 5>>
+    <<goto "Town_Square">>
+  <</link>>
+<</nobr>>
+
+
+:: NPC_Marta {"position":"800,200","size":"100,100"}
+<<nobr>>
+<h2>Innkeeper Marta</h2>
+Marta leans her elbows on the counter, sizing you up with sharp, tired eyes.
+<<if $hygiene <= 25>>
+  <p><i>"By the saints, you reek of garbage and dried blood. Keep off the upholstered benches until you wash,"</i> she mutters.</p>
+<<else>>
+  <p><i>"Coin on the wood gets you stew, ale, or a dry mattress upstairs. What'll it be?"</i></p>
+<</if>>
+
+<<if _martaReply>>
+  <div style="margin: 10px 0; padding: 8px; border-left: 3px solid #90caf9; background: rgba(144,202,249,0.08);">
+    _martaReply
+  </div>
+<</if>>
+
+<hr style="border-color: #333; margin: 12px 0;">
+<b>Dialogue (0 min per topic):</b><br><br>
+
+• <<link "Rent a room for the night (15 coins)">>
+    <<if $hasInnRoom>>
+      <<set _martaReply = '"You already have the key to Room 3 until tomorrow morning."'>>
+    <<elseif $money >= 15>>
+      <<set $money -= 15>>
+      <<set $hasInnRoom = true>>
+      <<set $innRoomPaidDay = $gameDay>>
+      <<set $stats.social.itemsBought += 1>>
+      <<run window.gainDisciplineXP("mind", 8)>>
+      <<run window.checkPassives()>>
+      <<set _martaReply = 'Marta slides an iron key across the oak. "Room 3 at the top of the stairs. Comes with a washbasin."'>>
+    <<else>>
+      <<set _martaReply = '"No credit in Oakhaven. Come back when you have 15 coins."'>>
+    <</if>>
+    <<goto "NPC_Marta">>
+  <</link>><br>
+
+• <<if !$hasInnRoom>>
+    <<link "[Charisma 7] Haggle for a cheaper room (10 coins)">>
+      <<if window.skillCheck("charisma", 7)>>
+        <<if $money >= 10>>
+          <<set $money -= 10>>
+          <<set $hasInnRoom = true>>
+          <<set $innRoomPaidDay = $gameDay>>
+          <<set $stats.social.successfulHaggles += 1>>
+          <<set $stats.social.persuasions += 1>>
+          <<run window.gainDisciplineXP("mind", 20)>>
+          <<set _martaReply = 'Marta sighs and waves a hand. "Fine, ten coins. Don\'t tell the other lodgers."'>>
+        <<else>>
+          <<set _martaReply = "She agrees to 10 coins, but you don't even have that much.">>
+        <</if>>
+      <<else>>
+        <<set _martaReply = 'Marta scoffs. "Save your silver tongue for someone else. Fifteen coins, not a copper less."'>>
+      <</if>>
+      <<goto "NPC_Marta">>
+    <</link>><br>
+  <</if>>
+
+• <<link "Ask about the orc raids & forest blight">>
+    <<set _martaReply = '"Orc warbands are moving toward Black Crag, and worse—hunters say pulsing red flesh-growths are spreading in the woods."'>>
+    <<goto "NPC_Marta">>
+  <</link>><br>
+
+<br>
+• <<link "Step back to the Common Room (0 min)">>
+    <<goto "Tavern_Main">>
+  <</link>>
+<</nobr>>
+
+
+:: Tavern_Room {"position":"800,325","size":"100,100"}
+<<nobr>>
+<h2>The Rusty Anchor — Room 3</h2>
+A small, drafty chamber with a straw-stuffed mattress, a shuttered window, and a ceramic washbasin filled with clean water.
+
+<<if _roomMsg>>
+  <div style="margin: 10px 0; padding: 8px; border-left: 3px solid #ba68c8; background: rgba(186,104,200,0.08);">
+    _roomMsg
+  </div>
+<</if>>
+
+<hr style="border-color: #333; margin: 12px 0;">
+<b>Room Actions:</b><br><br>
+
+• <<link "Sleep for 7 hours (420 min — Full Rest)">>
+    <<advanceTime 420 true>>
+    <<run window.gainDisciplineXP("body", 15)>>
+    <<set _roomMsg = "You sleep deeply beneath the heavy wool blanket, waking refreshed as time marches on.">>
+    <<goto "Tavern_Room">>
+  <</link>><br>
+
+• <<link "Take a short nap (60 min)">>
+    <<advanceTime 60 true>>
+    <<set _roomMsg = "You doze off for an hour, taking the edge off your exhaustion.">>
+    <<goto "Tavern_Room">>
+  <</link>><br>
+
+• <<link "Wash thoroughly in the basin (15 min)">>
+    <<set $hygiene = 100>>
+    <<advanceTime 15>>
+    <<set _roomMsg = "You scrub away all sweat, grime, and dried blood. You feel completely clean.">>
+    <<goto "Tavern_Room">>
+  <</link>><br>
+
+• <<if $arousal >= 30>>
+    <<link "Relieve your pent-up arousal privately (15 min)">>
+      <<set $arousal = 0>>
+      <<set $stats.adult.orgasmCount += 1>>
+      <<set $lewdness = Math.clamp($lewdness + 2, 0, 100)>>
+      <<run window.gainDisciplineXP("lust", 15)>>
+      <<advanceTime 15>>
+      <<set _roomMsg = "You lock the door and take care of your overwhelming tension, leaving your mind clear again.">>
+      <<goto "Tavern_Room">>
+    <</link>><br>
+  <</if>>
+
+<br>
+• <<link "Return downstairs to Common Room (0 min)">>
+    <<goto "Tavern_Main">>
+  <</link>>
+<</nobr>>
+
+
+:: Crafting_Station {"position":"950,200","size":"100,100"}
+<<nobr>>
+<h2>⚗️ Hearth &amp; Alchemy Workbench</h2>
+<p style="font-size: 0.85em; color: #b0bec5;">
+  Brew tonics over the embers or assemble traps and improvised gear from scavenged scrap.
+</p>
+
+<<if _craftMsg>>
+  <div style="margin: 10px 0; padding: 8px; border-left: 3px solid #66bb6a; background: rgba(102,187,106,0.1);">
+    _craftMsg
+  </div>
+<</if>>
+
+<div style="margin-bottom: 10px; padding: 8px; border: 1px solid #37474f; border-radius: 6px; font-size: 0.85em;">
+  <b>Equipped Gear:</b>
+  Weapon: <span style="color: #90caf9;"><<print ($gear && $gear.weapon ? window.ItemDB[$gear.weapon].name : "None")>></span> |
+  Armor: <span style="color: #90caf9;"><<print ($gear && $gear.armor ? window.ItemDB[$gear.armor].name : "None")>></span>
+</div>
+
+<<set _recKeys = Object.keys(window.RecipeDB)>>
+<<for _i = 0; _i < _recKeys.length; _i++>>
+  <<set _rId = _recKeys[_i]>>
+  <<set _rec = window.RecipeDB[_rId]>>
+  <<set _outItem = window.ItemDB[_rec.output.id]>>
+  <<set _hasSkillReq = (!_rec.reqSkill || window.hasSkill(_rec.reqSkill))>>
+  <<set _canCraft = window.canCraftRecipe(_rId)>>
+
+  <fieldset style="margin-bottom: 10px; border-radius: 6px; border-color: <<print (_canCraft ? '#66bb6a' : '#455a64')>>;">
+    <legend><b>_outItem.icon _rec.name (x_rec.output.qty)</b></legend>
+    <div style="font-size: 0.85em; margin-bottom: 6px;">_outItem.desc</div>
+
+    <div style="font-size: 0.8em; color: #cfd8dc; margin-bottom: 6px;">
+      <b>Materials:</b>
+      <<set _ingKeys = Object.keys(_rec.ingredients)>>
+      <<for _j = 0; _j < _ingKeys.length; _j++>>
+        <<set _matId = _ingKeys[_j]>>
+        <<set _need = _rec.ingredients[_matId]>>
+        <<set _have = ($inventory[_matId] || 0)>>
+        <<set _matName = window.ItemDB[_matId].name>>
+        <span style="color: <<print (_have >= _need ? '#81c784' : '#ef9a9a')>>;">
+          _matName (_have/_need)
+        </span><<if _j < _ingKeys.length - 1>>, <</if>>
+      <</for>>
+    </div>
+
+    <<if !_hasSkillReq>>
+      <span style="font-size: 0.8em; color: #ffb74d;">
+        🔒 Requires Skill: <b><<print window.SkillDB[_rec.reqSkill].name>></b>
+      </span>
+    <<elseif _canCraft>>
+      <<capture _rId>>
+        <<button "Craft / Brew (15 min)">>
+          <<advanceTime 15>>
+          <<set _craftMsg = window.craftRecipe(_rId)>>
+          <<goto "Crafting_Station">>
+        <</button>>
+      <</capture>>
+    <<else>>
+      <span style="font-size: 0.8em; color: #90a4ae;"><i>Insufficient materials</i></span>
+    <</if>>
+  </fieldset>
+<</for>>
+
+<br>
+• <<link "Back to Common Room">><<goto "Tavern_Main">><</link>>
+<</nobr>>

@@ -1,0 +1,12 @@
+:: StoryTitle
+Тест
+
+
+:: StoryData
+{
+  "ifid": "87D22B4D-8584-4F91-9223-6C08238274B5",
+  "format": "SugarCube",
+  "format-version": "2.37.3",
+  "start": "Prologue",
+  "zoom": 0.6
+}

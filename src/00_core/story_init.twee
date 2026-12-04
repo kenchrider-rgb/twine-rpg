@@ -1,0 +1,197 @@
+:: StoryInit {"position":"100,400","size":"100,100"}
+/* --- CHARACTER IDENTITY, ANATOMY & CURRENCY --- */
+<<set $playerName = "Traveler">>
+<<set $age = 20>>
+<<set $gender = "Male">>
+<<set $body = {
+  penis: true,
+  vagina: false,
+  breasts: "flat",   /* "flat" | "small" | "medium" | "large" */
+  anus: true
+}>>
+<<set $money = 50>>
+
+/* --- BASE ATTRIBUTES --- */
+<<set $strength = 5>>
+<<set $agility = 5>>
+<<set $intelligence = 5>>
+<<set $charisma = 5>>
+
+/* --- CORE SURVIVAL & RESOURCE STATS --- */
+<<set $health = 100>>
+<<set $maxHealth = 100>>
+
+<<set $mana = 100>>
+<<set $maxMana = 100>>
+
+<<set $stamina = 100>>
+<<set $maxStamina = 100>>
+
+/* Need Stats (0 = empty/desperate, 100 = fully satisfied) */
+<<set $hunger = 100>>
+<<set $thirst = 100>>
+<<set $sleep = 100>>
+<<set $hygiene = 100>>
+
+/* Bladder (0 = fine, 100 = urgent need to use bathroom) */
+<<set $bladder = 0>>
+
+/* Arousal, Pain, Lewdness & Parasite/World Corruption (0-100) */
+<<set $arousal = 0>>
+<<set $maxArousal = 100>>
+<<set $pain = 0>>
+<<set $lewdness = 0>>
+<<set $parasiteLoad = 0>>
+<<set $worldFleshCorruption = 5>>
+
+/* --- CLOTHING LAYERS (DoL-style exposure tracking) --- */
+<<set $clothes = {
+  upper: "dressed",   /* "dressed" | "displaced" | "stripped" */
+  lower: "dressed",   /* "dressed" | "displaced" | "stripped" */
+  under: "dressed"    /* "dressed" | "displaced" | "stripped" */
+}>>
+
+/* --- TIME, WORLD STATE & NARRATIVE ALERTS --- */
+<<set $timeInMinutes = 480>> /* Starts at Day 1, 08:00 */
+<<set $gameDay = 1>>
+<<set $gameHour = 8>>
+<<set $gameMinute = 0>>
+<<set $dayPhase = "Day">>
+<<set $statusAlerts = []>>
+<<set $perkAlerts = []>>
+<<set $inCombat = false>>
+<<set $combat = null>>
+<<set $scavengedToday = {}>>
+
+/* --- WORLD FLAGS & INVENTORY --- */
+<<set $hasInnRoom = false>>
+<<set $innRoomPaidDay = 0>>
+<<set $inventory = {
+  "waterskin": 1,
+  "bread": 2,
+  "bandage": 1
+}>>
+<<set $gear = {
+  weapon: null,
+  armor: null
+}>>
+
+/* --- 6 DISCIPLINES PROGRESSION (XP, Levels, Dynamic Skill Tree State) --- */
+<<set $disciplines = {
+  lust:     { level: 1, xp: 0, nextXp: 100 },
+  survival: { level: 1, xp: 0, nextXp: 100 },
+  soul:     { level: 1, xp: 0, nextXp: 100 },
+  craft:    { level: 1, xp: 0, nextXp: 100 },
+  body:     { level: 1, xp: 0, nextXp: 100 },
+  mind:     { level: 1, xp: 0, nextXp: 100 }
+}>>
+<<set $unlockedSkills = []>>
+<<set $activeDiscTab = "survival">>
+<<set $selectedSkill = "srv_t1_scav">>
+
+/* --- UNLOCKED LEGACY PASSIVES ARRAY --- */
+<<set $passives = []>>
+
+/* --- CATEGORIZED TRACKING & COUNTERS STATS ($stats) --- */
+<<set $stats = {
+
+  /* 1. COMBAT CATEGORY */
+  combat: {
+    hitsTaken: 0,
+    damageTaken: 0,
+    attacksMade: 0,
+    combatsWon: 0,
+    dodges: 0,
+    criticalHits: 0,
+    kills: 0
+  },
+
+  /* 2. SURVIVAL, FORAGING & SCAVENGING CATEGORY */
+  survival: {
+    exhaustionCount: 0,
+    starvationCount: 0,
+    dehydrationCount: 0,
+    injuriesTreated: 0,
+    mealsCooked: 0,
+    nightsInWild: 0,
+    spotsScavenged: 0,
+    herbsGathered: 0,
+    trapsSet: 0
+  },
+
+  /* 3. CRAFTING & ALCHEMY CATEGORY */
+  craft: {
+    potionsBrewed: 0,
+    itemsCrafted: 0,
+    gearRepaired: 0
+  },
+
+  /* 4. TRAUMA & PHYSICAL HARSHNESS CATEGORY */
+  trauma: {
+    scarsAcquired: 0,
+    torturesEndured: 0,
+    nearDeathEvents: 0,
+    poisoningsSurvived: 0,
+    brokenBones: 0
+  },
+
+  /* 5. ADULT, LEWDNESS & EXHIBITIONISM CATEGORY */
+  adult: {
+    sexCount: 0,
+    orgasmCount: 0,
+    submissionCount: 0,
+    dominationCount: 0,
+    creampiesReceived: 0,
+    publicExposures: 0,
+    nightExposedWalks: 0,
+    seductionsUsed: 0
+  },
+
+  /* 6. MORALITY & SANITY CATEGORY */
+  morality: {
+    innocentsKilled: 0,
+    corpseDesecrations: 0,
+    torturesCommitted: 0,
+    sanityLossEvents: 0,
+    cruelChoices: 0
+  },
+
+  /* 7. FAITH & HOLY DEVOTION CATEGORY */
+  faith: {
+    prayersOffered: 0,
+    sacredOfferings: 0,
+    divineMiracles: 0,
+    holyVowsKept: 0,
+    hereticsPurged: 0
+  },
+
+  /* 8. DEMONOLOGY & CORRUPTION CATEGORY */
+  corruption: {
+    darkPactsMade: 0,
+    bloodMagicCast: 0,
+    spellsCast: 0,
+    sacrificesOffered: 0,
+    mutationsGained: 0,
+    corruptionLevel: 0
+  },
+
+  /* 9. CRIME & SHADOWS CATEGORY */
+  crime: {
+    locksPicked: 0,
+    pocketsPicked: 0,
+    stolenValue: 0,
+    bountiesAccrued: 0,
+    jailEscapes: 0
+  },
+
+  /* 10. SOCIAL & COMMERCE CATEGORY */
+  social: {
+    itemsBought: 0,
+    itemsSold: 0,
+    successfulHaggles: 0,
+    persuasions: 0,
+    intimidations: 0,
+    bribesPaid: 0
+  }
+
+}>>

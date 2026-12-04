@@ -1,0 +1,370 @@
+:: Disciplines {"position":"225,300","size":"100,100"}
+<<nobr>>
+<h2 style="margin-bottom: 6px;">🌲 Disciplines & Mastery Trees</h2>
+
+<<if _discMsg>>
+  <div style="margin: 8px 0; padding: 8px; border-left: 3px solid #66bb6a; background: rgba(102,187,106,0.1);">
+    _discMsg
+  </div>
+<</if>>
+
+<!-- 1. DYNAMIC SCROLLABLE DISCIPLINE TABS -->
+<div class="disc-tabs">
+  <<set _tabOrder = Object.keys(window.DisciplineDB)>>
+  <<for _t = 0; _t < _tabOrder.length; _t++>>
+    <<set _dKey = _tabOrder[_t]>>
+    <<set _dMeta = window.DisciplineDB[_dKey]>>
+    <<set _dProg = $disciplines[_dKey]>>
+    <<set _isAct = ($activeDiscTab is _dKey)>>
+    <<capture _dKey>>
+      <button @class="'disc-tab-btn ' + (_isAct ? 'active' : '')" @style="'border-color:' + _dMeta.color" onclick="window.selectDisciplineTab(this.getAttribute('data-dkey'))" @data-dkey="_dKey">
+        _dMeta.icon _dMeta.shortName<br>
+        <span style="font-size: 0.75em; opacity: 0.85;">Lv._dProg.level</span>
+      </button>
+    <</capture>>
+  <</for>>
+</div>
+
+<<set _curKey = $activeDiscTab>>
+<<set _curMeta = window.DisciplineDB[_curKey]>>
+<<set _curProg = $disciplines[_curKey]>>
+<<set _colCount = _curMeta.branches.length>>
+
+<!-- ACTIVE DISCIPLINE HEADER & XP BAR -->
+<div class="combat-panel" style="margin-top: 8px;">
+  <div style="display: flex; justify-content: space-between; align-items: center;">
+    <b @style="'color:' + _curMeta.color + '; font-size: 1.05em;'">_curMeta.icon _curMeta.name — Level _curProg.level</b>
+    <span style="font-size: 0.8em; color: #cfd8dc;">XP: _curProg.xp / _curProg.nextXp</span>
+  </div>
+  <progress @max="_curProg.nextXp" @value="_curProg.xp" @style="'width: 100%; height: 6px; margin: 5px 0; accent-color:' + _curMeta.color"></progress>
+  <div style="font-size: 0.8em; color: #b0bec5;">_curMeta.desc</div>
+</div>
+
+<!-- 2. DYNAMIC N-COLUMN SKILL TREE -->
+<div class="tree-wrapper">
+  <!-- Column Sub-Branch Headers -->
+  <div class="tree-headers" @style="'grid-template-columns: repeat(' + _colCount + ', minmax(92px, 1fr));'">
+    <<for _h = 0; _h < _colCount; _h++>>
+      <div>_curMeta.branches[_h]</div>
+    <</for>>
+  </div>
+
+  <!-- Tier 1 to MaxTier Rows -->
+  <<set _maxTier = _curMeta.maxTier || 2>>
+  <<for _tier = 1; _tier <= _maxTier; _tier++>>
+    <<if _tier > 1>>
+      <div class="tree-connectors" @style="'grid-template-columns: repeat(' + _colCount + ', minmax(92px, 1fr));'">
+        <<for _cn = 0; _cn < _colCount; _cn++>>
+          <div class="conn-line">│</div>
+        <</for>>
+      </div>
+    <</if>>
+    <div class="tree-row" @style="'grid-template-columns: repeat(' + _colCount + ', minmax(92px, 1fr));'">
+      <<for _col = 0; _col < _colCount; _col++>>
+        <<set _node = window.getSkillNode(_curKey, _tier, _col)>>
+        <<if _node>>
+          <<set _state = window.getSkillState(_node.id)>>
+          <<set _selClass = ($selectedSkill is _node.id) ? " selected-node" : "">>
+          <<capture _node>>
+            <div @class="'skill-node state-' + _state + _selClass" onclick="window.selectSkillNode(this.getAttribute('data-sid'))" @data-sid="_node.id">
+              <div class="node-icon">_node.icon</div>
+              <div class="node-title">_node.name</div>
+              <div class="node-badge">
+                <<if _state is "unlocked">>✓ Awakened
+                <<elseif _state is "available">>★ Ready!
+                <<elseif _state is "partial">>⏳ Action Req
+                <<elseif _state is "secret_locked">>☣️ Sealed
+                <<else>>🔒 Lv._node.reqLevel<</if>>
+              </div>
+            </div>
+          <</capture>>
+        <</if>>
+      <</for>>
+    </div>
+  <</for>>
+</div>
+
+<!-- 3. BOTTOM INSPECTOR PANEL (Tap-to-Inspect for Mobile & Desktop) -->
+<<set _insp = window.SkillDB[$selectedSkill]>>
+<<if !_insp || _insp.discipline isnot _curKey>>
+  <<set _insp = window.getFirstSkillInDiscipline(_curKey)>>
+  <<set $selectedSkill = _insp.id>>
+<</if>>
+<<set _inspState = window.getSkillState(_insp.id)>>
+<<set _curCount = window.getStatCounterValue(_insp.statPath)>>
+
+<div class="inspector-panel">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+    <b style="font-size: 1.05em; color: #fff;">_insp.icon _insp.name</b>
+    <span class="skill-type-tag">_insp.typeLabel</span>
+  </div>
+  <div style="font-size: 0.85em; color: #cfd8dc; margin-bottom: 8px;">_insp.desc</div>
+
+  <div style="font-size: 0.82em; background: rgba(0,0,0,0.25); padding: 6px 8px; border-radius: 4px; margin-bottom: 8px;">
+    <div>
+      <<if _curProg.level >= _insp.reqLevel>>
+        <span style="color: #66bb6a;">✓ Discipline Level: _curProg.level / _insp.reqLevel</span>
+      <<else>>
+        <span style="color: #ef5350;">✗ Discipline Level: _curProg.level / _insp.reqLevel</span>
+      <</if>>
+    </div>
+    <div>
+      <<if _curCount >= _insp.reqCount>>
+        <span style="color: #66bb6a;">✓ _insp.reqLabel: _curCount / _insp.reqCount</span>
+      <<else>>
+        <span style="color: #ffb74d;">⏳ _insp.reqLabel: _curCount / _insp.reqCount</span>
+      <</if>>
+    </div>
+    <<if _insp.parent>>
+      <<set _pSkill = window.SkillDB[_insp.parent]>>
+      <div>
+        <<if window.hasSkill(_insp.parent)>>
+          <span style="color: #66bb6a;">✓ Prerequisite: _pSkill.name</span>
+        <<else>>
+          <span style="color: #ef5350;">✗ Prerequisite: _pSkill.name</span>
+        <</if>>
+      </div>
+    <</if>>
+  </div>
+
+  <<if _inspState is "unlocked">>
+    <div style="color: #66bb6a; font-weight: bold; font-size: 0.85em;">✓ This skill is awakened and active.</div>
+  <<elseif _inspState is "available">>
+    <<button "✨ Awaken Skill">>
+      <<set _discMsg = window.unlockSkill(_insp.id)>>
+      <<goto "Disciplines">>
+    <</button>>
+  <<else>>
+    <span style="font-size: 0.8em; color: #90a4ae;"><i>Fulfill all requirements above to awaken this skill.</i></span>
+  <</if>>
+</div>
+
+<!-- 4. CONTEXTUAL DISCIPLINE STATISTICS & ATTRIBUTES -->
+<fieldset style="margin-top: 12px; border-color: #444; border-radius: 6px; font-size: 0.82em;">
+  <legend style="color: #90caf9;"><b>📊 _curMeta.name — Related Statistics</b></legend>
+  <<print window.renderDisciplineStats(_curKey)>>
+</fieldset>
+
+<fieldset style="margin-top: 10px; border-color: #444; border-radius: 6px; font-size: 0.82em;">
+  <legend style="color: #90caf9;"><b>🧬 Effective Attributes & Anatomy</b></legend>
+  • <b>STR:</b> <<print window.getStat("strength")>> |
+  <b>AGI:</b> <<print window.getStat("agility")>> |
+  <b>INT:</b> <<print window.getStat("intelligence")>> |
+  <b>CHA:</b> <<print window.getStat("charisma")>><br>
+  • <b>Lewdness:</b> $lewdness% | <b>Corruption:</b> $stats.corruption.corruptionLevel | <b>Parasites:</b> $parasiteLoad%<br>
+  • <b>Anatomy:</b> <<print ($body.penis ? "Penis " : "")>><<print ($body.vagina ? "Vagina " : "")>>(Breasts: $body.breasts)
+</fieldset>
+
+<br>
+<<button "Back to Game">>
+  <<set _discMsg = "">>
+  <<goto "Town_Square">>
+<</button>>
+<</nobr>>
+
+
+:: Inventory {"position":"225,200","size":"100,100"}
+<<nobr>>
+<h1>🎒 Inventory & Supplies</h1>
+
+<<if _invMsg>>
+  <div style="margin: 10px 0; padding: 8px; border-left: 3px solid #66bb6a; background: rgba(102,187,106,0.08);">
+    _invMsg
+  </div>
+<</if>>
+
+<fieldset style="margin-bottom: 12px; border-radius: 6px; border-color: #90caf9;">
+  <legend><b>⚔️ Equipped Gear</b></legend>
+  <b>Weapon:</b>
+  <<if $gear && $gear.weapon>>
+    <<print window.ItemDB[$gear.weapon].icon + " " + window.ItemDB[$gear.weapon].name>>
+    <<button "Unequip">>
+      <<run window.addItem($gear.weapon, 1)>>
+      <<set $gear.weapon = null>>
+      <<set _invMsg = "Unequipped weapon.">>
+      <<goto "Inventory">>
+    <</button>>
+  <<else>>
+    <span style="color: #90a4ae;">None</span>
+  <</if>>
+  <br>
+  <b>Armor:</b>
+  <<if $gear && $gear.armor>>
+    <<print window.ItemDB[$gear.armor].icon + " " + window.ItemDB[$gear.armor].name>>
+    <<button "Unequip">>
+      <<run window.addItem($gear.armor, 1)>>
+      <<set $gear.armor = null>>
+      <<set _invMsg = "Unequipped armor.">>
+      <<goto "Inventory">>
+    <</button>>
+  <<else>>
+    <span style="color: #90a4ae;">None</span>
+  <</if>>
+</fieldset>
+
+<<set _keys = Object.keys($inventory)>>
+<<set _hasAny = false>>
+
+<<for _i = 0; _i < _keys.length; _i++>>
+  <<set _id = _keys[_i]>>
+  <<set _qty = $inventory[_id]>>
+  <<if _qty > 0>>
+    <<set _hasAny = true>>
+    <<set _item = window.ItemDB[_id]>>
+    <fieldset style="margin-bottom: 10px; border-radius: 6px;">
+      <legend><b>_item.icon _item.name (x_qty)</b></legend>
+      _item.desc<br><br>
+      <<if _item.usable>>
+        <<capture _id>>
+          <<button "Use">>
+            <<set _invMsg = window.useItem(_id)>>
+            <<goto "Inventory">>
+          <</button>>
+        <</capture>>
+      <<else>>
+        <span style="font-size: 0.8em; color: #90a4ae;"><i>Crafting / Alchemy material</i></span>
+      <</if>>
+    </fieldset>
+  <</if>>
+<</for>>
+
+<<if !_hasAny>>
+  <i>Your pack is completely empty.</i><br>
+<</if>>
+
+<br>
+<<return "Back">>
+<</nobr>>
+
+
+:: Passive {"position":"100,300","size":"100,100"}
+<<nobr>>
+<h1>Passive Traits & Awakened Skills</h1>
+
+<h3>Awakened Discipline Skills ($unlockedSkills.length)</h3>
+<<if $unlockedSkills.length is 0>>
+  <i>No discipline skills awakened yet. Open <b>Disciplines &amp; Skills</b> to view trees.</i><br>
+<<else>>
+  <<for _k = 0; _k < $unlockedSkills.length; _k++>>
+    <<set _sk = window.SkillDB[$unlockedSkills[_k]]>>
+    <<if _sk>>
+      <fieldset style="margin-bottom: 8px; border-radius: 6px; border-color: #ce93d8;">
+        <legend><b>_sk.icon _sk.name</b> (_sk.typeLabel)</legend>
+        _sk.desc
+      </fieldset>
+    <</if>>
+  <</for>>
+<</if>>
+
+<h3>Milestone Traits ($passives.length)</h3>
+<<if $passives.length is 0>>
+  <i>No milestone traits unlocked yet.</i><br>
+<<else>>
+  <<for _i = 0; _i < $passives.length; _i++>>
+    <<set _perkId = $passives[_i]>>
+    <<set _perk = window.PerkDB[_perkId]>>
+    <<if _perk>>
+      <fieldset style="margin-bottom: 8px; border-radius: 6px;">
+        <legend><b>_perk.icon _perk.name</b></legend>
+        _perk.desc
+      </fieldset>
+    <</if>>
+  <</for>>
+<</if>>
+
+<br>
+<<return "Back">>
+<</nobr>>
+
+
+:: Debug_Console {"position":"350,500","size":"100,100"}
+<<nobr>>
+<h1>🧪 Sandbox Debug & Mechanics Tester</h1>
+<p><i>Test hybrid encounters, scavenging, 6 discipline trees, and parasite corruption.</i></p>
+
+<fieldset style="margin-bottom: 12px; border-color: #ef9a9a;">
+  <legend><b>⚔️ Test Hybrid Encounters (Orientation & Guard Mechanics)</b></legend>
+  • <<link "Encounter: Drunken Patron (Male, BI — Attracted to All)">>
+      <<run window.startEncounter("drunk_patron", "Debug_Console", true)>>
+      <<goto "Combat_Encounter">>
+    <</link>><br>
+  • <<link "Encounter: Alley Cutthroat (Male, STRAIGHT — Rejects Male Anatomy)">>
+      <<run window.startEncounter("cutthroat", "Debug_Console", true)>>
+      <<goto "Combat_Encounter">>
+    <</link>><br>
+  • <<link "Encounter: Rogue Huntress (Female, STRAIGHT — Attracted to Male)">>
+      <<run window.startEncounter("rogue_huntress", "Debug_Console", true)>>
+      <<goto "Combat_Encounter">>
+    <</link>><br>
+  • <<link "Encounter: Orc Raider Scout (Male, PREDATOR — High Guard & Strength)">>
+      <<run window.startEncounter("orc_scout", "Debug_Console", false)>>
+      <<goto "Combat_Encounter">>
+    <</link>>
+</fieldset>
+
+<fieldset style="margin-bottom: 12px; border-color: #ce93d8;">
+  <legend><b>🌲 6 Disciplines XP & Milestone Boosters</b></legend>
+  • <<link "+150 XP to ALL 6 Disciplines">>
+      <<run window.gainDisciplineXP("lust", 150)>>
+      <<run window.gainDisciplineXP("survival", 150)>>
+      <<run window.gainDisciplineXP("soul", 150)>>
+      <<run window.gainDisciplineXP("craft", 150)>>
+      <<run window.gainDisciplineXP("body", 150)>>
+      <<run window.gainDisciplineXP("mind", 150)>>
+      <<goto "Debug_Console">>
+    <</link>><br>
+  • <<link "+3 All Herbs, Vials, Scrap & Rags (Test Alchemy & Traps)">>
+      <<run window.addItem("blood_herb", 3)>>
+      <<run window.addItem("bitter_root", 3)>>
+      <<run window.addItem("empty_vial", 3)>>
+      <<run window.addItem("scrap_metal", 4)>>
+      <<run window.addItem("old_rags", 4)>>
+      <<goto "Debug_Console">>
+    <</link>><br>
+  • <<link "+3 Scavenged Spots & +3 Herbs Gathered (Unlocks Survival)">>
+      <<set $stats.survival.spotsScavenged += 3>>
+      <<set $stats.survival.herbsGathered += 3>>
+      <<goto "Debug_Console">>
+    <</link>><br>
+  • <<link "+3 Night Semi-Nude Walks & +20 Lewdness (Unlocks Lust)">>
+      <<set $stats.adult.nightExposedWalks += 3>>
+      <<set $stats.adult.publicExposures += 3>>
+      <<set $lewdness = Math.clamp($lewdness + 20, 0, 100)>>
+      <<goto "Debug_Console">>
+    <</link>><br>
+  • <<link "Set Parasite Load to 100% (Unlocks Secret Flesh Branch in Path of Soul)">>
+      <<set $parasiteLoad = 100>>
+      <<goto "Debug_Console">>
+    <</link>><br>
+  • <<link "Switch Anatomy: Female Body (Vagina + Medium Breasts)">>
+      <<run window.applyGenderAnatomy("Female")>>
+      <<set $gender = "Female">>
+      <<goto "Debug_Console">>
+    <</link>> |
+    <<link "Switch Anatomy: Male Body (Penis + Flat Chest)">>
+      <<run window.applyGenderAnatomy("Male")>>
+      <<set $gender = "Male">>
+      <<goto "Debug_Console">>
+    <</link>>
+</fieldset>
+
+<fieldset style="margin-bottom: 12px;">
+  <legend><b>Hidden Need Values & Quick Restore</b></legend>
+  • <b>Thirst:</b> <<print Math.round($thirst)>>% | <b>Hunger:</b> <<print Math.round($hunger)>>% | <b>Sleep:</b> <<print Math.round($sleep)>>% | <b>Hygiene:</b> <<print Math.round($hygiene)>>%<br>
+  • <b>Bladder:</b> <<print Math.round($bladder)>>% | <b>Arousal:</b> <<print Math.round($arousal)>>% | <b>Pain:</b> <<print Math.round($pain)>>% | <b>Lewdness:</b> $lewdness%<br><br>
+  <<link "+1 Hour">><<advanceTime 60>><<goto "Debug_Console">><</link>> |
+  <<link "+6 Hours">><<advanceTime 360>><<goto "Debug_Console">><</link>> |
+  <<link "+100 Coins">><<set $money += 100>><<goto "Debug_Console">><</link>> |
+  <<link "Reset Daily Scavenge Cooldowns">><<set $scavengedToday = {}>><<goto "Debug_Console">><</link>> |
+  <<link "Full Restore (HP/Mana/Stamina/Needs/Clothes)">>
+    <<set $thirst = 100>><<set $hunger = 100>><<set $sleep = 100>><<set $hygiene = 100>>
+    <<set $bladder = 0>><<set $arousal = 0>><<set $pain = 0>>
+    <<set $health = $maxHealth>><<set $mana = $maxMana>><<set $stamina = $maxStamina>>
+    <<run window.restoreClothes()>>
+    <<goto "Debug_Console">>
+  <</link>>
+</fieldset>
+
+<br>
+• <<link "Return to Oakhaven Square">><<goto "Town_Square">><</link>>
+<</nobr>>

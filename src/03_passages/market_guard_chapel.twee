@@ -1,0 +1,255 @@
+:: Market_Stall {"position":"650,450","size":"100,100"}
+<<nobr>>
+<h2>Garrick's General Goods</h2>
+A canvas-covered wooden stall stacked with dried provisions, stoppered flasks, and coarse bandages.
+<<set _mult = window.getStatMult("priceMult")>>
+<<if _mult < 1>>
+  <p style="color: #66bb6a;"><i>Merchant Discount active: Prices reduced by <<print Math.round((1 - _mult) * 100)>>%!</i></p>
+<</if>>
+
+<<if _shopMsg>>
+  <div style="margin: 10px 0; padding: 8px; border-left: 3px solid #66bb6a; background: rgba(102,187,106,0.08);">
+    _shopMsg
+  </div>
+<</if>>
+
+<hr style="border-color: #333; margin: 12px 0;">
+<b>Goods for Sale:</b><br><br>
+
+<<set _pWater = Math.max(1, Math.round(4 * _mult))>>
+• <<link "Buy Clean Water (+35 Thirst) — _pWater coins">>
+    <<if $money >= _pWater>>
+      <<set $money -= _pWater>>
+      <<run window.addItem("waterskin", 1)>>
+      <<set $stats.social.itemsBought += 1>>
+      <<run window.gainDisciplineXP("mind", 6)>>
+      <<run window.checkPassives()>>
+      <<set _shopMsg = "Purchased 1 Clean Water.">>
+    <<else>>
+      <<set _shopMsg = "Not enough coins.">>
+    <</if>>
+    <<goto "Market_Stall">>
+  <</link>><br>
+
+<<set _pBread = Math.max(1, Math.round(5 * _mult))>>
+• <<link "Buy Fresh Bread (+35 Hunger) — _pBread coins">>
+    <<if $money >= _pBread>>
+      <<set $money -= _pBread>>
+      <<run window.addItem("bread", 1)>>
+      <<set $stats.social.itemsBought += 1>>
+      <<run window.gainDisciplineXP("mind", 6)>>
+      <<run window.checkPassives()>>
+      <<set _shopMsg = "Purchased 1 Fresh Bread.">>
+    <<else>>
+      <<set _shopMsg = "Not enough coins.">>
+    <</if>>
+    <<goto "Market_Stall">>
+  <</link>><br>
+
+<<set _pBandage = Math.max(1, Math.round(8 * _mult))>>
+• <<link "Buy Linen Bandage (+25 HP) — _pBandage coins">>
+    <<if $money >= _pBandage>>
+      <<set $money -= _pBandage>>
+      <<run window.addItem("bandage", 1)>>
+      <<set $stats.social.itemsBought += 1>>
+      <<run window.gainDisciplineXP("mind", 6)>>
+      <<run window.checkPassives()>>
+      <<set _shopMsg = "Purchased 1 Linen Bandage.">>
+    <<else>>
+      <<set _shopMsg = "Not enough coins.">>
+    <</if>>
+    <<goto "Market_Stall">>
+  <</link>><br>
+
+<<set _pSoap = Math.max(1, Math.round(6 * _mult))>>
+• <<link "Buy Herbal Soap (+50 Hygiene) — _pSoap coins">>
+    <<if $money >= _pSoap>>
+      <<set $money -= _pSoap>>
+      <<run window.addItem("soap", 1)>>
+      <<set $stats.social.itemsBought += 1>>
+      <<run window.gainDisciplineXP("mind", 6)>>
+      <<run window.checkPassives()>>
+      <<set _shopMsg = "Purchased 1 Herbal Soap.">>
+    <<else>>
+      <<set _shopMsg = "Not enough coins.">>
+    <</if>>
+    <<goto "Market_Stall">>
+  <</link>><br>
+
+<<set _pVial = Math.max(1, Math.round(12 * _mult))>>
+• <<link "Buy Shady Crimson Vial (+40 Mana, +Corruption) — _pVial coins">>
+    <<if $money >= _pVial>>
+      <<set $money -= _pVial>>
+      <<run window.addItem("crimson_vial", 1)>>
+      <<set $stats.social.itemsBought += 1>>
+      <<run window.gainDisciplineXP("mind", 10)>>
+      <<run window.checkPassives()>>
+      <<set _shopMsg = "Garrick slips you a dark glass vial under the counter.">>
+    <<else>>
+      <<set _shopMsg = "Not enough coins.">>
+    <</if>>
+    <<goto "Market_Stall">>
+  <</link>><br>
+
+<hr style="border-color: #333; margin: 12px 0;">
+• <<link "[Agility 7] Attempt to palm a Bread Loaf while Garrick turns away">>
+    <<if window.skillCheck("agility", 7)>>
+      <<run window.addItem("bread", 1)>>
+      <<set $stats.crime.pocketsPicked += 1>>
+      <<set $stats.crime.stolenValue += 5>>
+      <<run window.gainDisciplineXP("survival", 25)>>
+      <<set _shopMsg = "Your fingers move faster than his eyes. You slip a loaf into your pack unnoticed.">>
+    <<else>>
+      <<set $stats.crime.bountiesAccrued += 10>>
+      <<set _shopMsg = 'Garrick slaps your wrist with a wooden yardstick! "Thief!" (+10 Bounty)'>>
+    <</if>>
+    <<goto "Market_Stall">>
+  <</link>><br>
+
+<br>
+• <<link "Return to Central Square (5 min)">>
+    <<advanceTime 5>>
+    <<goto "Town_Square">>
+  <</link>>
+<</nobr>>
+
+
+:: NPC_Marek {"position":"500,450","size":"100,100"}
+<<nobr>>
+<h2>Watchman Marek</h2>
+A grizzled town guard in a dented chain shirt leans on his halberd near the stone archway.
+
+<<if $dayPhase is "Night">>
+  <p style="color: #ef5350;"><i>"Curfew's in effect, stranger. Nobody wanders Oakhaven after dark without a pass—or a heavy purse."</i></p>
+<<elseif $hygiene <= 25>>
+  <p><i>Marek holds a gloved hand over his nose. "Keep your distance, vagrant. You look like you crawled out of a trash heap."</i></p>
+<<else>>
+  <p><i>"Keep your steel sheathed inside the walls and we won't have trouble."</i></p>
+<</if>>
+
+<<if _marekReply>>
+  <div style="margin: 10px 0; padding: 8px; border-left: 3px solid #90caf9; background: rgba(144,202,249,0.08);">
+    _marekReply
+  </div>
+<</if>>
+
+<hr style="border-color: #333; margin: 12px 0;">
+<b>Dialogue & Checks (0 min per topic):</b><br><br>
+
+• <<link "Ask about the road to the mountains">>
+    <<set _marekReply = '"Suicide without armor and supplies. The pass is crawling with orc scouts since your village burned."'>>
+    <<goto "NPC_Marek">>
+  <</link>><br>
+
+• <<link "[Charisma 6] Persuade him to share patrol schedules">>
+    <<if window.skillCheck("charisma", 6)>>
+      <<set $stats.social.persuasions += 1>>
+      <<run window.gainDisciplineXP("mind", 18)>>
+      <<set _marekReply = 'Marek lowers his voice. "The eastern gate watch changes at 23:00. Fifteen minutes where nobody\'s looking."'>>
+    <<else>>
+      <<set _marekReply = '"Nice try. Keep walking before I fine you for loitering."'>>
+    <</if>>
+    <<goto "NPC_Marek">>
+  <</link>><br>
+
+• <<link "[Strength 7] Intimidate him into backing down">>
+    <<if window.skillCheck("strength", 7)>>
+      <<set $stats.social.intimidations += 1>>
+      <<run window.gainDisciplineXP("body", 18)>>
+      <<set _marekReply = "You step close, letting him see the cold killer's focus in your eyes. Marek swallows hard and steps aside.">>
+    <<else>>
+      <<set _marekReply = 'Marek levels his halberd at your chest. "Try that again and you\'ll spend the night in irons."'>>
+    <</if>>
+    <<goto "NPC_Marek">>
+  <</link>><br>
+
+• <<link "Bribe him with 10 coins for goodwill">>
+    <<if $money >= 10>>
+      <<set $money -= 10>>
+      <<set $stats.social.bribesPaid += 1>>
+      <<set $stats.crime.bountiesAccrued = Math.max(0, $stats.crime.bountiesAccrued - 10)>>
+      <<run window.gainDisciplineXP("mind", 15)>>
+      <<set _marekReply = 'The coins vanish into his gauntlet. "You never saw me, and I never saw you. Bounty cleared."'>>
+    <<else>>
+      <<set _marekReply = "You don't have 10 coins to grease his palm.">>
+    <</if>>
+    <<goto "NPC_Marek">>
+  <</link>><br>
+
+<br>
+• <<link "Step back to Central Square (0 min)">>
+    <<goto "Town_Square">>
+  <</link>>
+<</nobr>>
+
+
+:: Chapel_Altar {"position":"500,600","size":"100,100"}
+<<nobr>>
+<h2>Old Chapel & Ruined Cellar</h2>
+Cracked stained-glass windows cast pale light over a stone altar dedicated to the Dawnfather. Behind a collapsed pew, narrow stairs descend into a damp, blood-stained cellar.
+
+<<if _altarMsg>>
+  <div style="margin: 10px 0; padding: 8px; border-left: 3px solid #ffee58; background: rgba(255,238,88,0.08);">
+    _altarMsg
+  </div>
+<</if>>
+
+<hr style="border-color: #333; margin: 12px 0;">
+<b>Sacred & Profane Actions (Path of Soul):</b><br><br>
+
+• <<link "Kneel and pray at the Light Altar (60 min)">>
+    <<if $stats.corruption.corruptionLevel >= 10>>
+      <<set _altarMsg = "As you kneel, the stone burns your knees like hot iron. Your abyssal taint repels the Light!">>
+    <<else>>
+      <<set $stats.faith.prayersOffered += 1>>
+      <<set $mana = Math.clamp($mana + 25, 0, $maxMana)>>
+      <<set $lewdness = Math.max(0, $lewdness - 4)>>
+      <<run window.gainDisciplineXP("soul", 25)>>
+      <<advanceTime 60>>
+      <<set _altarMsg = "A calm warmth settles over your mind as you pray. (+1 Prayer, +25 Mana, +Soul XP, -4 Lewdness)">>
+    <</if>>
+    <<goto "Chapel_Altar">>
+  <</link>><br>
+
+• <<link "Leave a 10-coin Sacred Offering (15 min)">>
+    <<if $money >= 10>>
+      <<set $money -= 10>>
+      <<set $stats.faith.sacredOfferings += 1>>
+      <<set $stats.corruption.corruptionLevel = Math.max(0, $stats.corruption.corruptionLevel - 2)>>
+      <<run window.gainDisciplineXP("soul", 30)>>
+      <<advanceTime 15>>
+      <<set _altarMsg = "You place 10 coins in the alms bowl. A faint weight lifts from your soul. (-2 Corruption, +Soul XP)">>
+    <<else>>
+      <<set _altarMsg = "You don't have 10 coins to offer.">>
+    <</if>>
+    <<goto "Chapel_Altar">>
+  <</link>><br>
+
+• <<link "Descend to the Cellar: Perform Abyssal Blood Rite (60 min)">>
+    <<if $health > 15>>
+      <<set $health -= 15>>
+      <<set $mana = Math.clamp($mana + 50, 0, $maxMana)>>
+      <<set $stats.corruption.bloodMagicCast += 1>>
+      <<set $stats.corruption.corruptionLevel += 5>>
+      <<run window.gainDisciplineXP("soul", 30)>>
+      <<run window.gainDisciplineXP("mind", 15)>>
+      <<advanceTime 60>>
+      <<set _altarMsg = "You slice your palm over the obsidian sigil. Dark power surges into your veins. (-15 HP, +50 Mana, +5 Corruption, +Soul & Mind XP)">>
+    <<else>>
+      <<set _altarMsg = "You are too weak to spill more blood without dying.">>
+    <</if>>
+    <<goto "Chapel_Altar">>
+  <</link>><br>
+
+• <<link "Search the Collapsed Crypt Tunnel (15 min — Orc Scout Encounter)">>
+    <<advanceTime 15>>
+    <<run window.startEncounter("orc_scout", "Chapel_Altar", false)>>
+    <<goto "Combat_Encounter">>
+  <</link>><br>
+
+<br>
+• <<link "Walk back to Central Square (15 min)">>
+    <<advanceTime 15>>
+    <<goto "Town_Square">>
+  <</link>>
+<</nobr>>

@@ -1,0 +1,133 @@
+:: Widgets [widget] {"position":"100,500","size":"100,100"}
+<<widget "advanceTime">>
+  <<set _mins = $args[0] || 0>>
+  <<set _isSleeping = $args[1] || false>>
+  <<set _prevDay = $gameDay>>
+  <<set $timeInMinutes += _mins>>
+
+  /* Recalculate 24-hour clock and day counter */
+  <<set $gameDay = Math.floor($timeInMinutes / 1440) + 1>>
+  <<set $gameHour = Math.floor(($timeInMinutes % 1440) / 60)>>
+  <<set $gameMinute = $timeInMinutes % 60>>
+
+  /* New day resets daily scavenging spots, inn room expiry & ticks world flesh corruption */
+  <<if $gameDay > _prevDay>>
+    <<set $scavengedToday = {}>>
+    <<set $worldFleshCorruption = Math.clamp($worldFleshCorruption + 2, 0, 100)>>
+    <<if $hasInnRoom && $gameDay > $innRoomPaidDay>>
+      <<set $hasInnRoom = false>>
+    <</if>>
+  <</if>>
+
+  /* 3 World Phases: Day (06:00-18:00), Evening (18:00-23:00), Night (23:00-06:00) */
+  <<if $gameHour >= 6 && $gameHour < 18>>
+    <<set $dayPhase = "Day">>
+  <<elseif $gameHour >= 18 && $gameHour < 23>>
+    <<set $dayPhase = "Evening">>
+  <<else>>
+    <<set $dayPhase = "Night">>
+  <</if>>
+
+  /* Physiological progression: sleeping restores energy/sleep; waking decays needs */
+  <<if _isSleeping>>
+    <<set $sleep = Math.clamp($sleep + (_mins * 0.25), 0, 100)>>
+    <<set $health = Math.clamp($health + (_mins * 0.05), 0, $maxHealth)>>
+    <<set $mana = Math.clamp($mana + (_mins * 0.08), 0, $maxMana)>>
+    <<set $stamina = Math.clamp($stamina + (_mins * 0.15), 0, $maxStamina)>>
+    <<set $thirst = Math.clamp($thirst - (_mins * 0.05), 0, 100)>>
+    <<set $hunger = Math.clamp($hunger - (_mins * 0.04), 0, 100)>>
+    <<set $hygiene = Math.clamp($hygiene - (_mins * 0.01), 0, 100)>>
+    <<set $bladder = Math.clamp($bladder + (_mins * 0.06), 0, 100)>>
+    <<set $pain = Math.clamp($pain - (_mins * 0.20), 0, 100)>>
+  <<else>>
+    <<set $thirst = Math.clamp($thirst - (_mins * 0.11), 0, 100)>>
+    <<set $hunger = Math.clamp($hunger - (_mins * 0.08), 0, 100)>>
+    <<set $sleep = Math.clamp($sleep - (_mins * 0.08), 0, 100)>>
+    <<set $hygiene = Math.clamp($hygiene - (_mins * 0.02), 0, 100)>>
+    <<set $bladder = Math.clamp($bladder + (_mins * 0.12), 0, 100)>>
+    <<set $pain = Math.clamp($pain - (_mins * 0.15), 0, 100)>>
+  <</if>>
+
+  /* Track extreme survival counters & award Body XP */
+  <<if $thirst is 0>><<set $stats.survival.dehydrationCount += 1>><<run window.gainDisciplineXP("body", 10)>><</if>>
+  <<if $hunger is 0>><<set $stats.survival.starvationCount += 1>><<run window.gainDisciplineXP("body", 10)>><</if>>
+  <<if $sleep is 0>><<set $stats.survival.exhaustionCount += 1>><<run window.gainDisciplineXP("body", 15)>><</if>>
+
+  /* Track public exposure during movement outside combat */
+  <<if !_isSleeping && !$inCombat && _mins >= 5>>
+    <<set _isExposed = ($clothes.upper isnot "dressed" || $clothes.lower isnot "dressed" || $clothes.under isnot "dressed")>>
+    <<if _isExposed>>
+      <<set $stats.adult.publicExposures += 1>>
+      <<if $dayPhase is "Night">>
+        <<set $stats.adult.nightExposedWalks += 1>>
+        <<run window.gainDisciplineXP("lust", 18)>>
+        <<set $lewdness = Math.clamp($lewdness + 2, 0, 100)>>
+      <<else>>
+        <<run window.gainDisciplineXP("lust", 12)>>
+        <<set $lewdness = Math.clamp($lewdness + 1, 0, 100)>>
+      <</if>>
+      <<set $arousal = Math.clamp($arousal + 6, 0, $maxArousal)>>
+    <</if>>
+  <</if>>
+
+  /* Check for newly unlocked permanent passives */
+  <<run window.checkPassives()>>
+
+  /* Reset narrative alerts for the upcoming action */
+  <<set $statusAlerts = []>>
+
+  /* Generate English narrative alerts only outside of combat */
+  <<if !$inCombat>>
+    <<if $thirst <= 75 && $thirst > 50>>
+      <<run $statusAlerts.push("Your mouth feels a bit dry; you should look for water soon.")>>
+    <<elseif $thirst <= 50 && $thirst > 25>>
+      <<run $statusAlerts.push("Your throat burns with thirst. You urgently need something to drink.")>>
+    <<elseif $thirst <= 25>>
+      <<run $statusAlerts.push("You are severely dehydrated; your cracked lips sting with every breath.")>>
+    <</if>>
+
+    <<if $hunger <= 75 && $hunger > 50>>
+      <<run $statusAlerts.push("Your stomach gives a low rumble of mild hunger.")>>
+    <<elseif $hunger <= 50 && $hunger > 25>>
+      <<run $statusAlerts.push("Gnawing hunger clouds your mind and saps your strength.")>>
+    <<elseif $hunger <= 25>>
+      <<run $statusAlerts.push("Weakness grips your limbs from severe starvation.")>>
+    <</if>>
+
+    <<if $sleep <= 75 && $sleep > 50>>
+      <<run $statusAlerts.push("A subtle wave of fatigue weighs down your shoulders.")>>
+    <<elseif $sleep <= 50 && $sleep > 25>>
+      <<run $statusAlerts.push("Heavy drowsiness blurs your focus; you need rest.")>>
+    <<elseif $sleep <= 25>>
+      <<run $statusAlerts.push("Exhaustion threatens to pull you into collapse at any moment.")>>
+    <</if>>
+
+    <<if $hygiene <= 50 && $hygiene > 25>>
+      <<run $statusAlerts.push("Sweat and grime cling uncomfortably to your skin.")>>
+    <<elseif $hygiene <= 25>>
+      <<run $statusAlerts.push("You are covered in filth and dried blood; people will surely notice.")>>
+    <</if>>
+
+    <<if $bladder >= 60 && $bladder < 85>>
+      <<run $statusAlerts.push("You feel a persistent pressure in your lower abdomen.")>>
+    <<elseif $bladder >= 85>>
+      <<run $statusAlerts.push("The desperate need to relieve yourself is becoming impossible to ignore.")>>
+    <</if>>
+
+    <<if $arousal >= 40 && $arousal < 75>>
+      <<run $statusAlerts.push("A warm, distracting heat lingers beneath your skin.")>>
+    <<elseif $arousal >= 75>>
+      <<run $statusAlerts.push("Overwhelming desire clouds your judgment and makes your pulse race.")>>
+    <</if>>
+
+    <<if $pain >= 30 && $pain < 70>>
+      <<run $statusAlerts.push("Bruises and aches throb across your body from recent rough handling.")>>
+    <<elseif $pain >= 70>>
+      <<run $statusAlerts.push("Sharp, radiating pain makes every movement an ordeal.")>>
+    <</if>>
+
+    <<if $parasiteLoad >= 25>>
+      <<run $statusAlerts.push("A strange, feverish warmth pulses beneath your skin where the flesh-spores took root (" + $parasiteLoad + "% Parasite Load).")>>
+    <</if>>
+  <</if>>
+<</widget>>

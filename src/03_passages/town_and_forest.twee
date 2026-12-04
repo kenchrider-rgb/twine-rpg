@@ -1,0 +1,172 @@
+:: Town_Square {"position":"500,300","size":"100,100"}
+<<nobr>>
+<h2>Oakhaven — Central Square</h2>
+
+<<if $dayPhase is "Day">>
+  Sunlight filters down onto the worn cobblestones of Oakhaven. Merchants call out their wares near the central well, and townsfolk hurry past on daily errands.
+<<elseif $dayPhase is "Evening">>
+  Long shadows stretch across the square as lanterns flicker to life along the tavern eaves. Most market stalls are packing up for the dusk.
+<<else>>
+  The square is shrouded in cold darkness, lit only by the brazier outside the tavern and the watchful torch of the night guard.
+<</if>>
+
+<<if $hygiene <= 25>>
+  <p style="color: #a1887f;"><i>Passersby wrinkle their noses and step aside to avoid the filth and dried blood caked onto your clothes.</i></p>
+<</if>>
+
+<<if $clothes.upper isnot "dressed" || $clothes.lower isnot "dressed" || $clothes.under isnot "dressed">>
+  <p style="color: #ce93d8;"><i>Your clothing is pulled askew (Top: $clothes.upper, Bottom: $clothes.lower), leaving skin exposed in public!</i></p>
+<</if>>
+
+<<if _squareMsg>>
+  <div style="margin: 10px 0; padding: 8px; border-left: 3px solid #66bb6a; background: rgba(102,187,106,0.08);">
+    _squareMsg
+  </div>
+<</if>>
+
+<hr style="border-color: #333; margin: 12px 0;">
+<b>Locations & Actions:</b><br><br>
+
+<<if $clothes.upper isnot "dressed" || $clothes.lower isnot "dressed" || $clothes.under isnot "dressed">>
+  • <<link "Fix & Adjust Your Clothes (0 min)">>
+      <<run window.restoreClothes()>>
+      <<set _squareMsg = "You straighten your clothes and cover yourself properly.">>
+      <<goto "Town_Square">>
+    <</link>><br>
+<<else>>
+  • <<link "Loosen / Displace Your Tunic & Trousers (0 min — Exhibitionism)">>
+      <<set $clothes.upper = "displaced">>
+      <<set $clothes.lower = "displaced">>
+      <<set _squareMsg = "You loosen your tunic and trousers, exposing skin to the open air.">>
+      <<goto "Town_Square">>
+    <</link>><br>
+<</if>>
+
+• <<link "Enter 'The Rusty Anchor' Tavern (5 min)">>
+    <<set _squareMsg = "">>
+    <<advanceTime 5>>
+    <<goto "Tavern_Main">>
+  <</link>><br>
+
+• <<if $dayPhase isnot "Night">>
+    <<link "Browse Garrick's Market Stall (5 min)">>
+      <<set _squareMsg = "">>
+      <<advanceTime 5>>
+      <<goto "Market_Stall">>
+    <</link>>
+  <<else>>
+    <span style="color: #777;">Garrick's Market Stall (Closed for the Night)</span>
+  <</if>><br>
+
+• <<link "Approach Watchman Marek (5 min)">>
+    <<set _squareMsg = "">>
+    <<advanceTime 5>>
+    <<goto "NPC_Marek">>
+  <</link>><br>
+
+<<set _scavKey = "town_alley_" + $dayPhase>>
+<<if !$scavengedToday[_scavKey]>>
+  • <<link "🗑️ Rummage Through Back-Alley Trash & Crates (15 min — Survival)">>
+      <<set $scavengedToday[_scavKey] = true>>
+      <<set $hygiene = Math.max(0, $hygiene - 12)>>
+      <<set $stats.survival.spotsScavenged += 1>>
+      <<run window.gainDisciplineXP("survival", 18)>>
+      <<advanceTime 15>>
+      <<set _squareMsg = window.scavengeSpot("town_alley")>>
+      <<goto "Town_Square">>
+    <</link>><br>
+<<else>>
+  • <span style="color: #777;">🗑️ Back-Alley Trash Bins (Picked clean for this $dayPhase)</span><br>
+<</if>>
+
+• <<link "Patrol the Back Alleys (15 min — Hybrid Combat Encounter)">>
+    <<set _squareMsg = "">>
+    <<advanceTime 15>>
+    <<set _enemy = ($dayPhase is "Day") ? "drunk_patron" : "cutthroat">>
+    <<run window.startEncounter(_enemy, "Town_Square", true)>>
+    <<goto "Combat_Encounter">>
+  <</link>><br>
+
+• <<link "Walk to the Old Chapel & Ruined Cellar (15 min)">>
+    <<set _squareMsg = "">>
+    <<advanceTime 15>>
+    <<goto "Chapel_Altar">>
+  <</link>><br>
+
+• <<link "🌲 Head Outside the Walls: Whispering Forest Edge (15 min)">>
+    <<set _squareMsg = "">>
+    <<advanceTime 15>>
+    <<goto "Forest_Edge">>
+  <</link>><br>
+
+• <<link "Use Public Latrine & Wash Trough (5 min)">>
+    <<set $bladder = 0>>
+    <<if $hygiene < 70>><<set $hygiene = 70>><</if>>
+    <<advanceTime 5>>
+    <<set _squareMsg = "You relieve yourself and rinse off the worst of the street grime.">>
+    <<goto "Town_Square">>
+  <</link>><br>
+
+<hr style="border-color: #333; margin: 12px 0;">
+• <<link "🧪 Sandbox Debug / Test Console (0 min)">>
+    <<set _squareMsg = "">>
+    <<goto "Debug_Console">>
+  <</link>>
+<</nobr>>
+
+
+:: Forest_Edge {"position":"350,400","size":"100,100"}
+<<nobr>>
+<h2>Whispering Forest — Outskirts</h2>
+Gnarled pines and thick undergrowth press against the weathered boundary stones outside Oakhaven. Damp moss, medicinal roots, and wild berries thrive in the shade, though animal tracks and strange dark slime mark the deeper trails.
+
+<<if $worldFleshCorruption >= 25>>
+  <p style="color: #e57373;"><i>Thick, pulsing veins of crimson blight cling to the tree bark—the Flesh Corruption ($worldFleshCorruption%) is creeping closer to the town walls.</i></p>
+<</if>>
+
+<<if _forestMsg>>
+  <div style="margin: 10px 0; padding: 8px; border-left: 3px solid #66bb6a; background: rgba(102,187,106,0.08);">
+    _forestMsg
+  </div>
+<</if>>
+
+<hr style="border-color: #333; margin: 12px 0;">
+<b>Wilderness Actions:</b><br><br>
+
+<<if !$scavengedToday["forest_herbs_1"]>>
+  • <<link "🌿 Forage for Medicinal Herbs & Wild Roots (20 min — Survival)">>
+      <<set $scavengedToday["forest_herbs_1"] = true>>
+      <<set $stats.survival.spotsScavenged += 1>>
+      <<run window.gainDisciplineXP("survival", 20)>>
+      <<advanceTime 20>>
+      <<set _forestMsg = window.scavengeSpot("forest_herbs")>>
+      <<goto "Forest_Edge">>
+    <</link>><br>
+<<elseif !$scavengedToday["forest_herbs_2"] && window.hasSkill("srv_t1_herb")>>
+  • <<link "🌿 [Wild Botanist] Search Deep Thickets for Rare Herbs (20 min)">>
+      <<set $scavengedToday["forest_herbs_2"] = true>>
+      <<set $stats.survival.spotsScavenged += 1>>
+      <<run window.gainDisciplineXP("survival", 24)>>
+      <<advanceTime 20>>
+      <<set _forestMsg = window.scavengeSpot("forest_herbs")>>
+      <<goto "Forest_Edge">>
+    <</link>><br>
+<<else>>
+  • <span style="color: #777;">🌿 Forest Clearing (Already foraged today)</span><br>
+<</if>>
+
+• <<link "⚔️ Track Prey & Patrol the Dark Brush (15 min — Combat)">>
+    <<set _forestMsg = "">>
+    <<advanceTime 15>>
+    <<set _fEnemy = ($dayPhase is "Night") ? "orc_scout" : "rogue_huntress">>
+    <<run window.startEncounter(_fEnemy, "Forest_Edge", false)>>
+    <<goto "Combat_Encounter">>
+  <</link>><br>
+
+<br>
+• <<link "Return to Oakhaven Central Square (15 min)">>
+    <<set _forestMsg = "">>
+    <<advanceTime 15>>
+    <<goto "Town_Square">>
+  <</link>>
+<</nobr>>

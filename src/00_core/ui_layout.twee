@@ -1,0 +1,149 @@
+:: PassageHeader {"position":"225,100","size":"100,100"}
+<<nobr>>
+<<if passage() isnot "Prologue" && passage() isnot "Start">>
+  /* Permanent Passive & Level-Up Notifications */
+  <<if $perkAlerts && $perkAlerts.length > 0>>
+    <div class="perk-notice">
+      <<for _j = 0; _j < $perkAlerts.length; _j++>>
+        <div><b>✨ Progression Update:</b> _perkAlerts[_j]</div>
+      <</for>>
+    </div>
+    <<set $perkAlerts = []>>
+  <</if>>
+
+  /* Physiological Need Alerts (Suppressed in combat) */
+  <<if !$inCombat && $statusAlerts && $statusAlerts.length > 0>>
+    <div class="narrative-notice">
+      <<for _i = 0; _i < $statusAlerts.length; _i++>>
+        <div><i>_statusAlerts[_i]</i></div>
+      <</for>>
+    </div>
+    <<set $statusAlerts = []>>
+  <</if>>
+<</if>>
+<</nobr>>
+
+
+:: StoryCaption {"position":"100,200","size":"100,100"}
+<<nobr>>
+<!-- PROFILE HEADER -->
+<div style="text-align: center; margin-bottom: 8px;">
+  <b style="font-size: 1.1em; color: #90caf9;">$playerName</b><br>
+  <span style="font-size: 0.8em; color: #aaa;">$gender, $age y.o.</span><br>
+  <span style="font-size: 0.8em; color: #cfd8dc;">
+    Day $gameDay — <<print String($gameHour).padStart(2, '0')>>:<<print String($gameMinute).padStart(2, '0')>> ($dayPhase)
+  </span>
+</div>
+
+<hr style="border-color: #333; margin: 6px 0;">
+
+<!-- COMBAT & MAGICAL RESOURCES -->
+<div style="font-size: 0.8em; display: flex; flex-direction: column; gap: 4px;">
+  <div>
+    <b>HP:</b> $health / $maxHealth
+    <progress @max="$maxHealth" @value="$health" style="width: 100%; height: 6px; accent-color: #ef5350;"></progress>
+  </div>
+  <div>
+    <b>Mana:</b> $mana / $maxMana
+    <progress @max="$maxMana" @value="$mana" style="width: 100%; height: 6px; accent-color: #42a5f5;"></progress>
+  </div>
+  <div>
+    <b>Stamina:</b> $stamina / $maxStamina
+    <progress @max="$maxStamina" @value="$stamina" style="width: 100%; height: 6px; accent-color: #66bb6a;"></progress>
+  </div>
+</div>
+
+<!-- DYNAMIC NEED STATUSES (Hidden until thresholds are triggered) -->
+<<set _hasNeeds = ($thirst <= 75 || $hunger <= 75 || $sleep <= 75 || $hygiene <= 50 || $bladder >= 60 || $arousal >= 40 || $pain >= 30 || $lewdness >= 20 || $parasiteLoad > 0 || $clothes.upper isnot "dressed" || $clothes.lower isnot "dressed")>>
+<<if _hasNeeds>>
+  <hr style="border-color: #333; margin: 6px 0;">
+  <div style="font-size: 0.8em; display: flex; flex-direction: column; gap: 3px;">
+    <<if $thirst <= 75>>
+      <div style="color: #64b5f6;">
+        💧 <<if $thirst > 50>>Mild Thirst<<elseif $thirst > 25>>Severe Thirst<<else>>Dehydrated<</if>>
+      </div>
+    <</if>>
+
+    <<if $hunger <= 75>>
+      <div style="color: #ffb74d;">
+        🍖 <<if $hunger > 50>>Mild Hunger<<elseif $hunger > 25>>Severe Hunger<<else>>Starving<</if>>
+      </div>
+    <</if>>
+
+    <<if $sleep <= 75>>
+      <div style="color: #ba68c8;">
+        🌙 <<if $sleep > 50>>Tired<<elseif $sleep > 25>>Heavy Drowsiness<<else>>Sleep Deprived<</if>>
+      </div>
+    <</if>>
+
+    <<if $hygiene <= 50>>
+      <div style="color: #a1887f;">
+        🧼 <<if $hygiene > 25>>Dirty<<else>>Filthy<</if>>
+      </div>
+    <</if>>
+
+    <<if $bladder >= 60>>
+      <div style="color: #fff176;">
+        🚽 <<if $bladder < 85>>Need to Relieve<<else>>Full Bladder<</if>>
+      </div>
+    <</if>>
+
+    <<if $arousal >= 40>>
+      <div style="color: #f06292;">
+        🔥 <<if $arousal < 75>>Aroused ($arousal%)<<else>>Overwhelmed ($arousal%)<</if>>
+      </div>
+    <</if>>
+
+    <<if $pain >= 30>>
+      <div style="color: #ff7043;">
+        💢 <<if $pain < 70>>Sore / Bruised<<else>>In Agony<</if>>
+      </div>
+    <</if>>
+
+    <<if $lewdness >= 20>>
+      <div style="color: #f48fb1;">
+        💋 Lewdness: $lewdness%
+      </div>
+    <</if>>
+
+    <<if $parasiteLoad > 0>>
+      <div style="color: #e57373;">
+        🦠 Parasite Load: $parasiteLoad%
+      </div>
+    <</if>>
+
+    <<if $clothes.upper isnot "dressed" || $clothes.lower isnot "dressed">>
+      <div style="color: #ce93d8;">
+        👕 Clothes Displaced
+      </div>
+    <</if>>
+  </div>
+<</if>>
+
+<hr style="border-color: #333; margin: 6px 0;">
+
+<!-- CURRENCY & WORLD CORRUPTION -->
+<div style="font-size: 0.82em; line-height: 1.4;">
+  💰 <b>Coins:</b> $money<br>
+  🩸 <b>World Blight:</b> $worldFleshCorruption%
+</div>
+
+<hr style="border-color: #333; margin: 8px 0;">
+
+<!-- NAVIGATION MENU BUTTONS (Locked during active encounter) -->
+<div style="display: flex; flex-direction: column; gap: 4px;">
+  <<if !$inCombat>>
+    <<button "🎒 Inventory">>
+      <<goto "Inventory">>
+    <</button>>
+    <<button "🌲 Disciplines & Skills">>
+      <<goto "Disciplines">>
+    <</button>>
+    <<button "🛡️ Traits ($passives.length)">>
+      <<goto "Passive">>
+    <</button>>
+  <<else>>
+    <span style="font-size: 0.75em; color: #ef9a9a; text-align: center;"><i>Menu locked during encounter</i></span>
+  <</if>>
+</div>
+<</nobr>>

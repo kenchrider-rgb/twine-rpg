@@ -1,0 +1,99 @@
+:: Prologue {"position":"350,200","size":"100,100"}
+<<nobr>>
+<div class="smoke-header">Prologue</div>
+<div class="smoke-text delay-1">
+The acrid stench of smoke and charred flesh hung heavy in the air as you stumbled through the ruined streets of your once-peaceful village. The flickering embers of smoldering thatched roofs cast eerie, dancing shadows across the blood-soaked cobblestones. Your heart pounded in your chest, matching the thunderous footsteps of the orcs pursuing you — the savage raiders who had turned your home into a slaughterhouse.
+</div>
+
+<div class="smoke-text delay-2">
+Pain lanced through your side with every labored breath as you clutched the gash torn into your flesh by their jagged weapons. Tears streamed down your face, not merely from physical agony, but from the unbearable anguish of loss. Your family, your friends — most of them were gone, cut down by the merciless orcish horde. Others had suffered a fate you could scarcely bring yourself to imagine.
+</div>
+
+<div class="smoke-text delay-3">
+You had witnessed the orcs dragging several women away in chains, their desperate cries echoing through the burning village as the raiders hauled them toward their distant lair. You could do nothing but watch, powerless to stop them, knowing that those taken would face an uncertain and terrifying fate in the depths of the orcs' stronghold.
+</div>
+
+<div class="smoke-text delay-4">
+Your home lay in ruins, reduced to cinders and ash. The streets were littered with the fallen, and the few survivors who had managed to escape were scattered into the darkness. You had barely escaped with your life, a bleeding wound serving as a grim reminder of how close you had come to sharing the fate of those who remained behind.
+</div>
+
+<div class="smoke-text delay-5">
+Now, driven by the primal instinct to survive, you fled into the unknown depths of the night, desperate to put as much distance as possible between yourself and the nightmare unfolding behind you. The forest ahead was shrouded in darkness, its twisted branches reaching toward the sky like skeletal fingers. You had no shelter, no allies, and no idea what awaited you beyond the trees.
+</div>
+
+<div class="smoke-text delay-6">
+One thing was certain — you could never return to the village you once called home. And somewhere beyond the wilderness, deep within the mountains, the orcs' lair held captives who might still be waiting for someone to save them.
+</div>
+
+<div class="smoke-text delay-button" style="margin-top: 2em;">
+  <<button "Continue" "Start">>
+  <</button>>
+</div>
+<</nobr>>
+
+
+:: Start {"position":"350,300","size":"100,100"}
+<<nobr>>
+/* Fallback defaults if variables are empty */
+<<set $playerName = $playerName || "Traveler">>
+<<set $age = $age || 20>>
+<<set $gender = $gender || "Male">>
+
+<h1>Character Creation</h1>
+
+<fieldset>
+  <legend><b>Profile Settings</b></legend>
+  <b>Name:</b><br>
+  <<textbox "$playerName" $playerName>><br><br>
+
+  <b>Age:</b><br>
+  <<numberbox "$age" $age 16 80>><br><br>
+
+  <b>Gender Identity:</b><br>
+  <<listbox "$gender">>
+    <<option "Male">>
+    <<option "Female">>
+    <<option "Other">>
+  <</listbox>>
+  <span style="margin-left: 8px;">
+    <<link "[Apply Default Anatomy for Gender]">>
+      <<run window.applyGenderAnatomy($gender)>>
+      <<goto "Start">>
+    <</link>>
+  </span>
+</fieldset>
+
+<fieldset>
+  <legend><b>Anatomy & Physical Traits (Affects NPC Attraction & Combat)</b></legend>
+  <label><<checkbox "$body.penis" false true autocheck>> Has Penis</label> &nbsp;|&nbsp;
+  <label><<checkbox "$body.vagina" false true autocheck>> Has Vagina</label><br><br>
+
+  <b>Chest / Breasts:</b>
+  <<listbox "$body.breasts">>
+    <<option "flat">>
+    <<option "small">>
+    <<option "medium">>
+    <<option "large">>
+  <</listbox>>
+</fieldset>
+
+<fieldset>
+  <legend><b>Initial Status & Base Attributes</b></legend>
+  <b>HP:</b> $health / $maxHealth &nbsp;|&nbsp;
+  <b>Mana:</b> $mana / $maxMana &nbsp;|&nbsp;
+  <b>Stamina:</b> $stamina / $maxStamina &nbsp;|&nbsp;
+  <b>Coins:</b> $money 🪙<br><br>
+  • Strength: $strength &nbsp;|&nbsp;
+  • Agility: $agility &nbsp;|&nbsp;
+  • Intelligence: $intelligence &nbsp;|&nbsp;
+  • Charisma: $charisma
+</fieldset>
+
+<br>
+<<button "Confirm & Enter Sandbox">>
+  <<if $playerName.trim() is "">>
+    <<set $playerName = "Traveler">>
+  <</if>>
+  <<goto "Town_Square">>
+<</button>>
+<</nobr>>
