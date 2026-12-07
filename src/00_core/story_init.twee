@@ -11,7 +11,30 @@
 }>>
 <<set $money = 50>>
 
-/* --- BASE ATTRIBUTES --- */
+/* --- CORE PILLARS: PHYSIQUE & MIND (Uncapped Progression) --- */
+<<set $physique = {
+  level: 1,
+  xp: 0,
+  nextXp: 100,
+  points: 0,
+  focus: "might",      /* "might" | "grace" | "grit" (+25% XP bonus) */
+  might: 1,            /* Melee damage, heavy gear, grapples, dominance */
+  grace: 1,            /* Evasion, stealth, locks, light weapons, bed skill */
+  grit: 1              /* Max HP/Stamina, pain/poison resistance, endurance */
+}>>
+
+<<set $mind = {
+  level: 1,
+  xp: 0,
+  nextXp: 100,
+  points: 0,
+  focus: "influence",  /* "influence" | "craft" | "will" (+25% XP bonus) */
+  influence: 1,        /* Persuasion, barter, seduction, enemy arousal pressure */
+  craft: 1,            /* Alchemy, forging, traps, spotting weak points */
+  will: 1              /* Magic damage, max Mana, self-arousal control, sanity */
+}>>
+
+/* --- DERIVED BASE ATTRIBUTES (Auto-synced from Physique & Mind) --- */
 <<set $strength = 5>>
 <<set $agility = 5>>
 <<set $intelligence = 5>>
@@ -43,6 +66,14 @@
 <<set $lewdness = 0>>
 <<set $parasiteLoad = 0>>
 <<set $worldFleshCorruption = 5>>
+
+/* --- WORLD SCALING & THREAT SYSTEM --- */
+<<set $regionThreat = {
+  town: 0,
+  forest: 0,
+  ruins: 0
+}>>
+<<set $abyssDepth = 1>>
 
 /* --- CLOTHING LAYERS (DoL-style exposure tracking) --- */
 <<set $clothes = {
@@ -76,7 +107,7 @@
   armor: null
 }>>
 
-/* --- 6 DISCIPLINES PROGRESSION (XP, Levels, Dynamic Skill Tree State) --- */
+/* --- 6 AWAKENING DISCIPLINES (Powered alongside Physique & Mind) --- */
 <<set $disciplines = {
   lust:     { level: 1, xp: 0, nextXp: 100 },
   survival: { level: 1, xp: 0, nextXp: 100 },
@@ -94,8 +125,6 @@
 
 /* --- CATEGORIZED TRACKING & COUNTERS STATS ($stats) --- */
 <<set $stats = {
-
-  /* 1. COMBAT CATEGORY */
   combat: {
     hitsTaken: 0,
     damageTaken: 0,
@@ -105,8 +134,6 @@
     criticalHits: 0,
     kills: 0
   },
-
-  /* 2. SURVIVAL, FORAGING & SCAVENGING CATEGORY */
   survival: {
     exhaustionCount: 0,
     starvationCount: 0,
@@ -118,15 +145,11 @@
     herbsGathered: 0,
     trapsSet: 0
   },
-
-  /* 3. CRAFTING & ALCHEMY CATEGORY */
   craft: {
     potionsBrewed: 0,
     itemsCrafted: 0,
     gearRepaired: 0
   },
-
-  /* 4. TRAUMA & PHYSICAL HARSHNESS CATEGORY */
   trauma: {
     scarsAcquired: 0,
     torturesEndured: 0,
@@ -134,8 +157,6 @@
     poisoningsSurvived: 0,
     brokenBones: 0
   },
-
-  /* 5. ADULT, LEWDNESS & EXHIBITIONISM CATEGORY */
   adult: {
     sexCount: 0,
     orgasmCount: 0,
@@ -146,8 +167,6 @@
     nightExposedWalks: 0,
     seductionsUsed: 0
   },
-
-  /* 6. MORALITY & SANITY CATEGORY */
   morality: {
     innocentsKilled: 0,
     corpseDesecrations: 0,
@@ -155,8 +174,6 @@
     sanityLossEvents: 0,
     cruelChoices: 0
   },
-
-  /* 7. FAITH & HOLY DEVOTION CATEGORY */
   faith: {
     prayersOffered: 0,
     sacredOfferings: 0,
@@ -164,8 +181,6 @@
     holyVowsKept: 0,
     hereticsPurged: 0
   },
-
-  /* 8. DEMONOLOGY & CORRUPTION CATEGORY */
   corruption: {
     darkPactsMade: 0,
     bloodMagicCast: 0,
@@ -174,8 +189,6 @@
     mutationsGained: 0,
     corruptionLevel: 0
   },
-
-  /* 9. CRIME & SHADOWS CATEGORY */
   crime: {
     locksPicked: 0,
     pocketsPicked: 0,
@@ -183,8 +196,6 @@
     bountiesAccrued: 0,
     jailEscapes: 0
   },
-
-  /* 10. SOCIAL & COMMERCE CATEGORY */
   social: {
     itemsBought: 0,
     itemsSold: 0,
@@ -193,5 +204,4 @@
     intimidations: 0,
     bribesPaid: 0
   }
-
 }>>

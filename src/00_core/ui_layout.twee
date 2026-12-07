@@ -53,6 +53,22 @@
   </div>
 </div>
 
+<hr style="border-color: #333; margin: 6px 0;">
+
+<!-- CORE PILLARS: PHYSIQUE & MIND -->
+<div style="font-size: 0.78em; display: flex; flex-direction: column; gap: 4px;">
+  <div>
+    <b>💪 Physique Lv.$physique.level</b>
+    <<if $physique.points > 0>><span style="color: #ffd54f; font-weight: bold;"> [+$physique.points]</span><</if>>
+    <progress @max="$physique.nextXp" @value="$physique.xp" style="width: 100%; height: 5px; accent-color: #ff8a65;"></progress>
+  </div>
+  <div>
+    <b>🧠 Mind Lv.$mind.level</b>
+    <<if $mind.points > 0>><span style="color: #ffd54f; font-weight: bold;"> [+$mind.points]</span><</if>>
+    <progress @max="$mind.nextXp" @value="$mind.xp" style="width: 100%; height: 5px; accent-color: #ba68c8;"></progress>
+  </div>
+</div>
+
 <!-- DYNAMIC NEED STATUSES (Hidden until thresholds are triggered) -->
 <<set _hasNeeds = ($thirst <= 75 || $hunger <= 75 || $sleep <= 75 || $hygiene <= 50 || $bladder >= 60 || $arousal >= 40 || $pain >= 30 || $lewdness >= 20 || $parasiteLoad > 0 || $clothes.upper isnot "dressed" || $clothes.lower isnot "dressed")>>
 <<if _hasNeeds>>
@@ -131,14 +147,21 @@
 <hr style="border-color: #333; margin: 8px 0;">
 
 <!-- NAVIGATION MENU BUTTONS (Locked during active encounter) -->
+<<set _totalPts = ($physique.points || 0) + ($mind.points || 0)>>
 <div style="display: flex; flex-direction: column; gap: 4px;">
   <<if !$inCombat>>
     <<button "🎒 Inventory">>
       <<goto "Inventory">>
     <</button>>
-    <<button "🌲 Disciplines & Skills">>
-      <<goto "Disciplines">>
-    <</button>>
+    <<if _totalPts > 0>>
+      <<button "🧬 Body & Mind (★ +_totalPts pts)">>
+        <<goto "Disciplines">>
+      <</button>>
+    <<else>>
+      <<button "🧬 Body & Mind / Trees">>
+        <<goto "Disciplines">>
+      <</button>>
+    <</if>>
     <<button "🛡️ Traits ($passives.length)">>
       <<goto "Passive">>
     <</button>>

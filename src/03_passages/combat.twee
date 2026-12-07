@@ -5,11 +5,14 @@
   <<goto "Town_Square">>
 <</if>>
 
-<h2 style="margin-bottom: 4px; color: #ef9a9a;">⚔️ _c.enemy.name</h2>
+<h2 style="margin-bottom: 4px; color: #ef9a9a;">
+  ⚔️ _c.enemy.name <span style="font-size: 0.72em; color: #ffd54f;">[Lv._c.enemy.level]</span>
+</h2>
 <div style="font-size: 0.82em; color: #b0bec5; margin-bottom: 8px;">
   _c.enemy.desc<br>
   <span style="color: #90caf9;">Profile:</span> <<print _c.enemy.gender.toUpperCase()>> (<<print _c.enemy.orientation.toUpperCase()>>) &nbsp;|&nbsp;
-  <span style="color: #f48fb1;">Attraction to You:</span> <<print Math.round(_c.attraction * 100)>>%
+  <span style="color: #f48fb1;">Attraction to You:</span> <<print Math.round(_c.attraction * 100)>>% &nbsp;|&nbsp;
+  <span style="color: #ffb74d;">Zone Threat:</span> <<print ($regionThreat[_c.zone] || 0)>>%
 </div>
 
 <!-- OPPONENT & ENCOUNTER METERS -->
@@ -84,209 +87,224 @@
     <<run window.endEncounter()>>
     <<goto _ret>>
   <</button>>
-<<elseif _c.player.stunned > 0>>
-  <div style="margin: 10px 0; padding: 8px; border-left: 3px solid #f06292; background: rgba(240,98,146,0.12);">
-    <i>Overwhelmed by climax tremors, you are stunned and cannot coordinate your actions this turn!</i>
-  </div>
-  <<button "▶ Endure Turn (1 min)">>
-    <<advanceTime 1>>
-    <<run window.processCombatTurn("stunned")>>
-    <<goto "Combat_Encounter">>
-  <</button>>
-
-<<elseif _c.range is "distant">>
-  <!-- =====================================================================
-       TIER 1: DISTANT / CLASSIC TURN-BASED RPG COMBAT (1-Click Actions)
-       ===================================================================== -->
-  <div style="font-size: 0.85em; margin-bottom: 6px;"><b>Choose Tactical Action (1 min):</b></div>
-
-  <div class="combat-grid">
-    <!-- PHYSICAL ATTACKS -->
-    <fieldset class="limb-box">
-      <legend><b>⚔️ Martial & Stance</b></legend>
-      <<button "Heavy Strike (STR)">>
-        <<advanceTime 1>>
-        <<run window.processCombatTurn("heavy_strike")>>
-        <<goto "Combat_Encounter">>
-      <</button>>
-      <<button "Feint Jab (-Guard, AGI)">>
-        <<advanceTime 1>>
-        <<run window.processCombatTurn("feint_jab")>>
-        <<goto "Combat_Encounter">>
-      <</button>>
-      <<button "Guard & Evade">>
-        <<advanceTime 1>>
-        <<run window.processCombatTurn("evade")>>
-        <<goto "Combat_Encounter">>
-      <</button>>
-      <<button "Disengage / Flee">>
-        <<advanceTime 1>>
-        <<run window.processCombatTurn("flee")>>
-        <<goto "Combat_Encounter">>
-      <</button>>
-      <<if ($inventory["spring_trap"] || 0) > 0>>
-        <<button "🪤 Deploy Spring-Trap (<<print $inventory['spring_trap']>> left)">>
-          <<advanceTime 1>>
-          <<run window.processCombatTurn("deploy_trap")>>
-          <<goto "Combat_Encounter">>
-        <</button>>
-      <</if>>
-    </fieldset>
-
-    <!-- MAGIC -->
-    <fieldset class="limb-box">
-      <legend><b>🔮 Mind & Soul Magic</b></legend>
-      <<if $mana >= 15>>
-        <<button "Arcane Bolt (15 Mana)">>
-          <<advanceTime 1>>
-          <<run window.processCombatTurn("arcane_bolt")>>
-          <<goto "Combat_Encounter">>
-        <</button>>
-      <<else>>
-        <span style="color: #777; font-size: 0.85em;">Arcane Bolt (Need 15 Mana)</span><br>
-      <</if>>
-
-      <<if $mana >= 20>>
-        <<button "Charm Mist (20 Mana, -Guard)">>
-          <<advanceTime 1>>
-          <<run window.processCombatTurn("charm_mist")>>
-          <<goto "Combat_Encounter">>
-        <</button>>
-      <<else>>
-        <span style="color: #777; font-size: 0.85em;">Charm Mist (Need 20 Mana)</span><br>
-      <</if>>
-
-      <<if window.hasSkill("mnd_t2_blood") && $health > 12>>
-        <<button "Blood Lash (-10 HP, High Dmg)">>
-          <<advanceTime 1>>
-          <<run window.processCombatTurn("blood_lash")>>
-          <<goto "Combat_Encounter">>
-        <</button>>
-      <</if>>
-
-      <<if window.hasSkill("sol_t2_smite") && $mana >= 15>>
-        <<button "Dawn Smite (15 Mana, Holy)">>
-          <<advanceTime 1>>
-          <<run window.processCombatTurn("dawn_smite")>>
-          <<goto "Combat_Encounter">>
-        <</button>>
-      <</if>>
-    </fieldset>
-
-    <!-- EROTIC / LEWD TACTICS AT RANGE -->
-    <fieldset class="limb-box" style="border-color: #f48fb1;">
-      <legend style="color: #f48fb1;"><b>💋 Lust & Psychological (Lewdness: $lewdness%)</b></legend>
-      <<if $clothes.upper is "dressed" || $clothes.lower is "dressed">>
-        <<button "Bare Skin / Flash Clothes">>
-          <<advanceTime 1>>
-          <<run window.processCombatTurn("flash_clothes")>>
-          <<goto "Combat_Encounter">>
-        <</button>>
-      <</if>>
-
-      <<if $lewdness >= 15 || window.hasSkill("lst_t1_sed")>>
-        <<button "Sultry Taunt (CHA, -Guard/+Lust)">>
-          <<advanceTime 1>>
-          <<run window.processCombatTurn("sultry_taunt")>>
-          <<goto "Combat_Encounter">>
-        <</button>>
-      <<else>>
-        <span style="color: #888; font-size: 0.85em;"><i>Sultry Taunt locked (Requires Lewdness 15% or 'Alluring Gaze' skill)</i></span>
-      <</if>>
-
-      <<if window.hasSkill("lst_t1_sub")>>
-        <<button "Invite Clinch (Yield Distance)">>
-          <<advanceTime 1>>
-          <<run window.processCombatTurn("invite_clinch")>>
-          <<goto "Combat_Encounter">>
-        <</button>>
-      <</if>>
-    </fieldset>
-  </div>
 
 <<else>>
-  <!-- =====================================================================
-       TIER 2 & 3: CLINCH / GRAPPLE / PINNED (DoL Multi-Limb + Magic/Skills)
-       ===================================================================== -->
-  <div style="font-size: 0.85em; margin-bottom: 6px;"><b>Clinch / Ground Control — Select Limb Actions:</b></div>
+  /* QUICK DISPATCH (AUTO-RESOLVE) FOR OVERLEVELED PLAYERS */
+  <<if _c.turn is 1 && _c.canQuickDispatch>>
+    <div style="margin-bottom: 10px; padding: 8px; border: 1px solid #ffd54f; border-radius: 6px; background: rgba(255,213,79,0.08);">
+      <span style="font-size: 0.82em; color: #ffd54f;"><b>⚡ Overwhelming Advantage:</b> This foe is far below your level.</span><br>
+      <<button "⚡ Quick Dispatch (Auto-Win, -8 Stamina, 5 min)">>
+        <<advanceTime 5>>
+        <<run window.quickDispatchEncounter()>>
+        <<goto "Combat_Encounter">>
+      <</button>>
+    </div>
+  <</if>>
 
-  <!-- 1. ARMS / HANDS / MAGIC -->
-  <fieldset class="limb-box">
-    <legend><b>🤚 Arms & Magic</b> (L: <<print (_c.player.leftGrip || "Free")>> | R: <<print (_c.player.rightGrip || "Free")>>)</legend>
-    <<if !_c.player.leftGrip || !_c.player.rightGrip>>
-      <label><<radiobutton "$combat.actions.hands" "strike" autocheck>> Close Strike</label>
-      <label><<radiobutton "$combat.actions.hands" "caress" autocheck>> Caress / Fondle</label>
-      <label><<radiobutton "$combat.actions.hands" "fix_clothes" autocheck>> Fix Clothes</label>
-      <label><<radiobutton "$combat.actions.hands" "cover" autocheck>> Shield Body</label>
-      <<if $mana >= 15>>
-        <label><<radiobutton "$combat.actions.hands" "point_blank_bolt" autocheck>> Point-Blank Bolt (15 Mana)</label>
-      <</if>>
-    <</if>>
-    <<if _c.player.leftGrip || _c.player.rightGrip>>
-      <label><<radiobutton "$combat.actions.hands" "struggle" autocheck>> Wrench Arms Free</label>
-      <label><<radiobutton "$combat.actions.hands" "submit" autocheck>> Keep Arms Still</label>
-    <</if>>
-  </fieldset>
-
-  <!-- 2. LEGS -->
-  <fieldset class="limb-box">
-    <legend><b>🦵 Legs</b> (<<print (_c.player.legsGrip ? "Pinned/Spread" : "Free")>>)</legend>
-    <<if !_c.player.legsGrip>>
-      <label><<radiobutton "$combat.actions.legs" "kick" autocheck>> Knee / Kick</label>
-      <label><<radiobutton "$combat.actions.legs" "tease" autocheck>> Rub / Entwine Legs</label>
-      <label><<radiobutton "$combat.actions.legs" "escape" autocheck>> Break Clinch / Run</label>
-    <<else>>
-      <label><<radiobutton "$combat.actions.legs" "struggle" autocheck>> Thrash Free</label>
-      <label><<radiobutton "$combat.actions.legs" "spread" autocheck>> Part Legs / Yield</label>
-    <</if>>
-  </fieldset>
-
-  <!-- 3. MOUTH -->
-  <fieldset class="limb-box">
-    <legend><b>👄 Mouth</b> (_c.player.mouthState)</legend>
-    <<if _c.player.mouthState is "free">>
-      <label><<radiobutton "$combat.actions.mouth" "scream" autocheck>> Scream</label>
-      <label><<radiobutton "$combat.actions.mouth" "soothe" autocheck>> Plead / Soothe</label>
-      <label><<radiobutton "$combat.actions.mouth" "bite" autocheck>> Bite</label>
-      <label><<radiobutton "$combat.actions.mouth" "kiss" autocheck>> Kiss / Lick</label>
-      <<if window.hasSkill("lst_t2_siphon")>>
-        <label><<radiobutton "$combat.actions.mouth" "siphon_kiss" autocheck>> 🔮 Essence Kiss (+Mana)</label>
-      <</if>>
-    <<elseif _c.player.mouthState is "covered">>
-      <label><<radiobutton "$combat.actions.mouth" "struggle" autocheck>> Pull Head Free</label>
-      <label><<radiobutton "$combat.actions.mouth" "bite" autocheck>> Bite Hand</label>
-    <<else>>
-      <label><<radiobutton "$combat.actions.mouth" "pull_away" autocheck>> Pull Away</label>
-      <label><<radiobutton "$combat.actions.mouth" "service" autocheck>> Respond / Suck</label>
-      <<if window.hasSkill("lst_t2_siphon")>>
-        <label><<radiobutton "$combat.actions.mouth" "siphon_kiss" autocheck>> 🔮 Drain Essence (+Mana)</label>
-      <</if>>
-    <</if>>
-  </fieldset>
-
-  <!-- 4. BODY / HIPS -->
-  <fieldset class="limb-box">
-    <legend><b>🔥 Body & Hips</b> (<<print (_c.player.groinState is "penetrated" || _c.player.rearState is "penetrated" ? "Penetrated" : "Unbound")>>)</legend>
-    <<if _c.player.groinState isnot "penetrated" && _c.player.rearState isnot "penetrated">>
-      <label><<radiobutton "$combat.actions.body" "squirm" autocheck>> Squirm Away</label>
-      <label><<radiobutton "$combat.actions.body" "grind" autocheck>> Grind Hips</label>
-      <label><<radiobutton "$combat.actions.body" "endure" autocheck>> Hold Still</label>
-    <<else>>
-      <label><<radiobutton "$combat.actions.body" "pull_off" autocheck>> Pull Off</label>
-      <label><<radiobutton "$combat.actions.body" "move_hips" autocheck>> Move Hips / Clench</label>
-      <label><<radiobutton "$combat.actions.body" "take_it" autocheck>> Endure Thrusts</label>
-      <<if window.hasSkill("lst_t3_rhythm")>>
-        <label><<radiobutton "$combat.actions.body" "serpent_rhythm" autocheck>> 💋 Serpent's Rhythm (++Enemy Lust)</label>
-      <</if>>
-    <</if>>
-  </fieldset>
-
-  <div style="margin-top: 10px;">
-    <<button "▶ Execute Clinch Turn (1 min)">>
+  <<if _c.player.stunned > 0>>
+    <div style="margin: 10px 0; padding: 8px; border-left: 3px solid #f06292; background: rgba(240,98,146,0.12);">
+      <i>Overwhelmed by climax tremors, you are stunned and cannot coordinate your actions this turn!</i>
+    </div>
+    <<button "▶ Endure Turn (1 min)">>
       <<advanceTime 1>>
-      <<run window.processCombatTurn("clinch_turn")>>
+      <<run window.processCombatTurn("stunned")>>
       <<goto "Combat_Encounter">>
     <</button>>
-  </div>
+
+  <<elseif _c.range is "distant">>
+    <!-- =====================================================================
+         TIER 1: DISTANT / CLASSIC TURN-BASED RPG COMBAT (1-Click Actions)
+         ===================================================================== -->
+    <div style="font-size: 0.85em; margin-bottom: 6px;"><b>Choose Tactical Action (1 min):</b></div>
+
+    <div class="combat-grid">
+      <!-- PHYSICAL ATTACKS -->
+      <fieldset class="limb-box">
+        <legend><b>⚔️ Martial & Stance</b></legend>
+        <<button "Heavy Strike (STR)">>
+          <<advanceTime 1>>
+          <<run window.processCombatTurn("heavy_strike")>>
+          <<goto "Combat_Encounter">>
+        <</button>>
+        <<button "Feint Jab (-Guard, AGI)">>
+          <<advanceTime 1>>
+          <<run window.processCombatTurn("feint_jab")>>
+          <<goto "Combat_Encounter">>
+        <</button>>
+        <<button "Guard & Evade">>
+          <<advanceTime 1>>
+          <<run window.processCombatTurn("evade")>>
+          <<goto "Combat_Encounter">>
+        <</button>>
+        <<button "Disengage / Flee">>
+          <<advanceTime 1>>
+          <<run window.processCombatTurn("flee")>>
+          <<goto "Combat_Encounter">>
+        <</button>>
+        <<if ($inventory["spring_trap"] || 0) > 0>>
+          <<button "🪤 Deploy Spring-Trap (<<print $inventory['spring_trap']>> left)">>
+            <<advanceTime 1>>
+            <<run window.processCombatTurn("deploy_trap")>>
+            <<goto "Combat_Encounter">>
+          <</button>>
+        <</if>>
+      </fieldset>
+
+      <!-- MAGIC -->
+      <fieldset class="limb-box">
+        <legend><b>🔮 Mind & Soul Magic</b></legend>
+        <<if $mana >= 15>>
+          <<button "Arcane Bolt (15 Mana)">>
+            <<advanceTime 1>>
+            <<run window.processCombatTurn("arcane_bolt")>>
+            <<goto "Combat_Encounter">>
+          <</button>>
+        <<else>>
+          <span style="color: #777; font-size: 0.85em;">Arcane Bolt (Need 15 Mana)</span><br>
+        <</if>>
+
+        <<if $mana >= 20>>
+          <<button "Charm Mist (20 Mana, -Guard)">>
+            <<advanceTime 1>>
+            <<run window.processCombatTurn("charm_mist")>>
+            <<goto "Combat_Encounter">>
+          <</button>>
+        <<else>>
+          <span style="color: #777; font-size: 0.85em;">Charm Mist (Need 20 Mana)</span><br>
+        <</if>>
+
+        <<if window.hasSkill("mnd_t2_blood") && $health > 12>>
+          <<button "Blood Lash (-10 HP, High Dmg)">>
+            <<advanceTime 1>>
+            <<run window.processCombatTurn("blood_lash")>>
+            <<goto "Combat_Encounter">>
+          <</button>>
+        <</if>>
+
+        <<if window.hasSkill("sol_t2_smite") && $mana >= 15>>
+          <<button "Dawn Smite (15 Mana, Holy)">>
+            <<advanceTime 1>>
+            <<run window.processCombatTurn("dawn_smite")>>
+            <<goto "Combat_Encounter">>
+          <</button>>
+        <</if>>
+      </fieldset>
+
+      <!-- EROTIC / LEWD TACTICS AT RANGE -->
+      <fieldset class="limb-box" style="border-color: #f48fb1;">
+        <legend style="color: #f48fb1;"><b>💋 Lust & Psychological (Lewdness: $lewdness%)</b></legend>
+        <<if $clothes.upper is "dressed" || $clothes.lower is "dressed">>
+          <<button "Bare Skin / Flash Clothes">>
+            <<advanceTime 1>>
+            <<run window.processCombatTurn("flash_clothes")>>
+            <<goto "Combat_Encounter">>
+          <</button>>
+        <</if>>
+
+        <<if $lewdness >= 15 || window.hasSkill("lst_t1_sed")>>
+          <<button "Sultry Taunt (CHA, -Guard/+Lust)">>
+            <<advanceTime 1>>
+            <<run window.processCombatTurn("sultry_taunt")>>
+            <<goto "Combat_Encounter">>
+          <</button>>
+        <<else>>
+          <span style="color: #888; font-size: 0.85em;"><i>Sultry Taunt locked (Requires Lewdness 15% or 'Alluring Gaze' skill)</i></span>
+        <</if>>
+
+        <<if window.hasSkill("lst_t1_sub")>>
+          <<button "Invite Clinch (Yield Distance)">>
+            <<advanceTime 1>>
+            <<run window.processCombatTurn("invite_clinch")>>
+            <<goto "Combat_Encounter">>
+          <</button>>
+        <</if>>
+      </fieldset>
+    </div>
+
+  <<else>>
+    <!-- =====================================================================
+         TIER 2 & 3: CLINCH / GRAPPLE / PINNED (DoL Multi-Limb + Magic/Skills)
+         ===================================================================== -->
+    <div style="font-size: 0.85em; margin-bottom: 6px;"><b>Clinch / Ground Control — Select Limb Actions:</b></div>
+
+    <!-- 1. ARMS / HANDS / MAGIC -->
+    <fieldset class="limb-box">
+      <legend><b>🤚 Arms & Magic</b> (L: <<print (_c.player.leftGrip || "Free")>> | R: <<print (_c.player.rightGrip || "Free")>>)</legend>
+      <<if !_c.player.leftGrip || !_c.player.rightGrip>>
+        <label><<radiobutton "$combat.actions.hands" "strike" autocheck>> Close Strike</label>
+        <label><<radiobutton "$combat.actions.hands" "caress" autocheck>> Caress / Fondle</label>
+        <label><<radiobutton "$combat.actions.hands" "fix_clothes" autocheck>> Fix Clothes</label>
+        <label><<radiobutton "$combat.actions.hands" "cover" autocheck>> Shield Body</label>
+        <<if $mana >= 15>>
+          <label><<radiobutton "$combat.actions.hands" "point_blank_bolt" autocheck>> Point-Blank Bolt (15 Mana)</label>
+        <</if>>
+      <</if>>
+      <<if _c.player.leftGrip || _c.player.rightGrip>>
+        <label><<radiobutton "$combat.actions.hands" "struggle" autocheck>> Wrench Arms Free</label>
+        <label><<radiobutton "$combat.actions.hands" "submit" autocheck>> Keep Arms Still</label>
+      <</if>>
+    </fieldset>
+
+    <!-- 2. LEGS -->
+    <fieldset class="limb-box">
+      <legend><b>🦵 Legs</b> (<<print (_c.player.legsGrip ? "Pinned/Spread" : "Free")>>)</legend>
+      <<if !_c.player.legsGrip>>
+        <label><<radiobutton "$combat.actions.legs" "kick" autocheck>> Knee / Kick</label>
+        <label><<radiobutton "$combat.actions.legs" "tease" autocheck>> Rub / Entwine Legs</label>
+        <label><<radiobutton "$combat.actions.legs" "escape" autocheck>> Break Clinch / Run</label>
+      <<else>>
+        <label><<radiobutton "$combat.actions.legs" "struggle" autocheck>> Thrash Free</label>
+        <label><<radiobutton "$combat.actions.legs" "spread" autocheck>> Part Legs / Yield</label>
+      <</if>>
+    </fieldset>
+
+    <!-- 3. MOUTH -->
+    <fieldset class="limb-box">
+      <legend><b>👄 Mouth</b> (_c.player.mouthState)</legend>
+      <<if _c.player.mouthState is "free">>
+        <label><<radiobutton "$combat.actions.mouth" "scream" autocheck>> Scream</label>
+        <label><<radiobutton "$combat.actions.mouth" "soothe" autocheck>> Plead / Soothe</label>
+        <label><<radiobutton "$combat.actions.mouth" "bite" autocheck>> Bite</label>
+        <label><<radiobutton "$combat.actions.mouth" "kiss" autocheck>> Kiss / Lick</label>
+        <<if window.hasSkill("lst_t2_siphon")>>
+          <label><<radiobutton "$combat.actions.mouth" "siphon_kiss" autocheck>> 🔮 Essence Kiss (+Mana)</label>
+        <</if>>
+      <<elseif _c.player.mouthState is "covered">>
+        <label><<radiobutton "$combat.actions.mouth" "struggle" autocheck>> Pull Head Free</label>
+        <label><<radiobutton "$combat.actions.mouth" "bite" autocheck>> Bite Hand</label>
+      <<else>>
+        <label><<radiobutton "$combat.actions.mouth" "pull_away" autocheck>> Pull Away</label>
+        <label><<radiobutton "$combat.actions.mouth" "service" autocheck>> Respond / Suck</label>
+        <<if window.hasSkill("lst_t2_siphon")>>
+          <label><<radiobutton "$combat.actions.mouth" "siphon_kiss" autocheck>> 🔮 Drain Essence (+Mana)</label>
+        <</if>>
+      <</if>>
+    </fieldset>
+
+    <!-- 4. BODY / HIPS -->
+    <fieldset class="limb-box">
+      <legend><b>🔥 Body & Hips</b> (<<print (_c.player.groinState is "penetrated" || _c.player.rearState is "penetrated" ? "Penetrated" : "Unbound")>>)</legend>
+      <<if _c.player.groinState isnot "penetrated" && _c.player.rearState isnot "penetrated">>
+        <label><<radiobutton "$combat.actions.body" "squirm" autocheck>> Squirm Away</label>
+        <label><<radiobutton "$combat.actions.body" "grind" autocheck>> Grind Hips</label>
+        <label><<radiobutton "$combat.actions.body" "endure" autocheck>> Hold Still</label>
+      <<else>>
+        <label><<radiobutton "$combat.actions.body" "pull_off" autocheck>> Pull Off</label>
+        <label><<radiobutton "$combat.actions.body" "move_hips" autocheck>> Move Hips / Clench</label>
+        <label><<radiobutton "$combat.actions.body" "take_it" autocheck>> Endure Thrusts</label>
+        <<if window.hasSkill("lst_t3_rhythm")>>
+          <label><<radiobutton "$combat.actions.body" "serpent_rhythm" autocheck>> 💋 Serpent's Rhythm (++Enemy Lust)</label>
+        <</if>>
+      <</if>>
+    </fieldset>
+
+    <div style="margin-top: 10px;">
+      <<button "▶ Execute Clinch Turn (1 min)">>
+        <<advanceTime 1>>
+        <<run window.processCombatTurn("clinch_turn")>>
+        <<goto "Combat_Encounter">>
+      <</button>>
+    </div>
+  <</if>>
 <</if>>
 <</nobr>>

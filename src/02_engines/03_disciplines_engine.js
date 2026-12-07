@@ -1,14 +1,31 @@
 window.gainDisciplineXP = function(discKey, amount) {
   var sv = State.variables;
   var d = sv.disciplines[discKey];
-  if (!d) return;
-  d.xp += amount;
-  while (d.xp >= d.nextXp) {
-    d.xp -= d.nextXp;
-    d.level += 1;
-    d.nextXp = Math.round(d.nextXp * 1.45);
-    var meta = window.DisciplineDB[discKey];
-    sv.perkAlerts.push(meta.icon + " " + meta.name + " reached Level " + d.level + "!");
+  if (d) {
+    d.xp += amount;
+    while (d.xp >= d.nextXp) {
+      d.xp -= d.nextXp;
+      d.level += 1;
+      d.nextXp = Math.round(d.nextXp * 1.45);
+      var meta = window.DisciplineDB[discKey];
+      sv.perkAlerts.push(meta.icon + " " + meta.name + " reached Tier Lv." + d.level + "!");
+    }
+  }
+
+  /* Route action XP into Core Pillars (Physique or Mind) */
+  if (window.gainCoreXP) {
+    var routeMap = {
+      body:     { pillar: "physique", sub: "might" },
+      survival: { pillar: "physique", sub: "grace" },
+      lust:     { pillar: "mind",     sub: "influence" },
+      craft:    { pillar: "mind",     sub: "craft" },
+      mind:     { pillar: "mind",     sub: "craft" },
+      soul:     { pillar: "mind",     sub: "will" }
+    };
+    var target = routeMap[discKey];
+    if (target) {
+      window.gainCoreXP(target.pillar, amount, target.sub);
+    }
   }
 };
 

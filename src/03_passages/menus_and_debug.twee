@@ -1,12 +1,131 @@
 :: Disciplines {"position":"225,300","size":"100,100"}
 <<nobr>>
-<h2 style="margin-bottom: 6px;">🌲 Disciplines & Mastery Trees</h2>
+<h2 style="margin-bottom: 6px;">🧬 Body & Mind Progression</h2>
 
 <<if _discMsg>>
   <div style="margin: 8px 0; padding: 8px; border-left: 3px solid #66bb6a; background: rgba(102,187,106,0.1);">
     _discMsg
   </div>
 <</if>>
+
+<!-- CORE PILLARS: PHYSIQUE & MIND -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+  <!-- PHYSIQUE CARD -->
+  <fieldset style="border-color: #ff8a65; border-radius: 6px; font-size: 0.84em;">
+    <legend style="color: #ff8a65;"><b>💪 Physique — Level $physique.level</b></legend>
+    <div>
+      XP: $physique.xp / $physique.nextXp
+      <<if $physique.points > 0>>
+        <span style="color: #ffd54f; font-weight: bold;"> (★ $physique.points Unspent)</span>
+      <</if>>
+      <progress @max="$physique.nextXp" @value="$physique.xp" style="width: 100%; height: 6px; margin: 4px 0; accent-color: #ff8a65;"></progress>
+    </div>
+
+    <div style="margin: 6px 0; padding: 5px; background: rgba(0,0,0,0.2); border-radius: 4px;">
+      <b>Might:</b> Rank $physique.might <span style="color: #aaa;">(STR / Melee / Dominance)</span>
+      <<if $physique.points > 0>>
+        <<button "+1">>
+          <<set _discMsg = window.investCorePoint("physique", "might")>>
+          <<goto "Disciplines">>
+        <</button>>
+      <</if>>
+      <<if $physique.focus is "might">>
+        <span style="color: #ffd54f;"> [🎯 Focus +25% XP]</span>
+      <<else>>
+        <<link " [Set Focus]">><<run window.setCoreFocus("physique", "might")>><<goto "Disciplines">><</link>>
+      <</if>>
+    </div>
+
+    <div style="margin: 6px 0; padding: 5px; background: rgba(0,0,0,0.2); border-radius: 4px;">
+      <b>Grace:</b> Rank $physique.grace <span style="color: #aaa;">(AGI / Stealth / Intimacy)</span>
+      <<if $physique.points > 0>>
+        <<button "+1">>
+          <<set _discMsg = window.investCorePoint("physique", "grace")>>
+          <<goto "Disciplines">>
+        <</button>>
+      <</if>>
+      <<if $physique.focus is "grace">>
+        <span style="color: #ffd54f;"> [🎯 Focus +25% XP]</span>
+      <<else>>
+        <<link " [Set Focus]">><<run window.setCoreFocus("physique", "grace")>><<goto "Disciplines">><</link>>
+      <</if>>
+    </div>
+
+    <div style="margin: 6px 0; padding: 5px; background: rgba(0,0,0,0.2); border-radius: 4px;">
+      <b>Grit:</b> Rank $physique.grit <span style="color: #aaa;">(HP / Stamina / Armor)</span>
+      <<if $physique.points > 0>>
+        <<button "+1">>
+          <<set _discMsg = window.investCorePoint("physique", "grit")>>
+          <<goto "Disciplines">>
+        <</button>>
+      <</if>>
+      <<if $physique.focus is "grit">>
+        <span style="color: #ffd54f;"> [🎯 Focus +25% XP]</span>
+      <<else>>
+        <<link " [Set Focus]">><<run window.setCoreFocus("physique", "grit")>><<goto "Disciplines">><</link>>
+      <</if>>
+    </div>
+  </fieldset>
+
+  <!-- MIND CARD -->
+  <fieldset style="border-color: #ba68c8; border-radius: 6px; font-size: 0.84em;">
+    <legend style="color: #ba68c8;"><b>🧠 Mind — Level $mind.level</b></legend>
+    <div>
+      XP: $mind.xp / $mind.nextXp
+      <<if $mind.points > 0>>
+        <span style="color: #ffd54f; font-weight: bold;"> (★ $mind.points Unspent)</span>
+      <</if>>
+      <progress @max="$mind.nextXp" @value="$mind.xp" style="width: 100%; height: 6px; margin: 4px 0; accent-color: #ba68c8;"></progress>
+    </div>
+
+    <div style="margin: 6px 0; padding: 5px; background: rgba(0,0,0,0.2); border-radius: 4px;">
+      <b>Influence:</b> Rank $mind.influence <span style="color: #aaa;">(CHA / Seduction / Social)</span>
+      <<if $mind.points > 0>>
+        <<button "+1">>
+          <<set _discMsg = window.investCorePoint("mind", "influence")>>
+          <<goto "Disciplines">>
+        <</button>>
+      <</if>>
+      <<if $mind.focus is "influence">>
+        <span style="color: #ffd54f;"> [🎯 Focus +25% XP]</span>
+      <<else>>
+        <<link " [Set Focus]">><<run window.setCoreFocus("mind", "influence")>><<goto "Disciplines">><</link>>
+      <</if>>
+    </div>
+
+    <div style="margin: 6px 0; padding: 5px; background: rgba(0,0,0,0.2); border-radius: 4px;">
+      <b>Craft:</b> Rank $mind.craft <span style="color: #aaa;">(INT / Alchemy / Traps)</span>
+      <<if $mind.points > 0>>
+        <<button "+1">>
+          <<set _discMsg = window.investCorePoint("mind", "craft")>>
+          <<goto "Disciplines">>
+        <</button>>
+      <</if>>
+      <<if $mind.focus is "craft">>
+        <span style="color: #ffd54f;"> [🎯 Focus +25% XP]</span>
+      <<else>>
+        <<link " [Set Focus]">><<run window.setCoreFocus("mind", "craft")>><<goto "Disciplines">><</link>>
+      <</if>>
+    </div>
+
+    <div style="margin: 6px 0; padding: 5px; background: rgba(0,0,0,0.2); border-radius: 4px;">
+      <b>Will:</b> Rank $mind.will <span style="color: #aaa;">(Mana / Magic / Self-Control)</span>
+      <<if $mind.points > 0>>
+        <<button "+1">>
+          <<set _discMsg = window.investCorePoint("mind", "will")>>
+          <<goto "Disciplines">>
+        <</button>>
+      <</if>>
+      <<if $mind.focus is "will">>
+        <span style="color: #ffd54f;"> [🎯 Focus +25% XP]</span>
+      <<else>>
+        <<link " [Set Focus]">><<run window.setCoreFocus("mind", "will")>><<goto "Disciplines">><</link>>
+      <</if>>
+    </div>
+  </fieldset>
+</div>
+
+<h3 style="margin-bottom: 6px;">🌲 Awakening Mastery Trees</h3>
 
 <!-- 1. DYNAMIC SCROLLABLE DISCIPLINE TABS -->
 <div class="disc-tabs">
@@ -33,7 +152,7 @@
 <!-- ACTIVE DISCIPLINE HEADER & XP BAR -->
 <div class="combat-panel" style="margin-top: 8px;">
   <div style="display: flex; justify-content: space-between; align-items: center;">
-    <b @style="'color:' + _curMeta.color + '; font-size: 1.05em;'">_curMeta.icon _curMeta.name — Level _curProg.level</b>
+    <b @style="'color:' + _curMeta.color + '; font-size: 1.05em;'">_curMeta.icon _curMeta.name — Tier Lv._curProg.level</b>
     <span style="font-size: 0.8em; color: #cfd8dc;">XP: _curProg.xp / _curProg.nextXp</span>
   </div>
   <progress @max="_curProg.nextXp" @value="_curProg.xp" @style="'width: 100%; height: 6px; margin: 5px 0; accent-color:' + _curMeta.color"></progress>
@@ -42,14 +161,12 @@
 
 <!-- 2. DYNAMIC N-COLUMN SKILL TREE -->
 <div class="tree-wrapper">
-  <!-- Column Sub-Branch Headers -->
   <div class="tree-headers" @style="'grid-template-columns: repeat(' + _colCount + ', minmax(92px, 1fr));'">
     <<for _h = 0; _h < _colCount; _h++>>
       <div>_curMeta.branches[_h]</div>
     <</for>>
   </div>
 
-  <!-- Tier 1 to MaxTier Rows -->
   <<set _maxTier = _curMeta.maxTier || 2>>
   <<for _tier = 1; _tier <= _maxTier; _tier++>>
     <<if _tier > 1>>
@@ -84,7 +201,7 @@
   <</for>>
 </div>
 
-<!-- 3. BOTTOM INSPECTOR PANEL (Tap-to-Inspect for Mobile & Desktop) -->
+<!-- 3. BOTTOM INSPECTOR PANEL -->
 <<set _insp = window.SkillDB[$selectedSkill]>>
 <<if !_insp || _insp.discipline isnot _curKey>>
   <<set _insp = window.getFirstSkillInDiscipline(_curKey)>>
@@ -243,7 +360,7 @@
 
 <h3>Awakened Discipline Skills ($unlockedSkills.length)</h3>
 <<if $unlockedSkills.length is 0>>
-  <i>No discipline skills awakened yet. Open <b>Disciplines &amp; Skills</b> to view trees.</i><br>
+  <i>No discipline skills awakened yet. Open <b>Body &amp; Mind / Trees</b> to view trees.</i><br>
 <<else>>
   <<for _k = 0; _k < $unlockedSkills.length; _k++>>
     <<set _sk = window.SkillDB[$unlockedSkills[_k]]>>
@@ -280,30 +397,58 @@
 :: Debug_Console {"position":"350,500","size":"100,100"}
 <<nobr>>
 <h1>🧪 Sandbox Debug & Mechanics Tester</h1>
-<p><i>Test hybrid encounters, scavenging, 6 discipline trees, and parasite corruption.</i></p>
+<p><i>Test hybrid encounters, uncapped Physique/Mind leveling, threat escalation, and corruption.</i></p>
 
 <fieldset style="margin-bottom: 12px; border-color: #ef9a9a;">
-  <legend><b>⚔️ Test Hybrid Encounters (Orientation & Guard Mechanics)</b></legend>
-  • <<link "Encounter: Drunken Patron (Male, BI — Attracted to All)">>
-      <<run window.startEncounter("drunk_patron", "Debug_Console", true)>>
+  <legend><b>⚔️ Test Encounters & Threat Scaling</b></legend>
+  • <b>Current Threat:</b> Town $regionThreat.town% | Forest $regionThreat.forest% | Ruins $regionThreat.ruins%<br>
+  • <<link "Raise Threat in All Zones (+35%)">>
+      <<set $regionThreat.town = Math.clamp($regionThreat.town + 35, 0, 100)>>
+      <<set $regionThreat.forest = Math.clamp($regionThreat.forest + 35, 0, 100)>>
+      <<set $regionThreat.ruins = Math.clamp($regionThreat.ruins + 35, 0, 100)>>
+      <<goto "Debug_Console">>
+    <</link>> |
+    <<link "Reset Threat (0%)">>
+      <<set $regionThreat = { town: 0, forest: 0, ruins: 0 }>>
+      <<goto "Debug_Console">>
+    <</link>><br><br>
+  • <<link "Encounter: Drunken Patron (Lv.1, Male, BI)">>
+      <<run window.startEncounter("drunk_patron", "Debug_Console", true, "town")>>
       <<goto "Combat_Encounter">>
     <</link>><br>
-  • <<link "Encounter: Alley Cutthroat (Male, STRAIGHT — Rejects Male Anatomy)">>
-      <<run window.startEncounter("cutthroat", "Debug_Console", true)>>
+  • <<link "Encounter: Alley Cutthroat (Lv.3, Male, STRAIGHT)">>
+      <<run window.startEncounter("cutthroat", "Debug_Console", true, "town")>>
       <<goto "Combat_Encounter">>
     <</link>><br>
-  • <<link "Encounter: Rogue Huntress (Female, STRAIGHT — Attracted to Male)">>
-      <<run window.startEncounter("rogue_huntress", "Debug_Console", true)>>
+  • <<link "Encounter: Rogue Huntress (Lv.4, Female, STRAIGHT)">>
+      <<run window.startEncounter("rogue_huntress", "Debug_Console", false, "forest")>>
       <<goto "Combat_Encounter">>
     <</link>><br>
-  • <<link "Encounter: Orc Raider Scout (Male, PREDATOR — High Guard & Strength)">>
-      <<run window.startEncounter("orc_scout", "Debug_Console", false)>>
+  • <<link "Encounter: Orc Raider Scout (Lv.6, Male, PREDATOR)">>
+      <<run window.startEncounter("orc_scout", "Debug_Console", false, "forest")>>
+      <<goto "Combat_Encounter">>
+    <</link>><br>
+  • <<link "Encounter: Blight-Sworn Sentinel (Lv.10, Male, BI — Ruins)">>
+      <<run window.startEncounter("corrupted_knight", "Debug_Console", false, "ruins")>>
       <<goto "Combat_Encounter">>
     <</link>>
 </fieldset>
 
 <fieldset style="margin-bottom: 12px; border-color: #ce93d8;">
-  <legend><b>🌲 6 Disciplines XP & Milestone Boosters</b></legend>
+  <legend><b>🧬 Physique & Mind + Disciplines Boosters</b></legend>
+  • <<link "+250 Physique XP">>
+      <<run window.gainCoreXP("physique", 250, "might")>>
+      <<goto "Debug_Console">>
+    <</link>> |
+    <<link "+250 Mind XP">>
+      <<run window.gainCoreXP("mind", 250, "influence")>>
+      <<goto "Debug_Console">>
+    <</link>> |
+    <<link "+2 Points to Both Pillars">>
+      <<set $physique.points += 2>>
+      <<set $mind.points += 2>>
+      <<goto "Debug_Console">>
+    <</link>><br>
   • <<link "+150 XP to ALL 6 Disciplines">>
       <<run window.gainDisciplineXP("lust", 150)>>
       <<run window.gainDisciplineXP("survival", 150)>>
@@ -313,7 +458,7 @@
       <<run window.gainDisciplineXP("mind", 150)>>
       <<goto "Debug_Console">>
     <</link>><br>
-  • <<link "+3 All Herbs, Vials, Scrap & Rags (Test Alchemy & Traps)">>
+  • <<link "+3 All Herbs, Vials, Scrap & Rags">>
       <<run window.addItem("blood_herb", 3)>>
       <<run window.addItem("bitter_root", 3)>>
       <<run window.addItem("empty_vial", 3)>>
@@ -321,27 +466,27 @@
       <<run window.addItem("old_rags", 4)>>
       <<goto "Debug_Console">>
     <</link>><br>
-  • <<link "+3 Scavenged Spots & +3 Herbs Gathered (Unlocks Survival)">>
+  • <<link "+3 Scavenged Spots & +3 Herbs Gathered">>
       <<set $stats.survival.spotsScavenged += 3>>
       <<set $stats.survival.herbsGathered += 3>>
       <<goto "Debug_Console">>
     <</link>><br>
-  • <<link "+3 Night Semi-Nude Walks & +20 Lewdness (Unlocks Lust)">>
+  • <<link "+3 Night Semi-Nude Walks & +20 Lewdness">>
       <<set $stats.adult.nightExposedWalks += 3>>
       <<set $stats.adult.publicExposures += 3>>
       <<set $lewdness = Math.clamp($lewdness + 20, 0, 100)>>
       <<goto "Debug_Console">>
     <</link>><br>
-  • <<link "Set Parasite Load to 100% (Unlocks Secret Flesh Branch in Path of Soul)">>
+  • <<link "Set Parasite Load to 100%">>
       <<set $parasiteLoad = 100>>
       <<goto "Debug_Console">>
     <</link>><br>
-  • <<link "Switch Anatomy: Female Body (Vagina + Medium Breasts)">>
+  • <<link "Switch Anatomy: Female Body">>
       <<run window.applyGenderAnatomy("Female")>>
       <<set $gender = "Female">>
       <<goto "Debug_Console">>
     <</link>> |
-    <<link "Switch Anatomy: Male Body (Penis + Flat Chest)">>
+    <<link "Switch Anatomy: Male Body">>
       <<run window.applyGenderAnatomy("Male")>>
       <<set $gender = "Male">>
       <<goto "Debug_Console">>
