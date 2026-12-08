@@ -361,347 +361,338 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
   font-weight: bold;
 }
 </style><script role="script" id="twine-user-script" type="text/twine-javascript">/* twine-user-script #1: "disciplines_db.js" */
-window.DisciplineDB = {
-  lust: {
-    name: "Lust & Vice",
-    shortName: "Lust",
-    icon: "🔥",
-    color: "#f06292",
-    maxTier: 3,
-    desc: "Sensual mastery, shamelessness, and turning desire into a combat weapon.",
-    branches: ["Exhibitionism", "Seduction", "Submission"]
-  },
-  survival: {
-    name: "Survival & Wilds",
-    shortName: "Survival",
-    icon: "🌿",
-    color: "#66bb6a",
-    maxTier: 2,
-    desc: "Scavenging city alleys, foraging wild herbs, stealth, and terrain mastery.",
-    branches: ["Scavenger", "Herbalist", "Stalker"]
-  },
-  soul: {
-    name: "Path of Soul",
-    shortName: "Soul",
-    icon: "✨",
-    color: "#ffee58",
-    maxTier: 2,
-    desc: "Spiritual and biological evolution: ascend to Light (Archon/Seraph), fall to Abyss (Demon), or mutate via Flesh Parasites.",
-    branches: ["Light (God)", "Abyss (Demon)", "Flesh (Parasite)"]
-  },
-  craft: {
-    name: "Craft & Alchemy",
-    shortName: "Craft",
-    icon: "⚗️",
-    color: "#4dd0e1",
-    maxTier: 2,
-    desc: "Brewing healing tonics and parasite antidotes, building traps, and forging gear.",
-    branches: ["Alchemy", "Trapsmith", "Tinker"]
-  },
-  body: {
-    name: "Body & Steel",
-    shortName: "Body",
-    icon: "⚔️",
-    color: "#ef5350",
-    maxTier: 2,
-    desc: "Brutal melee offense, physical endurance, and hardened vitality.",
+window.BranchDB = {
+  might: {
+    id: "might", pillar: "physique",
+    name: "Might & Steel", shortName: "Might",
+    icon: "⚔️", color: "#ef5350", maxTier: 2,
+    desc: "Brutal melee offense, physical dominance, and hardened combat conditioning.",
     branches: ["Vanguard", "Iron Frame", "Endurance"]
   },
-  mind: {
-    name: "Mind & Arcane",
-    shortName: "Mind",
-    icon: "🔮",
-    color: "#ab47bc",
-    maxTier: 2,
-    desc: "Offensive spellcraft, glamour magic, persuasion, and mercantile guile.",
+  grace: {
+    id: "grace", pillar: "physique",
+    name: "Grace & Wilds", shortName: "Grace",
+    icon: "🌿", color: "#66bb6a", maxTier: 2,
+    desc: "Reflexes, evasion, stealth, scavenging alleys, and foraging wild herbs.",
+    branches: ["Scavenger", "Herbalist", "Stalker"]
+  },
+  grit: {
+    id: "grit", pillar: "physique",
+    name: "Grit & Mutation", shortName: "Grit",
+    icon: "🧬", color: "#ffee58", maxTier: 2,
+    desc: "Pain tolerance, biological resilience, sacred resolve, and symbiotic mutations.",
+    branches: ["Light (Resolve)", "Abyss (Blood)", "Flesh (Symbiosis)"]
+  },
+  influence: {
+    id: "influence", pillar: "mind",
+    name: "Influence & Desire", shortName: "Influence",
+    icon: "🔥", color: "#f06292", maxTier: 3,
+    desc: "Sensual mastery, shamelessness, seduction, and turning desire into a weapon.",
+    branches: ["Exhibitionism", "Seduction", "Submission"]
+  },
+  craft: {
+    id: "craft", pillar: "mind",
+    name: "Craft & Alchemy", shortName: "Craft",
+    icon: "⚗️", color: "#4dd0e1", maxTier: 2,
+    desc: "Brewing healing tonics and antidotes, building traps, and forging gear.",
+    branches: ["Alchemy", "Trapsmith", "Tinker"]
+  },
+  will: {
+    id: "will", pillar: "mind",
+    name: "Will & Arcane", shortName: "Will",
+    icon: "🔮", color: "#ab47bc", maxTier: 2,
+    desc: "Offensive spellcraft, glamour magic, mental focus, and mercantile guile.",
     branches: ["Spellcraft", "Glamour", "Guile"]
   }
 };
 
+/* Backward alias so older references don't crash */
+window.DisciplineDB = window.BranchDB;
+
 window.SkillDB = {
-  /* --- 1. LUST & VICE (3 Columns x 3 Tiers = 9 Skills) --- */
-  "lst_t1_exh": {
-    id: "lst_t1_exh", discipline: "lust", tier: 1, col: 0, parent: null,
-    name: "Brazen Poise", icon: "👁️", typeLabel: "PASSIVE",
-    desc: "No longer flustered by displaced clothes. Baring skin in combat lowers enemy Guard by an extra +10.",
-    reqLevel: 1, statPath: "adult.publicExposures", reqCount: 2, reqLabel: "Public exposures",
-    stats: { charisma: 1 }
-  },
-  "lst_t1_sed": {
-    id: "lst_t1_sed", discipline: "lust", tier: 1, col: 1, parent: null,
-    name: "Alluring Gaze", icon: "💋", typeLabel: "ACTIVE + PASSIVE",
-    desc: "Unlocks 'Sultry Taunt' in combat even at 0% Lewdness, and grants +1 Charisma.",
-    reqLevel: 1, statPath: "adult.seductionsUsed", reqCount: 1, reqLabel: "Seduction actions used",
-    stats: { charisma: 1 }
-  },
-  "lst_t1_sub": {
-    id: "lst_t1_sub", discipline: "lust", tier: 1, col: 2, parent: null,
-    name: "Tactical Yield", icon: "⛓️", typeLabel: "ACTIVE",
-    desc: "Unlocks 'Invite Clinch' at range to lure an opponent into close quarters while dropping their Guard.",
-    reqLevel: 1, statPath: "adult.submissionCount", reqCount: 1, reqLabel: "Submissive encounters",
-    stats: {}
-  },
-  "lst_t2_night": {
-    id: "lst_t2_night", discipline: "lust", tier: 2, col: 0, parent: "lst_t1_exh",
-    name: "Midnight Exhibitionist", icon: "🌙", typeLabel: "PASSIVE",
-    desc: "Walking exposed at night fuels your confidence: +2 Agility, +2 Charisma, and +25% arousal dealt when exposed.",
-    reqLevel: 2, statPath: "adult.nightExposedWalks", reqCount: 3, reqLabel: "Night semi-nude walks",
-    stats: { agility: 2, charisma: 2 }
-  },
-  "lst_t2_siphon": {
-    id: "lst_t2_siphon", discipline: "lust", tier: 2, col: 1, parent: "lst_t1_sed",
-    name: "Essence Siphon", icon: "🔮", typeLabel: "ACTIVE CLINCH",
-    desc: "Unlocks 'Essence Kiss' in clinch: steals +18 Mana and +10 Stamina from aroused foes.",
-    reqLevel: 2, statPath: "adult.sexCount", reqCount: 2, reqLabel: "Intimate encounters",
-    stats: { intelligence: 1 }
-  },
-  "lst_t2_maso": {
-    id: "lst_t2_maso", discipline: "lust", tier: 2, col: 2, parent: "lst_t1_sub",
-    name: "Sweet Agony", icon: "🩸", typeLabel: "PASSIVE",
-    desc: "Pain awakens dark vitality: taking physical damage restores +6 Stamina and converts pain into arousal.",
-    reqLevel: 2, statPath: "adult.orgasmCount", reqCount: 2, reqLabel: "Orgasms experienced",
-    stats: {}
-  },
-  "lst_t3_shameless": {
-    id: "lst_t3_shameless", discipline: "lust", tier: 3, col: 0, parent: "lst_t2_night",
-    name: "Avatar of Temptation", icon: "👑", typeLabel: "PASSIVE",
-    desc: "Your bare body radiates hypnotic aura: enemies attracted to you lose 12 Guard automatically every turn.",
-    reqLevel: 3, statPath: "adult.publicExposures", reqCount: 6, reqLabel: "Public exposures",
-    stats: { charisma: 3 }
-  },
-  "lst_t3_rhythm": {
-    id: "lst_t3_rhythm", discipline: "lust", tier: 3, col: 1, parent: "lst_t2_siphon",
-    name: "Serpent's Rhythm", icon: "🐍", typeLabel: "ACTIVE CLINCH",
-    desc: "Unlocks 'Serpent's Rhythm' during penetration: deals massive arousal to the enemy while halving your own.",
-    reqLevel: 3, statPath: "adult.dominationCount", reqCount: 2, reqLabel: "Dominant encounters",
-    stats: { agility: 2, charisma: 2 }
-  },
-  "lst_t3_resilient": {
-    id: "lst_t3_resilient", discipline: "lust", tier: 3, col: 2, parent: "lst_t2_maso",
-    name: "Endless Stamina", icon: "♾️", typeLabel: "PASSIVE",
-    desc: "Climax no longer stuns you in combat; instead, reaching climax restores +25 Mana and +20 HP.",
-    reqLevel: 3, statPath: "adult.orgasmCount", reqCount: 5, reqLabel: "Orgasms experienced",
-    stats: { strength: 1, charisma: 1 }
-  },
-
-  /* --- 2. SURVIVAL & WILDS (3 Columns x 2 Tiers = 6 Skills) --- */
-  "srv_t1_scav": {
-    id: "srv_t1_scav", discipline: "survival", tier: 1, col: 0, parent: null,
-    name: "Trash Hound", icon: "🗑️", typeLabel: "PASSIVE",
-    desc: "Significantly increases chance of finding coins, scrap metal, and empty glass vials when rummaging city alleys.",
-    reqLevel: 1, statPath: "survival.spotsScavenged", reqCount: 1, reqLabel: "Spots scavenged",
-    stats: { agility: 1 }
-  },
-  "srv_t1_herb": {
-    id: "srv_t1_herb", discipline: "survival", tier: 1, col: 1, parent: null,
-    name: "Wild Botanist", icon: "🌿", typeLabel: "PASSIVE",
-    desc: "+1 herb gathered per forage and unlocks a second daily deep-thicket herb search in the forest.",
-    reqLevel: 1, statPath: "survival.herbsGathered", reqCount: 1, reqLabel: "Herbs gathered",
-    stats: { intelligence: 1 }
-  },
-  "srv_t1_evd": {
-    id: "srv_t1_evd", discipline: "survival", tier: 1, col: 2, parent: null,
-    name: "Slippery Eel", icon: "💨", typeLabel: "PASSIVE",
-    desc: "+2 Agility; greatly improves chance to escape grapples and evade enemy lunges.",
-    reqLevel: 1, statPath: "combat.dodges", reqCount: 1, reqLabel: "Successful dodges",
-    stats: { agility: 2 }
-  },
-  "srv_t2_yield": {
-    id: "srv_t2_yield", discipline: "survival", tier: 2, col: 0, parent: "srv_t1_scav",
-    name: "Master Forager", icon: "🎒", typeLabel: "PASSIVE",
-    desc: "+1 bonus item to ALL scavenging and herbal foraging hauls across every location.",
-    reqLevel: 2, statPath: "survival.spotsScavenged", reqCount: 4, reqLabel: "Spots scavenged",
-    stats: { agility: 2 }
-  },
-  "srv_t2_endur": {
-    id: "srv_t2_endur", discipline: "survival", tier: 2, col: 1, parent: "srv_t1_herb",
-    name: "Wasteland Endurance", icon: "🌲", typeLabel: "PASSIVE",
-    desc: "Reduces stamina drain in combat by 25% (+1 Strength).",
-    reqLevel: 2, statPath: "survival.herbsGathered", reqCount: 5, reqLabel: "Herbs gathered",
-    stats: { strength: 1, energyDrainMult: 0.75 }
-  },
-  "srv_t2_vanish": {
-    id: "srv_t2_vanish", discipline: "survival", tier: 2, col: 2, parent: "srv_t1_evd",
-    name: "Shadow Step", icon: "🌑", typeLabel: "PASSIVE",
-    desc: "+3 Agility; fleeing from distant combat almost always succeeds.",
-    reqLevel: 2, statPath: "combat.dodges", reqCount: 4, reqLabel: "Successful dodges",
-    stats: { agility: 3 }
-  },
-
-  /* --- 3. PATH OF SOUL (Light / Abyss / Secret Flesh Parasite) --- */
-  "sol_t1_will": {
-    id: "sol_t1_will", discipline: "soul", tier: 1, col: 0, parent: null,
-    name: "Dawn's Resolve", icon: "☀️", typeLabel: "PASSIVE (LIGHT)",
-    desc: "Reduces arousal gained from enemy groping by 25% and grants +1 Charisma.",
-    reqLevel: 1, statPath: "faith.prayersOffered", reqCount: 1, reqLabel: "Prayers offered",
-    stats: { charisma: 1 }
-  },
-  "sol_t1_abyss": {
-    id: "sol_t1_abyss", discipline: "soul", tier: 1, col: 1, parent: null,
-    name: "Mark of the Abyss", icon: "😈", typeLabel: "PASSIVE (ABYSS)",
-    desc: "Embracing dark blood rites grants +2 Intelligence and +1 Strength.",
-    reqLevel: 1, statPath: "corruption.corruptionLevel", reqCount: 5, reqLabel: "Corruption level",
-    stats: { intelligence: 2, strength: 1 }
-  },
-  "sol_t1_flesh": {
-    id: "sol_t1_flesh", discipline: "soul", tier: 1, col: 2, parent: null, secretParasite: true,
-    name: "Symbiotic Host", icon: "🦠", typeLabel: "SECRET (FLESH)",
-    desc: "[Unlocked at 100% Parasite Load] The hive-parasites merge with your nerves: +2 Strength, +2 Agility, +2 Charisma.",
-    reqLevel: 1, statPath: "corruption.mutationsGained", reqCount: 0, reqLabel: "Parasite symbiosis",
-    stats: { strength: 2, agility: 2, charisma: 2 }
-  },
-  "sol_t2_smite": {
-    id: "sol_t2_smite", discipline: "soul", tier: 2, col: 0, parent: "sol_t1_will",
-    name: "Archon's Smite", icon: "⚔️", typeLabel: "ACTIVE (LIGHT)",
-    desc: "Unlocks 'Dawn Smite' (15 Mana): radiant damage with heavy bonus against Orcs and Flesh spawn (+2 STR).",
-    reqLevel: 2, statPath: "faith.prayersOffered", reqCount: 3, reqLabel: "Prayers offered",
-    stats: { strength: 2 }
-  },
-  "sol_t2_ascetic": {
-    id: "sol_t2_ascetic", discipline: "soul", tier: 2, col: 1, parent: "sol_t1_abyss",
-    name: "Demonic Glamour", icon: "🦇", typeLabel: "PASSIVE (ABYSS)",
-    desc: "High arousal no longer penalizes your concentration; +3 Intelligence and +2 Charisma.",
-    reqLevel: 2, statPath: "corruption.corruptionLevel", reqCount: 10, reqLabel: "Corruption level",
-    stats: { intelligence: 3, charisma: 2 }
-  },
-  "sol_t2_apostle": {
-    id: "sol_t2_apostle", discipline: "soul", tier: 2, col: 2, parent: "sol_t1_flesh", secretParasite: true,
-    name: "Apostle of Flesh", icon: "🧬", typeLabel: "TRANSFORMATION",
-    desc: "Complete biological metamorphosis into a Flesh-Demon: -4 physical damage taken and +3 to all attributes.",
-    reqLevel: 3, statPath: "adult.sexCount", reqCount: 3, reqLabel: "Intimate encounters",
-    stats: { strength: 3, agility: 3, intelligence: 3, charisma: 3, damageReduce: 4 }
-  },
-
-  /* --- 4. CRAFT & ALCHEMY (3 Columns x 2 Tiers = 6 Skills) --- */
-  "crf_t1_alch": {
-    id: "crf_t1_alch", discipline: "craft", tier: 1, col: 0, parent: null,
-    name: "Field Alchemist", icon: "⚗️", typeLabel: "PASSIVE",
-    desc: "+1 Intelligence; prepares you to brew healing tonics and parasite antidotes from gathered herbs.",
-    reqLevel: 1, statPath: "survival.herbsGathered", reqCount: 2, reqLabel: "Herbs gathered",
-    stats: { intelligence: 1 }
-  },
-  "crf_t1_trap": {
-    id: "crf_t1_trap", discipline: "craft", tier: 1, col: 1, parent: null,
-    name: "Snare Maker", icon: "🪤", typeLabel: "PASSIVE",
-    desc: "+1 Agility; enables assembling spring-traps from scrap metal and rags.",
-    reqLevel: 1, statPath: "survival.spotsScavenged", reqCount: 2, reqLabel: "Spots scavenged",
-    stats: { agility: 1 }
-  },
-  "crf_t1_tink": {
-    id: "crf_t1_tink", discipline: "craft", tier: 1, col: 2, parent: null,
-    name: "Scrap Salvager", icon: "🔧", typeLabel: "PASSIVE",
-    desc: "+1 Strength; reinforces improvised gear and reduces physical damage taken by 1.",
-    reqLevel: 1, statPath: "survival.spotsScavenged", reqCount: 3, reqLabel: "Spots scavenged",
-    stats: { strength: 1, damageReduce: 1 }
-  },
-  "crf_t2_elixir": {
-    id: "crf_t2_elixir", discipline: "craft", tier: 2, col: 0, parent: "crf_t1_alch",
-    name: "Potent Distiller", icon: "🧪", typeLabel: "PASSIVE",
-    desc: "+2 Intelligence; crafted potions restore +35% more resources.",
-    reqLevel: 2, statPath: "craft.potionsBrewed", reqCount: 2, reqLabel: "Potions brewed",
-    stats: { intelligence: 2 }
-  },
-  "crf_t2_ambush": {
-    id: "crf_t2_ambush", discipline: "craft", tier: 2, col: 1, parent: "crf_t1_trap",
-    name: "Master Trapsmith", icon: "💣", typeLabel: "PASSIVE",
-    desc: "+2 Agility, +1 Strength; traps deal double Guard shatter.",
-    reqLevel: 2, statPath: "survival.trapsSet", reqCount: 2, reqLabel: "Traps deployed",
-    stats: { agility: 2, strength: 1 }
-  },
-  "crf_t2_smith": {
-    id: "crf_t2_smith", discipline: "craft", tier: 2, col: 2, parent: "crf_t1_tink",
-    name: "Artisan Armorer", icon: "🛡️", typeLabel: "PASSIVE",
-    desc: "Reduces incoming physical damage by 3 (+1 Strength).",
-    reqLevel: 2, statPath: "craft.itemsCrafted", reqCount: 2, reqLabel: "Items crafted",
-    stats: { strength: 1, damageReduce: 3 }
-  },
-
-  /* --- 5. BODY & STEEL (3 Columns x 2 Tiers = 6 Skills) --- */
+  /* --- 1. MIGHT (Physique: 3 Columns x 2 Tiers = 6 Skills) --- */
   "bdy_t1_atk": {
-    id: "bdy_t1_atk", discipline: "body", tier: 1, col: 0, parent: null,
+    id: "bdy_t1_atk", branch: "might", tier: 1, col: 0, parent: null,
     name: "Crushing Blows", icon: "🗡️", typeLabel: "PASSIVE",
-    desc: "Increases physical melee damage and Guard break by +4 (+2 Strength).",
-    reqLevel: 1, statPath: "combat.attacksMade", reqCount: 5, reqLabel: "Attacks made",
-    stats: { strength: 2 }
+    desc: "Increases physical melee damage and Guard break by +4 (+2 Might).",
+    reqRank: 1, statPath: "combat.attacksMade", reqCount: 5, reqLabel: "Attacks made",
+    stats: { might: 2 }
   },
   "bdy_t1_def": {
-    id: "bdy_t1_def", discipline: "body", tier: 1, col: 1, parent: null,
+    id: "bdy_t1_def", branch: "might", tier: 1, col: 1, parent: null,
     name: "Calloused Hide", icon: "🛡️", typeLabel: "PASSIVE",
     desc: "Reduces incoming physical damage by 3 and lowers pain gained from strikes.",
-    reqLevel: 1, statPath: "combat.hitsTaken", reqCount: 3, reqLabel: "Hits endured",
+    reqRank: 1, statPath: "combat.hitsTaken", reqCount: 3, reqLabel: "Hits endured",
     stats: { damageReduce: 3 }
   },
   "bdy_t1_med": {
-    id: "bdy_t1_med", discipline: "body", tier: 1, col: 2, parent: null,
+    id: "bdy_t1_med", branch: "might", tier: 1, col: 2, parent: null,
     name: "Battle Hardened", icon: "🩹", typeLabel: "PASSIVE",
-    desc: "Wound treatment and recovery are more effective (+1 Strength).",
-    reqLevel: 1, statPath: "survival.injuriesTreated", reqCount: 1, reqLabel: "Injuries treated",
-    stats: { strength: 1 }
+    desc: "Wound treatment and recovery are more effective (+1 Might).",
+    reqRank: 1, statPath: "survival.injuriesTreated", reqCount: 1, reqLabel: "Injuries treated",
+    stats: { might: 1 }
   },
   "bdy_t2_war": {
-    id: "bdy_t2_war", discipline: "body", tier: 2, col: 0, parent: "bdy_t1_atk",
+    id: "bdy_t2_war", branch: "might", tier: 2, col: 0, parent: "bdy_t1_atk",
     name: "Relentless Cleave", icon: "🪓", typeLabel: "PASSIVE",
-    desc: "Victories harden your body: +3 Strength and +25% critical strike chance.",
-    reqLevel: 2, statPath: "combat.combatsWon", reqCount: 2, reqLabel: "Combats won",
-    stats: { strength: 3 }
+    desc: "Victories harden your body: +3 Might and +25% critical strike chance.",
+    reqRank: 2, statPath: "combat.combatsWon", reqCount: 2, reqLabel: "Combats won",
+    stats: { might: 3 }
   },
   "bdy_t2_iron": {
-    id: "bdy_t2_iron", discipline: "body", tier: 2, col: 1, parent: "bdy_t1_def",
+    id: "bdy_t2_iron", branch: "might", tier: 2, col: 1, parent: "bdy_t1_def",
     name: "Unbreakable Frame", icon: "🏰", typeLabel: "PASSIVE",
     desc: "Reduces physical damage by an additional 4.",
-    reqLevel: 2, statPath: "combat.hitsTaken", reqCount: 8, reqLabel: "Hits endured",
+    reqRank: 2, statPath: "combat.hitsTaken", reqCount: 8, reqLabel: "Hits endured",
     stats: { damageReduce: 4 }
   },
   "bdy_t2_titan": {
-    id: "bdy_t2_titan", discipline: "body", tier: 2, col: 2, parent: "bdy_t1_med",
+    id: "bdy_t2_titan", branch: "might", tier: 2, col: 2, parent: "bdy_t1_med",
     name: "Iron Vitality", icon: "❤️", typeLabel: "PASSIVE",
-    desc: "+2 Strength and +2 Agility from sheer physical conditioning.",
-    reqLevel: 2, statPath: "survival.injuriesTreated", reqCount: 3, reqLabel: "Injuries treated",
-    stats: { strength: 2, agility: 2 }
+    desc: "+2 Might and +2 Grace from sheer physical conditioning.",
+    reqRank: 2, statPath: "survival.injuriesTreated", reqCount: 3, reqLabel: "Injuries treated",
+    stats: { might: 2, grace: 2 }
   },
 
-  /* --- 6. MIND & ARCANE (3 Columns x 2 Tiers = 6 Skills) --- */
+  /* --- 2. GRACE (Physique: 3 Columns x 2 Tiers = 6 Skills) --- */
+  "srv_t1_scav": {
+    id: "srv_t1_scav", branch: "grace", tier: 1, col: 0, parent: null,
+    name: "Trash Hound", icon: "🗑️", typeLabel: "PASSIVE",
+    desc: "Significantly increases chance of finding coins, scrap metal, and empty glass vials when rummaging alleys (+1 Grace).",
+    reqRank: 1, statPath: "survival.spotsScavenged", reqCount: 1, reqLabel: "Spots scavenged",
+    stats: { grace: 1 }
+  },
+  "srv_t1_herb": {
+    id: "srv_t1_herb", branch: "grace", tier: 1, col: 1, parent: null,
+    name: "Wild Botanist", icon: "🌿", typeLabel: "PASSIVE",
+    desc: "+1 herb gathered per forage and unlocks a second daily deep-thicket herb search (+1 Craft).",
+    reqRank: 1, statPath: "survival.herbsGathered", reqCount: 1, reqLabel: "Herbs gathered",
+    stats: { craft: 1 }
+  },
+  "srv_t1_evd": {
+    id: "srv_t1_evd", branch: "grace", tier: 1, col: 2, parent: null,
+    name: "Slippery Eel", icon: "💨", typeLabel: "PASSIVE",
+    desc: "+2 Grace; greatly improves chance to escape grapples and evade enemy lunges.",
+    reqRank: 1, statPath: "combat.dodges", reqCount: 1, reqLabel: "Successful dodges",
+    stats: { grace: 2 }
+  },
+  "srv_t2_yield": {
+    id: "srv_t2_yield", branch: "grace", tier: 2, col: 0, parent: "srv_t1_scav",
+    name: "Master Forager", icon: "🎒", typeLabel: "PASSIVE",
+    desc: "+1 bonus item to ALL scavenging and herbal foraging hauls across every location (+2 Grace).",
+    reqRank: 2, statPath: "survival.spotsScavenged", reqCount: 4, reqLabel: "Spots scavenged",
+    stats: { grace: 2 }
+  },
+  "srv_t2_endur": {
+    id: "srv_t2_endur", branch: "grace", tier: 2, col: 1, parent: "srv_t1_herb",
+    name: "Wasteland Endurance", icon: "🌲", typeLabel: "PASSIVE",
+    desc: "Reduces stamina drain in combat by 25% (+1 Grit).",
+    reqRank: 2, statPath: "survival.herbsGathered", reqCount: 5, reqLabel: "Herbs gathered",
+    stats: { grit: 1, energyDrainMult: 0.75 }
+  },
+  "srv_t2_vanish": {
+    id: "srv_t2_vanish", branch: "grace", tier: 2, col: 2, parent: "srv_t1_evd",
+    name: "Shadow Step", icon: "🌑", typeLabel: "PASSIVE",
+    desc: "+3 Grace; fleeing from distant combat almost always succeeds.",
+    reqRank: 2, statPath: "combat.dodges", reqCount: 4, reqLabel: "Successful dodges",
+    stats: { grace: 3 }
+  },
+
+  /* --- 3. GRIT (Physique: Light / Abyss / Secret Flesh Parasite = 6 Skills) --- */
+  "sol_t1_will": {
+    id: "sol_t1_will", branch: "grit", tier: 1, col: 0, parent: null,
+    name: "Dawn's Resolve", icon: "☀️", typeLabel: "PASSIVE (LIGHT)",
+    desc: "Reduces arousal gained from enemy groping by 25% and grants +1 Grit.",
+    reqRank: 1, statPath: "faith.prayersOffered", reqCount: 1, reqLabel: "Prayers offered",
+    stats: { grit: 1 }
+  },
+  "sol_t1_abyss": {
+    id: "sol_t1_abyss", branch: "grit", tier: 1, col: 1, parent: null,
+    name: "Mark of the Abyss", icon: "😈", typeLabel: "PASSIVE (ABYSS)",
+    desc: "Embracing dark blood rites grants +2 Will and +1 Might.",
+    reqRank: 1, statPath: "corruption.corruptionLevel", reqCount: 5, reqLabel: "Corruption level",
+    stats: { will: 2, might: 1 }
+  },
+  "sol_t1_flesh": {
+    id: "sol_t1_flesh", branch: "grit", tier: 1, col: 2, parent: null, secretParasite: true,
+    name: "Symbiotic Host", icon: "🦠", typeLabel: "SECRET (FLESH)",
+    desc: "[Unlocked at 100% Parasite Load] Hive-parasites merge with your nerves: +2 Might, +2 Grace, +2 Grit.",
+    reqRank: 1, statPath: "corruption.mutationsGained", reqCount: 0, reqLabel: "Parasite symbiosis",
+    stats: { might: 2, grace: 2, grit: 2 }
+  },
+  "sol_t2_smite": {
+    id: "sol_t2_smite", branch: "grit", tier: 2, col: 0, parent: "sol_t1_will",
+    name: "Archon's Smite", icon: "⚔️", typeLabel: "ACTIVE (LIGHT)",
+    desc: "Unlocks 'Dawn Smite' (15 Mana): radiant damage with heavy bonus against Orcs and Flesh spawn (+2 Might).",
+    reqRank: 2, statPath: "faith.prayersOffered", reqCount: 3, reqLabel: "Prayers offered",
+    stats: { might: 2 }
+  },
+  "sol_t2_ascetic": {
+    id: "sol_t2_ascetic", branch: "grit", tier: 2, col: 1, parent: "sol_t1_abyss",
+    name: "Demonic Glamour", icon: "🦇", typeLabel: "PASSIVE (ABYSS)",
+    desc: "High arousal no longer penalizes your concentration; +3 Will and +2 Influence.",
+    reqRank: 2, statPath: "corruption.corruptionLevel", reqCount: 10, reqLabel: "Corruption level",
+    stats: { will: 3, influence: 2 }
+  },
+  "sol_t2_apostle": {
+    id: "sol_t2_apostle", branch: "grit", tier: 2, col: 2, parent: "sol_t1_flesh", secretParasite: true,
+    name: "Apostle of Flesh", icon: "🧬", typeLabel: "TRANSFORMATION",
+    desc: "Complete metamorphosis into a Flesh-Demon: -4 physical damage taken and +3 to all sub-attributes.",
+    reqRank: 3, statPath: "adult.sexCount", reqCount: 3, reqLabel: "Intimate encounters",
+    stats: { might: 3, grace: 3, grit: 3, influence: 3, craft: 3, will: 3, damageReduce: 4 }
+  },
+
+  /* --- 4. INFLUENCE (Mind: 3 Columns x 3 Tiers = 9 Skills) --- */
+  "lst_t1_exh": {
+    id: "lst_t1_exh", branch: "influence", tier: 1, col: 0, parent: null,
+    name: "Brazen Poise", icon: "👁️", typeLabel: "PASSIVE",
+    desc: "No longer flustered by displaced clothes. Baring skin in combat lowers enemy Guard by an extra +10 (+1 Influence).",
+    reqRank: 1, statPath: "adult.publicExposures", reqCount: 2, reqLabel: "Public exposures",
+    stats: { influence: 1 }
+  },
+  "lst_t1_sed": {
+    id: "lst_t1_sed", branch: "influence", tier: 1, col: 1, parent: null,
+    name: "Alluring Gaze", icon: "💋", typeLabel: "ACTIVE + PASSIVE",
+    desc: "Unlocks 'Sultry Taunt' in combat even at 0% Lewdness, and grants +1 Influence.",
+    reqRank: 1, statPath: "adult.seductionsUsed", reqCount: 1, reqLabel: "Seduction actions used",
+    stats: { influence: 1 }
+  },
+  "lst_t1_sub": {
+    id: "lst_t1_sub", branch: "influence", tier: 1, col: 2, parent: null,
+    name: "Tactical Yield", icon: "⛓️", typeLabel: "ACTIVE",
+    desc: "Unlocks 'Invite Clinch' at range to lure an opponent into close quarters while dropping their Guard.",
+    reqRank: 1, statPath: "adult.submissionCount", reqCount: 1, reqLabel: "Submissive encounters",
+    stats: {}
+  },
+  "lst_t2_night": {
+    id: "lst_t2_night", branch: "influence", tier: 2, col: 0, parent: "lst_t1_exh",
+    name: "Midnight Exhibitionist", icon: "🌙", typeLabel: "PASSIVE",
+    desc: "Walking exposed at night fuels your confidence: +2 Grace, +2 Influence, and +25% arousal dealt when exposed.",
+    reqRank: 2, statPath: "adult.nightExposedWalks", reqCount: 3, reqLabel: "Night semi-nude walks",
+    stats: { grace: 2, influence: 2 }
+  },
+  "lst_t2_siphon": {
+    id: "lst_t2_siphon", branch: "influence", tier: 2, col: 1, parent: "lst_t1_sed",
+    name: "Essence Siphon", icon: "🔮", typeLabel: "ACTIVE CLINCH",
+    desc: "Unlocks 'Essence Kiss' in clinch: steals +18 Mana and +10 Stamina from aroused foes (+1 Will).",
+    reqRank: 2, statPath: "adult.sexCount", reqCount: 2, reqLabel: "Intimate encounters",
+    stats: { will: 1 }
+  },
+  "lst_t2_maso": {
+    id: "lst_t2_maso", branch: "influence", tier: 2, col: 2, parent: "lst_t1_sub",
+    name: "Sweet Agony", icon: "🩸", typeLabel: "PASSIVE",
+    desc: "Pain awakens dark vitality: taking physical damage restores +6 Stamina and converts pain into arousal.",
+    reqRank: 2, statPath: "adult.orgasmCount", reqCount: 2, reqLabel: "Orgasms experienced",
+    stats: {}
+  },
+  "lst_t3_shameless": {
+    id: "lst_t3_shameless", branch: "influence", tier: 3, col: 0, parent: "lst_t2_night",
+    name: "Avatar of Temptation", icon: "👑", typeLabel: "PASSIVE",
+    desc: "Your bare body radiates hypnotic aura: enemies attracted to you lose 12 Guard automatically every turn (+3 Influence).",
+    reqRank: 3, statPath: "adult.publicExposures", reqCount: 6, reqLabel: "Public exposures",
+    stats: { influence: 3 }
+  },
+  "lst_t3_rhythm": {
+    id: "lst_t3_rhythm", branch: "influence", tier: 3, col: 1, parent: "lst_t2_siphon",
+    name: "Serpent's Rhythm", icon: "🐍", typeLabel: "ACTIVE CLINCH",
+    desc: "Unlocks 'Serpent's Rhythm' during penetration: deals massive arousal to the enemy while halving your own.",
+    reqRank: 3, statPath: "adult.dominationCount", reqCount: 2, reqLabel: "Dominant encounters",
+    stats: { grace: 2, influence: 2 }
+  },
+  "lst_t3_resilient": {
+    id: "lst_t3_resilient", branch: "influence", tier: 3, col: 2, parent: "lst_t2_maso",
+    name: "Endless Stamina", icon: "♾️", typeLabel: "PASSIVE",
+    desc: "Climax no longer stuns you in combat; instead, reaching climax restores +25 Mana and +20 HP (+1 Grit, +1 Influence).",
+    reqRank: 3, statPath: "adult.orgasmCount", reqCount: 5, reqLabel: "Orgasms experienced",
+    stats: { grit: 1, influence: 1 }
+  },
+
+  /* --- 5. CRAFT (Mind: 3 Columns x 2 Tiers = 6 Skills) --- */
+  "crf_t1_alch": {
+    id: "crf_t1_alch", branch: "craft", tier: 1, col: 0, parent: null,
+    name: "Field Alchemist", icon: "⚗️", typeLabel: "PASSIVE",
+    desc: "+1 Craft; prepares you to brew healing tonics and parasite antidotes from gathered herbs.",
+    reqRank: 1, statPath: "survival.herbsGathered", reqCount: 2, reqLabel: "Herbs gathered",
+    stats: { craft: 1 }
+  },
+  "crf_t1_trap": {
+    id: "crf_t1_trap", branch: "craft", tier: 1, col: 1, parent: null,
+    name: "Snare Maker", icon: "🪤", typeLabel: "PASSIVE",
+    desc: "+1 Grace; enables assembling spring-traps from scrap metal and rags.",
+    reqRank: 1, statPath: "survival.spotsScavenged", reqCount: 2, reqLabel: "Spots scavenged",
+    stats: { grace: 1 }
+  },
+  "crf_t1_tink": {
+    id: "crf_t1_tink", branch: "craft", tier: 1, col: 2, parent: null,
+    name: "Scrap Salvager", icon: "🔧", typeLabel: "PASSIVE",
+    desc: "+1 Craft; reinforces improvised gear and reduces physical damage taken by 1.",
+    reqRank: 1, statPath: "survival.spotsScavenged", reqCount: 3, reqLabel: "Spots scavenged",
+    stats: { craft: 1, damageReduce: 1 }
+  },
+  "crf_t2_elixir": {
+    id: "crf_t2_elixir", branch: "craft", tier: 2, col: 0, parent: "crf_t1_alch",
+    name: "Potent Distiller", icon: "🧪", typeLabel: "PASSIVE",
+    desc: "+2 Craft; crafted potions restore +35% more resources.",
+    reqRank: 2, statPath: "craft.potionsBrewed", reqCount: 2, reqLabel: "Potions brewed",
+    stats: { craft: 2 }
+  },
+  "crf_t2_ambush": {
+    id: "crf_t2_ambush", branch: "craft", tier: 2, col: 1, parent: "crf_t1_trap",
+    name: "Master Trapsmith", icon: "💣", typeLabel: "PASSIVE",
+    desc: "+2 Grace, +1 Craft; traps deal double Guard shatter.",
+    reqRank: 2, statPath: "survival.trapsSet", reqCount: 2, reqLabel: "Traps deployed",
+    stats: { grace: 2, craft: 1 }
+  },
+  "crf_t2_smith": {
+    id: "crf_t2_smith", branch: "craft", tier: 2, col: 2, parent: "crf_t1_tink",
+    name: "Artisan Armorer", icon: "🛡️", typeLabel: "PASSIVE",
+    desc: "Reduces incoming physical damage by 3 (+1 Craft).",
+    reqRank: 2, statPath: "craft.itemsCrafted", reqCount: 2, reqLabel: "Items crafted",
+    stats: { craft: 1, damageReduce: 3 }
+  },
+
+  /* --- 6. WILL (Mind: 3 Columns x 2 Tiers = 6 Skills) --- */
   "mnd_t1_bolt": {
-    id: "mnd_t1_bolt", discipline: "mind", tier: 1, col: 0, parent: null,
+    id: "mnd_t1_bolt", branch: "will", tier: 1, col: 0, parent: null,
     name: "Focused Conduit", icon: "⚡", typeLabel: "PASSIVE",
-    desc: "+2 Intelligence; increases Arcane Bolt and spell damage.",
-    reqLevel: 1, statPath: "corruption.spellsCast", reqCount: 2, reqLabel: "Combat spells cast",
-    stats: { intelligence: 2 }
+    desc: "+2 Will; increases Arcane Bolt and spell damage.",
+    reqRank: 1, statPath: "corruption.spellsCast", reqCount: 2, reqLabel: "Combat spells cast",
+    stats: { will: 2 }
   },
   "mnd_t1_glam": {
-    id: "mnd_t1_glam", discipline: "mind", tier: 1, col: 1, parent: null,
+    id: "mnd_t1_glam", branch: "will", tier: 1, col: 1, parent: null,
     name: "Veil of Desire", icon: "🌫️", typeLabel: "PASSIVE",
-    desc: "Charm Mist shatters an extra +15 Guard and inflicts +10 Arousal (+1 Charisma).",
-    reqLevel: 1, statPath: "corruption.spellsCast", reqCount: 3, reqLabel: "Combat spells cast",
-    stats: { charisma: 1 }
+    desc: "Charm Mist shatters an extra +15 Guard and inflicts +10 Arousal (+1 Influence).",
+    reqRank: 1, statPath: "corruption.spellsCast", reqCount: 3, reqLabel: "Combat spells cast",
+    stats: { influence: 1 }
   },
   "mnd_t1_mer": {
-    id: "mnd_t1_mer", discipline: "mind", tier: 1, col: 2, parent: null,
+    id: "mnd_t1_mer", branch: "will", tier: 1, col: 2, parent: null,
     name: "Silver Tongue", icon: "🪙", typeLabel: "PASSIVE",
-    desc: "+2 Charisma and -10% merchant prices.",
-    reqLevel: 1, statPath: "social.itemsBought", reqCount: 2, reqLabel: "Items purchased",
-    stats: { charisma: 2, priceMult: 0.9 }
+    desc: "+2 Influence and -10% merchant prices.",
+    reqRank: 1, statPath: "social.itemsBought", reqCount: 2, reqLabel: "Items purchased",
+    stats: { influence: 2, priceMult: 0.9 }
   },
   "mnd_t2_storm": {
-    id: "mnd_t2_storm", discipline: "mind", tier: 2, col: 0, parent: "mnd_t1_bolt",
+    id: "mnd_t2_storm", branch: "will", tier: 2, col: 0, parent: "mnd_t1_bolt",
     name: "Arcane Overload", icon: "☄️", typeLabel: "PASSIVE",
-    desc: "+3 Intelligence; spells have a 30% chance to stagger the target.",
-    reqLevel: 2, statPath: "corruption.spellsCast", reqCount: 6, reqLabel: "Combat spells cast",
-    stats: { intelligence: 3 }
+    desc: "+3 Will; spells have a 30% chance to stagger the target.",
+    reqRank: 2, statPath: "corruption.spellsCast", reqCount: 6, reqLabel: "Combat spells cast",
+    stats: { will: 3 }
   },
   "mnd_t2_blood": {
-    id: "mnd_t2_blood", discipline: "mind", tier: 2, col: 1, parent: "mnd_t1_glam",
+    id: "mnd_t2_blood", branch: "will", tier: 2, col: 1, parent: "mnd_t1_glam",
     name: "Blood Lash", icon: "💉", typeLabel: "ACTIVE SPELL",
-    desc: "Unlocks 'Blood Lash' in combat: spend 10 HP instead of Mana for heavy magic damage.",
-    reqLevel: 2, statPath: "corruption.bloodMagicCast", reqCount: 1, reqLabel: "Blood rituals performed",
-    stats: { intelligence: 2 }
+    desc: "Unlocks 'Blood Lash' in combat: spend 10 HP instead of Mana for heavy magic damage (+2 Will).",
+    reqRank: 2, statPath: "corruption.bloodMagicCast", reqCount: 1, reqLabel: "Blood rituals performed",
+    stats: { will: 2 }
   },
   "mnd_t2_broker": {
-    id: "mnd_t2_broker", discipline: "mind", tier: 2, col: 2, parent: "mnd_t1_mer",
+    id: "mnd_t2_broker", branch: "will", tier: 2, col: 2, parent: "mnd_t1_mer",
     name: "Master Haggler", icon: "⚖️", typeLabel: "PASSIVE",
-    desc: "+2 Charisma and an additional -15% shop discount.",
-    reqLevel: 2, statPath: "social.successfulHaggles", reqCount: 1, reqLabel: "Successful haggles",
-    stats: { charisma: 2, priceMult: 0.85 }
+    desc: "+2 Influence and an additional -15% shop discount.",
+    reqRank: 2, statPath: "social.successfulHaggles", reqCount: 1, reqLabel: "Successful haggles",
+    stats: { influence: 2, priceMult: 0.85 }
   }
 };
 /* twine-user-script #2: "enemies_db.js" */
@@ -1011,15 +1002,34 @@ window.applyGenderAnatomy = function(gender) {
 };
 
 /* =========================================================================
-   UI NAVIGATION HELPERS (Global scope safe for HTML onclick attributes)
+   2. BRANCH SKILL TREE NAVIGATION (Opens only when a sub-branch is clicked)
    ========================================================================= */
-window.selectDisciplineTab = function(dKey) {
+window.openBranchTree = function(bKey) {
   var scState = (typeof State !== "undefined") ? State : SugarCube.State;
   var scEngine = (typeof Engine !== "undefined") ? Engine : SugarCube.Engine;
-  scState.variables.activeDiscTab = dKey;
-  scState.variables.selectedSkill = window.getFirstSkillInDiscipline(dKey).id;
+  var sv = scState.variables;
+
+  if (sv.activeBranchTree === bKey) {
+    sv.activeBranchTree = null;
+    sv.selectedSkill = null;
+  } else {
+    sv.activeBranchTree = bKey;
+    var firstSkill = window.getFirstSkillInBranch ? window.getFirstSkillInBranch(bKey) : null;
+    sv.selectedSkill = firstSkill ? firstSkill.id : null;
+  }
   scEngine.play("Disciplines");
 };
+
+window.closeBranchTree = function() {
+  var scState = (typeof State !== "undefined") ? State : SugarCube.State;
+  var scEngine = (typeof Engine !== "undefined") ? Engine : SugarCube.Engine;
+  scState.variables.activeBranchTree = null;
+  scState.variables.selectedSkill = null;
+  scEngine.play("Disciplines");
+};
+
+/* Backward alias */
+window.selectDisciplineTab = window.openBranchTree;
 
 window.selectSkillNode = function(sId) {
   var scState = (typeof State !== "undefined") ? State : SugarCube.State;
@@ -1149,136 +1159,91 @@ window.scavengeSpot = function(spotType) {
   return "You search the area.";
 };
 /* twine-user-script #8: "03_disciplines_engine.js" */
-window.gainDisciplineXP = function(discKey, amount) {
+/* =========================================================================
+   BRANCH SKILL TREE ENGINE (Physique & Mind Sub-branches)
+   ========================================================================= */
+
+window.getBranchRank = function(bKey) {
   var sv = State.variables;
-  var d = sv.disciplines[discKey];
-  if (d) {
-    d.xp += amount;
-    while (d.xp >= d.nextXp) {
-      d.xp -= d.nextXp;
-      d.level += 1;
-      d.nextXp = Math.round(d.nextXp * 1.45);
-      var meta = window.DisciplineDB[discKey];
-      sv.perkAlerts.push(meta.icon + " " + meta.name + " reached Tier Lv." + d.level + "!");
-    }
-  }
-
-  /* Route action XP into Core Pillars (Physique or Mind) */
-  if (window.gainCoreXP) {
-    var routeMap = {
-      body:     { pillar: "physique", sub: "might" },
-      survival: { pillar: "physique", sub: "grace" },
-      lust:     { pillar: "mind",     sub: "influence" },
-      craft:    { pillar: "mind",     sub: "craft" },
-      mind:     { pillar: "mind",     sub: "craft" },
-      soul:     { pillar: "mind",     sub: "will" }
-    };
-    var target = routeMap[discKey];
-    if (target) {
-      window.gainCoreXP(target.pillar, amount, target.sub);
-    }
-  }
+  var info = window.BranchDB[bKey];
+  if (!info) return 1;
+  var pillarObj = sv[info.pillar];
+  return (pillarObj && typeof pillarObj[bKey] === "number") ? pillarObj[bKey] : 1;
 };
 
-window.hasSkill = function(skillId) {
-  return (State.variables.unlockedSkills || []).includes(skillId);
+window.getSkillsInBranch = function(bKey) {
+  var list = [];
+  for (var id in window.SkillDB) {
+    if (Object.prototype.hasOwnProperty.call(window.SkillDB, id)) {
+      if (window.SkillDB[id].branch === bKey) {
+        list.push(window.SkillDB[id]);
+      }
+    }
+  }
+  return list;
 };
 
-window.getStatCounterValue = function(statPath) {
-  var parts = statPath.split(".");
-  var obj = State.variables.stats;
+window.getFirstSkillInBranch = function(bKey) {
+  var list = window.getSkillsInBranch(bKey);
+  return list.length > 0 ? list[0] : null;
+};
+
+window.getFirstSkillInDiscipline = window.getFirstSkillInBranch;
+
+window.getStatByPath = function(path) {
+  if (!path) return 0;
+  var sv = State.variables;
+  if (path === "corruption.corruptionLevel") return sv.corruption || 0;
+  var parts = path.split(".");
+  var cur = sv.stats;
   for (var i = 0; i < parts.length; i++) {
-    if (!obj) return 0;
-    obj = obj[parts[i]];
+    if (!cur || typeof cur !== "object") return 0;
+    cur = cur[parts[i]];
   }
-  return obj || 0;
+  return typeof cur === "number" ? cur : 0;
 };
 
-window.getSkillState = function(skillId) {
-  if (window.hasSkill(skillId)) return "unlocked";
-  var sk = window.SkillDB[skillId];
-  if (!sk) return "locked";
-
-  /* Secret Parasite branch check */
-  if (sk.secretParasite && (State.variables.parasiteLoad || 0) < 100) {
-    return "secret_locked";
-  }
-
-  var d = State.variables.disciplines[sk.discipline];
-  var parentOk = !sk.parent || window.hasSkill(sk.parent);
-  var levelOk = d && d.level >= sk.reqLevel;
-  var countOk = window.getStatCounterValue(sk.statPath) >= sk.reqCount;
-
-  if (parentOk && levelOk && countOk) return "available";
-  if (parentOk && levelOk) return "partial";
-  return "locked";
+window.isSkillUnlocked = function(sId) {
+  var sv = State.variables;
+  return Array.isArray(sv.unlockedSkills) && sv.unlockedSkills.indexOf(sId) !== -1;
 };
 
-window.unlockSkill = function(skillId) {
-  if (window.getSkillState(skillId) !== "available") return "Requirements not yet met.";
-  State.variables.unlockedSkills.push(skillId);
-  var sk = window.SkillDB[skillId];
-  return "Awakened '" + sk.name + "'!";
+window.canUnlockSkill = function(sId) {
+  var sk = window.SkillDB[sId];
+  if (!sk || window.isSkillUnlocked(sId)) return false;
+
+  if (sk.secretParasite && (State.variables.parasites || 0) < 100 && !window.isSkillUnlocked(sk.parent)) {
+    return false;
+  }
+
+  if (sk.parent && !window.isSkillUnlocked(sk.parent)) return false;
+  if (window.getBranchRank(sk.branch) < (sk.reqRank || 1)) return false;
+  if (window.getStatByPath(sk.statPath) < (sk.reqCount || 0)) return false;
+
+  return true;
 };
 
-window.getSkillNode = function(discKey, tier, col) {
-  for (var id in window.SkillDB) {
-    var sk = window.SkillDB[id];
-    if (sk.discipline === discKey && sk.tier === tier && sk.col === col) return sk;
-  }
-  return null;
+window.unlockSkill = function(sId) {
+  if (!window.canUnlockSkill(sId)) return false;
+  var sv = State.variables;
+  if (!Array.isArray(sv.unlockedSkills)) sv.unlockedSkills = [];
+  sv.unlockedSkills.push(sId);
+  if (typeof window.syncCoreStats === "function") window.syncCoreStats();
+  return true;
 };
 
-window.getFirstSkillInDiscipline = function(discKey) {
-  for (var id in window.SkillDB) {
-    if (window.SkillDB[id].discipline === discKey) return window.SkillDB[id];
+/* Sum passive bonuses from all awakened skills */
+window.getSkillStatBonus = function(statKey) {
+  var sv = State.variables;
+  if (!Array.isArray(sv.unlockedSkills)) return 0;
+  var total = 0;
+  for (var i = 0; i < sv.unlockedSkills.length; i++) {
+    var sk = window.SkillDB[sv.unlockedSkills[i]];
+    if (sk && sk.stats && typeof sk.stats[statKey] === "number") {
+      total += sk.stats[statKey];
+    }
   }
-  return window.SkillDB["srv_t1_scav"];
-};
-
-window.renderDisciplineStats = function(discKey) {
-  var s = State.variables.stats;
-  if (discKey === "lust") {
-    return "• <b>Intimate Encounters:</b> " + s.adult.sexCount +
-           " &nbsp;|&nbsp; <b>Orgasms:</b> " + s.adult.orgasmCount +
-           " &nbsp;|&nbsp; <b>Seductions:</b> " + s.adult.seductionsUsed + "<br>" +
-           "• <b>Public Exposures:</b> " + s.adult.publicExposures +
-           " &nbsp;|&nbsp; <b>Night Semi-Nude Walks:</b> " + s.adult.nightExposedWalks + "<br>" +
-           "• <b>Submissive Acts:</b> " + s.adult.submissionCount +
-           " &nbsp;|&nbsp; <b>Dominant Acts:</b> " + s.adult.dominationCount +
-           " &nbsp;|&nbsp; <b>Creampies:</b> " + s.adult.creampiesReceived;
-  }
-  if (discKey === "survival") {
-    return "• <b>Spots Scavenged:</b> " + s.survival.spotsScavenged +
-           " &nbsp;|&nbsp; <b>Herbs Gathered:</b> " + s.survival.herbsGathered +
-           " &nbsp;|&nbsp; <b>Dodges:</b> " + s.combat.dodges + "<br>" +
-           "• <b>Traps Set:</b> " + s.survival.trapsSet +
-           " &nbsp;|&nbsp; <b>Pockets Picked:</b> " + s.crime.pocketsPicked;
-  }
-  if (discKey === "soul") {
-    return "• <b>Prayers Offered:</b> " + s.faith.prayersOffered +
-           " &nbsp;|&nbsp; <b>Sacred Offerings:</b> " + s.faith.sacredOfferings + "<br>" +
-           "• <b>Abyssal Corruption:</b> " + s.corruption.corruptionLevel +
-           " &nbsp;|&nbsp; <b>Parasite Load:</b> " + State.variables.parasiteLoad + "%";
-  }
-  if (discKey === "craft") {
-    return "• <b>Potions Brewed:</b> " + s.craft.potionsBrewed +
-           " &nbsp;|&nbsp; <b>Items Crafted:</b> " + s.craft.itemsCrafted +
-           " &nbsp;|&nbsp; <b>Gear Repaired:</b> " + s.craft.gearRepaired;
-  }
-  if (discKey === "body") {
-    return "• <b>Combats Won:</b> " + s.combat.combatsWon +
-           " &nbsp;|&nbsp; <b>Attacks Made:</b> " + s.combat.attacksMade +
-           " &nbsp;|&nbsp; <b>Hits Taken:</b> " + s.combat.hitsTaken + "<br>" +
-           "• <b>Damage Taken:</b> " + s.combat.damageTaken +
-           " &nbsp;|&nbsp; <b>Wounds Treated:</b> " + s.survival.injuriesTreated +
-           " &nbsp;|&nbsp; <b>Scars:</b> " + s.trauma.scarsAcquired;
-  }
-  return "• <b>Combat Spells Cast:</b> " + s.corruption.spellsCast +
-         " &nbsp;|&nbsp; <b>Blood Rituals:</b> " + s.corruption.bloodMagicCast + "<br>" +
-         "• <b>Items Bought:</b> " + s.social.itemsBought +
-         " &nbsp;|&nbsp; <b>Haggles:</b> " + s.social.successfulHaggles +
-         " &nbsp;|&nbsp; <b>Persuasions:</b> " + s.social.persuasions;
+  return total;
 };
 /* twine-user-script #9: "04_stats_engine.js" */
 /* Unified Hero Level = highest of Physique or Mind */
@@ -3635,285 +3600,165 @@ Cracked stained-glass windows cast pale light over a stone altar dedicated to th
     &lt;&lt;advanceTime 15&gt;&gt;
     &lt;&lt;goto &quot;Town_Square&quot;&gt;&gt;
   &lt;&lt;/link&gt;&gt;
-&lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="11" name="Disciplines" tags="" position="225,300" size="100,100">&lt;&lt;nobr&gt;&gt;
-&lt;h2 style=&quot;margin-bottom: 6px;&quot;&gt;🧬 Body &amp; Mind Progression&lt;/h2&gt;
+&lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="11" name="Disciplines" tags="nobr" position="100,225" size="100,100">&lt;div class=&quot;game-container&quot;&gt;
+  &lt;h2&gt;🧬 Body &amp; Mind Progression&lt;/h2&gt;
 
-&lt;&lt;if _discMsg&gt;&gt;
-  &lt;div style=&quot;margin: 8px 0; padding: 8px; border-left: 3px solid #66bb6a; background: rgba(102,187,106,0.1);&quot;&gt;
-    _discMsg
-  &lt;/div&gt;
-&lt;&lt;/if&gt;&gt;
-
-&lt;!-- CORE PILLARS: PHYSIQUE &amp; MIND --&gt;
-&lt;div style=&quot;display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;&quot;&gt;
-  &lt;!-- PHYSIQUE CARD --&gt;
-  &lt;fieldset style=&quot;border-color: #ff8a65; border-radius: 6px; font-size: 0.84em;&quot;&gt;
-    &lt;legend style=&quot;color: #ff8a65;&quot;&gt;&lt;b&gt;💪 Physique — Level $physique.level&lt;/b&gt;&lt;/legend&gt;
-    &lt;div&gt;
-      XP: $physique.xp / $physique.nextXp
-      &lt;&lt;if $physique.points &gt; 0&gt;&gt;
-        &lt;span style=&quot;color: #ffd54f; font-weight: bold;&quot;&gt; (★ $physique.points Unspent)&lt;/span&gt;
-      &lt;&lt;/if&gt;&gt;
-      &lt;progress @max=&quot;$physique.nextXp&quot; @value=&quot;$physique.xp&quot; style=&quot;width: 100%; height: 6px; margin: 4px 0; accent-color: #ff8a65;&quot;&gt;&lt;/progress&gt;
-    &lt;/div&gt;
-
-    &lt;div style=&quot;margin: 6px 0; padding: 5px; background: rgba(0,0,0,0.2); border-radius: 4px;&quot;&gt;
-      &lt;b&gt;Might:&lt;/b&gt; Rank $physique.might &lt;span style=&quot;color: #aaa;&quot;&gt;(STR / Melee / Dominance)&lt;/span&gt;
-      &lt;&lt;if $physique.points &gt; 0&gt;&gt;
-        &lt;&lt;button &quot;+1&quot;&gt;&gt;
-          &lt;&lt;set _discMsg = window.investCorePoint(&quot;physique&quot;, &quot;might&quot;)&gt;&gt;
-          &lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;
-        &lt;&lt;/button&gt;&gt;
-      &lt;&lt;/if&gt;&gt;
-      &lt;&lt;if $physique.focus is &quot;might&quot;&gt;&gt;
-        &lt;span style=&quot;color: #ffd54f;&quot;&gt; [🎯 Focus +25% XP]&lt;/span&gt;
-      &lt;&lt;else&gt;&gt;
-        &lt;&lt;link &quot; [Set Focus]&quot;&gt;&gt;&lt;&lt;run window.setCoreFocus(&quot;physique&quot;, &quot;might&quot;)&gt;&gt;&lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-      &lt;&lt;/if&gt;&gt;
-    &lt;/div&gt;
-
-    &lt;div style=&quot;margin: 6px 0; padding: 5px; background: rgba(0,0,0,0.2); border-radius: 4px;&quot;&gt;
-      &lt;b&gt;Grace:&lt;/b&gt; Rank $physique.grace &lt;span style=&quot;color: #aaa;&quot;&gt;(AGI / Stealth / Intimacy)&lt;/span&gt;
-      &lt;&lt;if $physique.points &gt; 0&gt;&gt;
-        &lt;&lt;button &quot;+1&quot;&gt;&gt;
-          &lt;&lt;set _discMsg = window.investCorePoint(&quot;physique&quot;, &quot;grace&quot;)&gt;&gt;
-          &lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;
-        &lt;&lt;/button&gt;&gt;
-      &lt;&lt;/if&gt;&gt;
-      &lt;&lt;if $physique.focus is &quot;grace&quot;&gt;&gt;
-        &lt;span style=&quot;color: #ffd54f;&quot;&gt; [🎯 Focus +25% XP]&lt;/span&gt;
-      &lt;&lt;else&gt;&gt;
-        &lt;&lt;link &quot; [Set Focus]&quot;&gt;&gt;&lt;&lt;run window.setCoreFocus(&quot;physique&quot;, &quot;grace&quot;)&gt;&gt;&lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-      &lt;&lt;/if&gt;&gt;
-    &lt;/div&gt;
-
-    &lt;div style=&quot;margin: 6px 0; padding: 5px; background: rgba(0,0,0,0.2); border-radius: 4px;&quot;&gt;
-      &lt;b&gt;Grit:&lt;/b&gt; Rank $physique.grit &lt;span style=&quot;color: #aaa;&quot;&gt;(HP / Stamina / Armor)&lt;/span&gt;
-      &lt;&lt;if $physique.points &gt; 0&gt;&gt;
-        &lt;&lt;button &quot;+1&quot;&gt;&gt;
-          &lt;&lt;set _discMsg = window.investCorePoint(&quot;physique&quot;, &quot;grit&quot;)&gt;&gt;
-          &lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;
-        &lt;&lt;/button&gt;&gt;
-      &lt;&lt;/if&gt;&gt;
-      &lt;&lt;if $physique.focus is &quot;grit&quot;&gt;&gt;
-        &lt;span style=&quot;color: #ffd54f;&quot;&gt; [🎯 Focus +25% XP]&lt;/span&gt;
-      &lt;&lt;else&gt;&gt;
-        &lt;&lt;link &quot; [Set Focus]&quot;&gt;&gt;&lt;&lt;run window.setCoreFocus(&quot;physique&quot;, &quot;grit&quot;)&gt;&gt;&lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-      &lt;&lt;/if&gt;&gt;
-    &lt;/div&gt;
-  &lt;/fieldset&gt;
-
-  &lt;!-- MIND CARD --&gt;
-  &lt;fieldset style=&quot;border-color: #ba68c8; border-radius: 6px; font-size: 0.84em;&quot;&gt;
-    &lt;legend style=&quot;color: #ba68c8;&quot;&gt;&lt;b&gt;🧠 Mind — Level $mind.level&lt;/b&gt;&lt;/legend&gt;
-    &lt;div&gt;
-      XP: $mind.xp / $mind.nextXp
-      &lt;&lt;if $mind.points &gt; 0&gt;&gt;
-        &lt;span style=&quot;color: #ffd54f; font-weight: bold;&quot;&gt; (★ $mind.points Unspent)&lt;/span&gt;
-      &lt;&lt;/if&gt;&gt;
-      &lt;progress @max=&quot;$mind.nextXp&quot; @value=&quot;$mind.xp&quot; style=&quot;width: 100%; height: 6px; margin: 4px 0; accent-color: #ba68c8;&quot;&gt;&lt;/progress&gt;
-    &lt;/div&gt;
-
-    &lt;div style=&quot;margin: 6px 0; padding: 5px; background: rgba(0,0,0,0.2); border-radius: 4px;&quot;&gt;
-      &lt;b&gt;Influence:&lt;/b&gt; Rank $mind.influence &lt;span style=&quot;color: #aaa;&quot;&gt;(CHA / Seduction / Social)&lt;/span&gt;
-      &lt;&lt;if $mind.points &gt; 0&gt;&gt;
-        &lt;&lt;button &quot;+1&quot;&gt;&gt;
-          &lt;&lt;set _discMsg = window.investCorePoint(&quot;mind&quot;, &quot;influence&quot;)&gt;&gt;
-          &lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;
-        &lt;&lt;/button&gt;&gt;
-      &lt;&lt;/if&gt;&gt;
-      &lt;&lt;if $mind.focus is &quot;influence&quot;&gt;&gt;
-        &lt;span style=&quot;color: #ffd54f;&quot;&gt; [🎯 Focus +25% XP]&lt;/span&gt;
-      &lt;&lt;else&gt;&gt;
-        &lt;&lt;link &quot; [Set Focus]&quot;&gt;&gt;&lt;&lt;run window.setCoreFocus(&quot;mind&quot;, &quot;influence&quot;)&gt;&gt;&lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-      &lt;&lt;/if&gt;&gt;
-    &lt;/div&gt;
-
-    &lt;div style=&quot;margin: 6px 0; padding: 5px; background: rgba(0,0,0,0.2); border-radius: 4px;&quot;&gt;
-      &lt;b&gt;Craft:&lt;/b&gt; Rank $mind.craft &lt;span style=&quot;color: #aaa;&quot;&gt;(INT / Alchemy / Traps)&lt;/span&gt;
-      &lt;&lt;if $mind.points &gt; 0&gt;&gt;
-        &lt;&lt;button &quot;+1&quot;&gt;&gt;
-          &lt;&lt;set _discMsg = window.investCorePoint(&quot;mind&quot;, &quot;craft&quot;)&gt;&gt;
-          &lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;
-        &lt;&lt;/button&gt;&gt;
-      &lt;&lt;/if&gt;&gt;
-      &lt;&lt;if $mind.focus is &quot;craft&quot;&gt;&gt;
-        &lt;span style=&quot;color: #ffd54f;&quot;&gt; [🎯 Focus +25% XP]&lt;/span&gt;
-      &lt;&lt;else&gt;&gt;
-        &lt;&lt;link &quot; [Set Focus]&quot;&gt;&gt;&lt;&lt;run window.setCoreFocus(&quot;mind&quot;, &quot;craft&quot;)&gt;&gt;&lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-      &lt;&lt;/if&gt;&gt;
-    &lt;/div&gt;
-
-    &lt;div style=&quot;margin: 6px 0; padding: 5px; background: rgba(0,0,0,0.2); border-radius: 4px;&quot;&gt;
-      &lt;b&gt;Will:&lt;/b&gt; Rank $mind.will &lt;span style=&quot;color: #aaa;&quot;&gt;(Mana / Magic / Self-Control)&lt;/span&gt;
-      &lt;&lt;if $mind.points &gt; 0&gt;&gt;
-        &lt;&lt;button &quot;+1&quot;&gt;&gt;
-          &lt;&lt;set _discMsg = window.investCorePoint(&quot;mind&quot;, &quot;will&quot;)&gt;&gt;
-          &lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;
-        &lt;&lt;/button&gt;&gt;
-      &lt;&lt;/if&gt;&gt;
-      &lt;&lt;if $mind.focus is &quot;will&quot;&gt;&gt;
-        &lt;span style=&quot;color: #ffd54f;&quot;&gt; [🎯 Focus +25% XP]&lt;/span&gt;
-      &lt;&lt;else&gt;&gt;
-        &lt;&lt;link &quot; [Set Focus]&quot;&gt;&gt;&lt;&lt;run window.setCoreFocus(&quot;mind&quot;, &quot;will&quot;)&gt;&gt;&lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-      &lt;&lt;/if&gt;&gt;
-    &lt;/div&gt;
-  &lt;/fieldset&gt;
-&lt;/div&gt;
-
-&lt;h3 style=&quot;margin-bottom: 6px;&quot;&gt;🌲 Awakening Mastery Trees&lt;/h3&gt;
-
-&lt;!-- 1. DYNAMIC SCROLLABLE DISCIPLINE TABS --&gt;
-&lt;div class=&quot;disc-tabs&quot;&gt;
-  &lt;&lt;set _tabOrder = Object.keys(window.DisciplineDB)&gt;&gt;
-  &lt;&lt;for _t = 0; _t &lt; _tabOrder.length; _t++&gt;&gt;
-    &lt;&lt;set _dKey = _tabOrder[_t]&gt;&gt;
-    &lt;&lt;set _dMeta = window.DisciplineDB[_dKey]&gt;&gt;
-    &lt;&lt;set _dProg = $disciplines[_dKey]&gt;&gt;
-    &lt;&lt;set _isAct = ($activeDiscTab is _dKey)&gt;&gt;
-    &lt;&lt;capture _dKey&gt;&gt;
-      &lt;button @class=&quot;&#39;disc-tab-btn &#39; + (_isAct ? &#39;active&#39; : &#39;&#39;)&quot; @style=&quot;&#39;border-color:&#39; + _dMeta.color&quot; onclick=&quot;window.selectDisciplineTab(this.getAttribute(&#39;data-dkey&#39;))&quot; @data-dkey=&quot;_dKey&quot;&gt;
-        _dMeta.icon _dMeta.shortName&lt;br&gt;
-        &lt;span style=&quot;font-size: 0.75em; opacity: 0.85;&quot;&gt;Lv._dProg.level&lt;/span&gt;
-      &lt;/button&gt;
-    &lt;&lt;/capture&gt;&gt;
-  &lt;&lt;/for&gt;&gt;
-&lt;/div&gt;
-
-&lt;&lt;set _curKey = $activeDiscTab&gt;&gt;
-&lt;&lt;set _curMeta = window.DisciplineDB[_curKey]&gt;&gt;
-&lt;&lt;set _curProg = $disciplines[_curKey]&gt;&gt;
-&lt;&lt;set _colCount = _curMeta.branches.length&gt;&gt;
-
-&lt;!-- ACTIVE DISCIPLINE HEADER &amp; XP BAR --&gt;
-&lt;div class=&quot;combat-panel&quot; style=&quot;margin-top: 8px;&quot;&gt;
-  &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center;&quot;&gt;
-    &lt;b @style=&quot;&#39;color:&#39; + _curMeta.color + &#39;; font-size: 1.05em;&#39;&quot;&gt;_curMeta.icon _curMeta.name — Tier Lv._curProg.level&lt;/b&gt;
-    &lt;span style=&quot;font-size: 0.8em; color: #cfd8dc;&quot;&gt;XP: _curProg.xp / _curProg.nextXp&lt;/span&gt;
-  &lt;/div&gt;
-  &lt;progress @max=&quot;_curProg.nextXp&quot; @value=&quot;_curProg.xp&quot; @style=&quot;&#39;width: 100%; height: 6px; margin: 5px 0; accent-color:&#39; + _curMeta.color&quot;&gt;&lt;/progress&gt;
-  &lt;div style=&quot;font-size: 0.8em; color: #b0bec5;&quot;&gt;_curMeta.desc&lt;/div&gt;
-&lt;/div&gt;
-
-&lt;!-- 2. DYNAMIC N-COLUMN SKILL TREE --&gt;
-&lt;div class=&quot;tree-wrapper&quot;&gt;
-  &lt;div class=&quot;tree-headers&quot; @style=&quot;&#39;grid-template-columns: repeat(&#39; + _colCount + &#39;, minmax(92px, 1fr));&#39;&quot;&gt;
-    &lt;&lt;for _h = 0; _h &lt; _colCount; _h++&gt;&gt;
-      &lt;div&gt;_curMeta.branches[_h]&lt;/div&gt;
-    &lt;&lt;/for&gt;&gt;
-  &lt;/div&gt;
-
-  &lt;&lt;set _maxTier = _curMeta.maxTier || 2&gt;&gt;
-  &lt;&lt;for _tier = 1; _tier &lt;= _maxTier; _tier++&gt;&gt;
-    &lt;&lt;if _tier &gt; 1&gt;&gt;
-      &lt;div class=&quot;tree-connectors&quot; @style=&quot;&#39;grid-template-columns: repeat(&#39; + _colCount + &#39;, minmax(92px, 1fr));&#39;&quot;&gt;
-        &lt;&lt;for _cn = 0; _cn &lt; _colCount; _cn++&gt;&gt;
-          &lt;div class=&quot;conn-line&quot;&gt;│&lt;/div&gt;
-        &lt;&lt;/for&gt;&gt;
-      &lt;/div&gt;
-    &lt;&lt;/if&gt;&gt;
-    &lt;div class=&quot;tree-row&quot; @style=&quot;&#39;grid-template-columns: repeat(&#39; + _colCount + &#39;, minmax(92px, 1fr));&#39;&quot;&gt;
-      &lt;&lt;for _col = 0; _col &lt; _colCount; _col++&gt;&gt;
-        &lt;&lt;set _node = window.getSkillNode(_curKey, _tier, _col)&gt;&gt;
-        &lt;&lt;if _node&gt;&gt;
-          &lt;&lt;set _state = window.getSkillState(_node.id)&gt;&gt;
-          &lt;&lt;set _selClass = ($selectedSkill is _node.id) ? &quot; selected-node&quot; : &quot;&quot;&gt;&gt;
-          &lt;&lt;capture _node&gt;&gt;
-            &lt;div @class=&quot;&#39;skill-node state-&#39; + _state + _selClass&quot; onclick=&quot;window.selectSkillNode(this.getAttribute(&#39;data-sid&#39;))&quot; @data-sid=&quot;_node.id&quot;&gt;
-              &lt;div class=&quot;node-icon&quot;&gt;_node.icon&lt;/div&gt;
-              &lt;div class=&quot;node-title&quot;&gt;_node.name&lt;/div&gt;
-              &lt;div class=&quot;node-badge&quot;&gt;
-                &lt;&lt;if _state is &quot;unlocked&quot;&gt;&gt;✓ Awakened
-                &lt;&lt;elseif _state is &quot;available&quot;&gt;&gt;★ Ready!
-                &lt;&lt;elseif _state is &quot;partial&quot;&gt;&gt;⏳ Action Req
-                &lt;&lt;elseif _state is &quot;secret_locked&quot;&gt;&gt;☣️ Sealed
-                &lt;&lt;else&gt;&gt;🔒 Lv._node.reqLevel&lt;&lt;/if&gt;&gt;
-              &lt;/div&gt;
-            &lt;/div&gt;
-          &lt;&lt;/capture&gt;&gt;
+  &lt;div style=&quot;display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 18px;&quot;&gt;
+    /* --- PHYSIQUE CARD --- */
+    &lt;div style=&quot;background: #1a1515; border: 1px solid #ef5350; border-radius: 8px; padding: 14px;&quot;&gt;
+      &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center;&quot;&gt;
+        &lt;span style=&quot;font-size: 1.15em; font-weight: bold; color: #ef5350;&quot;&gt;💪 Physique — Level &lt;&lt;print $physique.level&gt;&gt;&lt;/span&gt;
+        &lt;&lt;if $physique.points &gt; 0&gt;&gt;
+          &lt;span style=&quot;background: #ef5350; color: #111; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.85em;&quot;&gt;+$physique.points PTS&lt;/span&gt;
         &lt;&lt;/if&gt;&gt;
+      &lt;/div&gt;
+      &lt;div style=&quot;font-size: 0.85em; color: #bbb; margin: 6px 0 12px 0;&quot;&gt;XP: $physique.xp / $physique.nextXp&lt;/div&gt;
+
+      &lt;&lt;for _bKey range [&quot;might&quot;, &quot;grace&quot;, &quot;grit&quot;]&gt;&gt;
+        &lt;&lt;set _bInfo = window.BranchDB[_bKey]&gt;&gt;
+        &lt;&lt;set _rank = $physique[_bKey]&gt;&gt;
+        &lt;&lt;set _bonus = window.getSkillStatBonus(_bKey)&gt;&gt;
+        &lt;&lt;set _isOpen = ($activeBranchTree === _bKey)&gt;&gt;
+        &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center; padding: 8px; margin-bottom: 6px; background: _isOpen ? &#39;#2b1b1b&#39; : &#39;#121212&#39;; border: 1px solid _isOpen ? &#39;#ef5350&#39; : &#39;#2a2a2a&#39;; border-radius: 6px;&quot;&gt;
+          &lt;div&gt;
+            &lt;strong style=&quot;color: #fff;&quot;&gt;&lt;&lt;print _bInfo.icon&gt;&gt; &lt;&lt;print _bInfo.shortName&gt;&gt;:&lt;/strong&gt; Rank _rank
+            &lt;&lt;if _bonus &gt; 0&gt;&gt;&lt;span style=&quot;color: #81c784; font-size: 0.85em;&quot;&gt; (+_bonus from skills)&lt;/span&gt;&lt;&lt;/if&gt;&gt;
+          &lt;/div&gt;
+          &lt;div style=&quot;display: flex; gap: 6px;&quot;&gt;
+            &lt;&lt;if $physique.points &gt; 0&gt;&gt;
+              &lt;&lt;capture _bKey&gt;&gt;
+                &lt;&lt;button &quot;+1&quot;&gt;&gt;
+                  &lt;&lt;set $physique[_bKey] += 1&gt;&gt;
+                  &lt;&lt;set $physique.points -= 1&gt;&gt;
+                  &lt;&lt;run window.syncCoreStats()&gt;&gt;
+                  &lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;
+                &lt;&lt;/button&gt;&gt;
+              &lt;&lt;/capture&gt;&gt;
+            &lt;&lt;/if&gt;&gt;
+            &lt;&lt;capture _bKey&gt;&gt;
+              &lt;button type=&quot;button&quot; @onclick=&quot;&#39;window.openBranchTree(\&#39;&#39; + _bKey + &#39;\&#39;)&#39;&quot; style=&quot;cursor: pointer;&quot;&gt;
+                &lt;&lt;print _isOpen ? &quot;Close Tree&quot; : &quot;Skill Tree&quot;&gt;&gt;
+              &lt;/button&gt;
+            &lt;&lt;/capture&gt;&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
       &lt;&lt;/for&gt;&gt;
     &lt;/div&gt;
-  &lt;&lt;/for&gt;&gt;
-&lt;/div&gt;
 
-&lt;!-- 3. BOTTOM INSPECTOR PANEL --&gt;
-&lt;&lt;set _insp = window.SkillDB[$selectedSkill]&gt;&gt;
-&lt;&lt;if !_insp || _insp.discipline isnot _curKey&gt;&gt;
-  &lt;&lt;set _insp = window.getFirstSkillInDiscipline(_curKey)&gt;&gt;
-  &lt;&lt;set $selectedSkill = _insp.id&gt;&gt;
-&lt;&lt;/if&gt;&gt;
-&lt;&lt;set _inspState = window.getSkillState(_insp.id)&gt;&gt;
-&lt;&lt;set _curCount = window.getStatCounterValue(_insp.statPath)&gt;&gt;
-
-&lt;div class=&quot;inspector-panel&quot;&gt;
-  &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;&quot;&gt;
-    &lt;b style=&quot;font-size: 1.05em; color: #fff;&quot;&gt;_insp.icon _insp.name&lt;/b&gt;
-    &lt;span class=&quot;skill-type-tag&quot;&gt;_insp.typeLabel&lt;/span&gt;
-  &lt;/div&gt;
-  &lt;div style=&quot;font-size: 0.85em; color: #cfd8dc; margin-bottom: 8px;&quot;&gt;_insp.desc&lt;/div&gt;
-
-  &lt;div style=&quot;font-size: 0.82em; background: rgba(0,0,0,0.25); padding: 6px 8px; border-radius: 4px; margin-bottom: 8px;&quot;&gt;
-    &lt;div&gt;
-      &lt;&lt;if _curProg.level &gt;= _insp.reqLevel&gt;&gt;
-        &lt;span style=&quot;color: #66bb6a;&quot;&gt;✓ Discipline Level: _curProg.level / _insp.reqLevel&lt;/span&gt;
-      &lt;&lt;else&gt;&gt;
-        &lt;span style=&quot;color: #ef5350;&quot;&gt;✗ Discipline Level: _curProg.level / _insp.reqLevel&lt;/span&gt;
-      &lt;&lt;/if&gt;&gt;
-    &lt;/div&gt;
-    &lt;div&gt;
-      &lt;&lt;if _curCount &gt;= _insp.reqCount&gt;&gt;
-        &lt;span style=&quot;color: #66bb6a;&quot;&gt;✓ _insp.reqLabel: _curCount / _insp.reqCount&lt;/span&gt;
-      &lt;&lt;else&gt;&gt;
-        &lt;span style=&quot;color: #ffb74d;&quot;&gt;⏳ _insp.reqLabel: _curCount / _insp.reqCount&lt;/span&gt;
-      &lt;&lt;/if&gt;&gt;
-    &lt;/div&gt;
-    &lt;&lt;if _insp.parent&gt;&gt;
-      &lt;&lt;set _pSkill = window.SkillDB[_insp.parent]&gt;&gt;
-      &lt;div&gt;
-        &lt;&lt;if window.hasSkill(_insp.parent)&gt;&gt;
-          &lt;span style=&quot;color: #66bb6a;&quot;&gt;✓ Prerequisite: _pSkill.name&lt;/span&gt;
-        &lt;&lt;else&gt;&gt;
-          &lt;span style=&quot;color: #ef5350;&quot;&gt;✗ Prerequisite: _pSkill.name&lt;/span&gt;
+    /* --- MIND CARD --- */
+    &lt;div style=&quot;background: #17151c; border: 1px solid #ab47bc; border-radius: 8px; padding: 14px;&quot;&gt;
+      &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center;&quot;&gt;
+        &lt;span style=&quot;font-size: 1.15em; font-weight: bold; color: #ab47bc;&quot;&gt;🧠 Mind — Level &lt;&lt;print $mind.level&gt;&gt;&lt;/span&gt;
+        &lt;&lt;if $mind.points &gt; 0&gt;&gt;
+          &lt;span style=&quot;background: #ab47bc; color: #111; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.85em;&quot;&gt;+$mind.points PTS&lt;/span&gt;
         &lt;&lt;/if&gt;&gt;
       &lt;/div&gt;
-    &lt;&lt;/if&gt;&gt;
+      &lt;div style=&quot;font-size: 0.85em; color: #bbb; margin: 6px 0 12px 0;&quot;&gt;XP: $mind.xp / $mind.nextXp&lt;/div&gt;
+
+      &lt;&lt;for _bKey range [&quot;influence&quot;, &quot;craft&quot;, &quot;will&quot;]&gt;&gt;
+        &lt;&lt;set _bInfo = window.BranchDB[_bKey]&gt;&gt;
+        &lt;&lt;set _rank = $mind[_bKey]&gt;&gt;
+        &lt;&lt;set _bonus = window.getSkillStatBonus(_bKey)&gt;&gt;
+        &lt;&lt;set _isOpen = ($activeBranchTree === _bKey)&gt;&gt;
+        &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center; padding: 8px; margin-bottom: 6px; background: _isOpen ? &#39;#241b2b&#39; : &#39;#121212&#39;; border: 1px solid _isOpen ? &#39;#ab47bc&#39; : &#39;#2a2a2a&#39;; border-radius: 6px;&quot;&gt;
+          &lt;div&gt;
+            &lt;strong style=&quot;color: #fff;&quot;&gt;&lt;&lt;print _bInfo.icon&gt;&gt; &lt;&lt;print _bInfo.shortName&gt;&gt;:&lt;/strong&gt; Rank _rank
+            &lt;&lt;if _bonus &gt; 0&gt;&gt;&lt;span style=&quot;color: #81c784; font-size: 0.85em;&quot;&gt; (+_bonus from skills)&lt;/span&gt;&lt;&lt;/if&gt;&gt;
+          &lt;/div&gt;
+          &lt;div style=&quot;display: flex; gap: 6px;&quot;&gt;
+            &lt;&lt;if $mind.points &gt; 0&gt;&gt;
+              &lt;&lt;capture _bKey&gt;&gt;
+                &lt;&lt;button &quot;+1&quot;&gt;&gt;
+                  &lt;&lt;set $mind[_bKey] += 1&gt;&gt;
+                  &lt;&lt;set $mind.points -= 1&gt;&gt;
+                  &lt;&lt;run window.syncCoreStats()&gt;&gt;
+                  &lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;
+                &lt;&lt;/button&gt;&gt;
+              &lt;&lt;/capture&gt;&gt;
+            &lt;&lt;/if&gt;&gt;
+            &lt;&lt;capture _bKey&gt;&gt;
+              &lt;button type=&quot;button&quot; @onclick=&quot;&#39;window.openBranchTree(\&#39;&#39; + _bKey + &#39;\&#39;)&#39;&quot; style=&quot;cursor: pointer;&quot;&gt;
+                &lt;&lt;print _isOpen ? &quot;Close Tree&quot; : &quot;Skill Tree&quot;&gt;&gt;
+              &lt;/button&gt;
+            &lt;&lt;/capture&gt;&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;&lt;/for&gt;&gt;
+    &lt;/div&gt;
   &lt;/div&gt;
 
-  &lt;&lt;if _inspState is &quot;unlocked&quot;&gt;&gt;
-    &lt;div style=&quot;color: #66bb6a; font-weight: bold; font-size: 0.85em;&quot;&gt;✓ This skill is awakened and active.&lt;/div&gt;
-  &lt;&lt;elseif _inspState is &quot;available&quot;&gt;&gt;
-    &lt;&lt;button &quot;✨ Awaken Skill&quot;&gt;&gt;
-      &lt;&lt;set _discMsg = window.unlockSkill(_insp.id)&gt;&gt;
-      &lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;
-    &lt;&lt;/button&gt;&gt;
-  &lt;&lt;else&gt;&gt;
-    &lt;span style=&quot;font-size: 0.8em; color: #90a4ae;&quot;&gt;&lt;i&gt;Fulfill all requirements above to awaken this skill.&lt;/i&gt;&lt;/span&gt;
+  /* --- SELECTED BRANCH SKILL TREE (Hidden unless a sub-branch is opened) --- */
+  &lt;&lt;if $activeBranchTree &amp;&amp; window.BranchDB[$activeBranchTree]&gt;&gt;
+    &lt;&lt;set _b = window.BranchDB[$activeBranchTree]&gt;&gt;
+    &lt;&lt;set _curRank = window.getBranchRank($activeBranchTree)&gt;&gt;
+    &lt;&lt;set _bSkills = window.getSkillsInBranch($activeBranchTree)&gt;&gt;
+    &lt;&lt;if !$selectedSkill&gt;&gt;&lt;&lt;set $selectedSkill = _bSkills[0].id&gt;&gt;&lt;&lt;/if&gt;&gt;
+
+    &lt;div @style=&quot;&#39;background: #141414; border: 1px solid &#39; + _b.color + &#39;; border-radius: 8px; padding: 16px; margin-bottom: 18px;&#39;&quot;&gt;
+      &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;&quot;&gt;
+        &lt;h3 @style=&quot;&#39;margin: 0; color: &#39; + _b.color + &#39;;&#39;&quot;&gt;&lt;&lt;print _b.icon&gt;&gt; &lt;&lt;print _b.name&gt;&gt; — Rank _curRank&lt;/h3&gt;
+        &lt;button type=&quot;button&quot; onclick=&quot;window.closeBranchTree()&quot; style=&quot;cursor: pointer;&quot;&gt;✕ Close Tree&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;p style=&quot;color: #aaa; font-size: 0.9em; margin-top: 0;&quot;&gt;&lt;&lt;print _b.desc&gt;&gt;&lt;/p&gt;
+
+      &lt;&lt;for _t = 1; _t &lt;= _b.maxTier; _t++&gt;&gt;
+        &lt;div style=&quot;display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px;&quot;&gt;
+          &lt;&lt;for _c = 0; _c &lt; 3; _c++&gt;&gt;
+            &lt;&lt;set _node = null&gt;&gt;
+            &lt;&lt;for _s range _bSkills&gt;&gt;
+              &lt;&lt;if _s.tier === _t &amp;&amp; _s.col === _c&gt;&gt;&lt;&lt;set _node = _s&gt;&gt;&lt;&lt;/if&gt;&gt;
+            &lt;&lt;/for&gt;&gt;
+            &lt;&lt;if _node&gt;&gt;
+              &lt;&lt;set _unlocked = window.isSkillUnlocked(_node.id)&gt;&gt;
+              &lt;&lt;set _ready = window.canUnlockSkill(_node.id)&gt;&gt;
+              &lt;&lt;set _selected = ($selectedSkill === _node.id)&gt;&gt;
+              &lt;&lt;set _border = _unlocked ? &quot;#66bb6a&quot; : (_ready ? &quot;#ffd54f&quot; : (_selected ? _b.color : &quot;#333&quot;))&gt;&gt;
+              &lt;div @onclick=&quot;&#39;window.selectSkillNode(\&#39;&#39; + _node.id + &#39;\&#39;)&#39;&quot;
+                   @style=&quot;&#39;cursor: pointer; padding: 10px; border-radius: 6px; background: #1d1d1d; border: 2px solid &#39; + _border + &#39;; text-align: center;&#39;&quot;&gt;
+                &lt;div style=&quot;font-size: 1.3em;&quot;&gt;&lt;&lt;print _node.icon&gt;&gt;&lt;/div&gt;
+                &lt;div style=&quot;font-weight: bold; font-size: 0.92em; margin: 4px 0;&quot;&gt;&lt;&lt;print _node.name&gt;&gt;&lt;/div&gt;
+                &lt;div style=&quot;font-size: 0.78em; color: #aaa;&quot;&gt;
+                  &lt;&lt;if _unlocked&gt;&gt;✔ Awakened&lt;&lt;elseif _ready&gt;&gt;★ Ready to Awaken&lt;&lt;else&gt;&gt;🔒 Rank &lt;&lt;print _node.reqRank&gt;&gt;&lt;&lt;/if&gt;&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;&lt;/if&gt;&gt;
+          &lt;&lt;/for&gt;&gt;
+        &lt;/div&gt;
+      &lt;&lt;/for&gt;&gt;
+
+      &lt;&lt;if $selectedSkill &amp;&amp; window.SkillDB[$selectedSkill]&gt;&gt;
+        &lt;&lt;set _sk = window.SkillDB[$selectedSkill]&gt;&gt;
+        &lt;&lt;set _curCount = window.getStatByPath(_sk.statPath)&gt;&gt;
+        &lt;div style=&quot;background: #1b1b1b; border: 1px solid #333; border-radius: 6px; padding: 12px; margin-top: 10px;&quot;&gt;
+          &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center;&quot;&gt;
+            &lt;strong&gt;&lt;&lt;print _sk.icon&gt;&gt; &lt;&lt;print _sk.name&gt;&gt;&lt;/strong&gt;
+            &lt;span style=&quot;font-size: 0.8em; color: #bbb;&quot;&gt;&lt;&lt;print _sk.typeLabel&gt;&gt;&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;p style=&quot;font-size: 0.9em; color: #ddd; margin: 8px 0;&quot;&gt;&lt;&lt;print _sk.desc&gt;&gt;&lt;/p&gt;
+          &lt;div style=&quot;font-size: 0.85em; color: #aaa; margin-bottom: 8px;&quot;&gt;
+            • &lt;&lt;print _b.shortName&gt;&gt; Rank: &lt;&lt;print window.getBranchRank(_sk.branch)&gt;&gt; / &lt;&lt;print _sk.reqRank&gt;&gt;&lt;br&gt;
+            • &lt;&lt;print _sk.reqLabel&gt;&gt;: _curCount / &lt;&lt;print _sk.reqCount&gt;&gt;
+          &lt;/div&gt;
+          &lt;&lt;if window.isSkillUnlocked(_sk.id)&gt;&gt;
+            &lt;span style=&quot;color: #66bb6a; font-weight: bold;&quot;&gt;✔ Skill Awakened&lt;/span&gt;
+          &lt;&lt;elseif window.canUnlockSkill(_sk.id)&gt;&gt;
+            &lt;&lt;button &quot;✨ Awaken Skill&quot;&gt;&gt;
+              &lt;&lt;run window.unlockSkill(_sk.id)&gt;&gt;
+              &lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;
+            &lt;&lt;/button&gt;&gt;
+          &lt;&lt;else&gt;&gt;
+            &lt;span style=&quot;color: #888; font-style: italic;&quot;&gt;Fulfill the requirements above to awaken this skill.&lt;/span&gt;
+          &lt;&lt;/if&gt;&gt;
+        &lt;/div&gt;
+      &lt;&lt;/if&gt;&gt;
+    &lt;/div&gt;
   &lt;&lt;/if&gt;&gt;
-&lt;/div&gt;
 
-&lt;!-- 4. CONTEXTUAL DISCIPLINE STATISTICS &amp; ATTRIBUTES --&gt;
-&lt;fieldset style=&quot;margin-top: 12px; border-color: #444; border-radius: 6px; font-size: 0.82em;&quot;&gt;
-  &lt;legend style=&quot;color: #90caf9;&quot;&gt;&lt;b&gt;📊 _curMeta.name — Related Statistics&lt;/b&gt;&lt;/legend&gt;
-  &lt;&lt;print window.renderDisciplineStats(_curKey)&gt;&gt;
-&lt;/fieldset&gt;
-
-&lt;fieldset style=&quot;margin-top: 10px; border-color: #444; border-radius: 6px; font-size: 0.82em;&quot;&gt;
-  &lt;legend style=&quot;color: #90caf9;&quot;&gt;&lt;b&gt;🧬 Effective Attributes &amp; Anatomy&lt;/b&gt;&lt;/legend&gt;
-  • &lt;b&gt;STR:&lt;/b&gt; &lt;&lt;print window.getStat(&quot;strength&quot;)&gt;&gt; |
-  &lt;b&gt;AGI:&lt;/b&gt; &lt;&lt;print window.getStat(&quot;agility&quot;)&gt;&gt; |
-  &lt;b&gt;INT:&lt;/b&gt; &lt;&lt;print window.getStat(&quot;intelligence&quot;)&gt;&gt; |
-  &lt;b&gt;CHA:&lt;/b&gt; &lt;&lt;print window.getStat(&quot;charisma&quot;)&gt;&gt;&lt;br&gt;
-  • &lt;b&gt;Lewdness:&lt;/b&gt; $lewdness% | &lt;b&gt;Corruption:&lt;/b&gt; $stats.corruption.corruptionLevel | &lt;b&gt;Parasites:&lt;/b&gt; $parasiteLoad%&lt;br&gt;
-  • &lt;b&gt;Anatomy:&lt;/b&gt; &lt;&lt;print ($body.penis ? &quot;Penis &quot; : &quot;&quot;)&gt;&gt;&lt;&lt;print ($body.vagina ? &quot;Vagina &quot; : &quot;&quot;)&gt;&gt;(Breasts: $body.breasts)
-&lt;/fieldset&gt;
-
-&lt;br&gt;
-&lt;&lt;button &quot;Back to Game&quot;&gt;&gt;
-  &lt;&lt;set _discMsg = &quot;&quot;&gt;&gt;
-  &lt;&lt;goto &quot;Town_Square&quot;&gt;&gt;
-&lt;&lt;/button&gt;&gt;
-&lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="12" name="Inventory" tags="" position="225,200" size="100,100">&lt;&lt;nobr&gt;&gt;
+  &lt;&lt;button &quot;Back to Game&quot;&gt;&gt;
+    &lt;&lt;set $activeBranchTree = null&gt;&gt;
+    &lt;&lt;goto $returnPassage&gt;&gt;
+  &lt;&lt;/button&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="12" name="Inventory" tags="" position="225,200" size="100,100">&lt;&lt;nobr&gt;&gt;
 &lt;h1&gt;🎒 Inventory &amp; Supplies&lt;/h1&gt;
 
 &lt;&lt;if _invMsg&gt;&gt;
