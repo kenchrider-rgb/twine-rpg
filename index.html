@@ -3600,109 +3600,33 @@ Cracked stained-glass windows cast pale light over a stone altar dedicated to th
     &lt;&lt;advanceTime 15&gt;&gt;
     &lt;&lt;goto &quot;Town_Square&quot;&gt;&gt;
   &lt;&lt;/link&gt;&gt;
-&lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="11" name="Disciplines" tags="nobr" position="100,225" size="100,100">&lt;div class=&quot;game-container&quot;&gt;
-  &lt;h2&gt;🧬 Body &amp; Mind Progression&lt;/h2&gt;
+&lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="11" name="Disciplines" tags="nobr" position="100,225" size="100,100">&lt;&lt;if previous() &amp;&amp; previous() !== &quot;Disciplines&quot;&gt;&gt;
+  &lt;&lt;set $menuReturnPassage = previous()&gt;&gt;
+&lt;&lt;/if&gt;&gt;
 
-  &lt;div style=&quot;display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 18px;&quot;&gt;
-    /* --- PHYSIQUE CARD --- */
-    &lt;div style=&quot;background: #1a1515; border: 1px solid #ef5350; border-radius: 8px; padding: 14px;&quot;&gt;
-      &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center;&quot;&gt;
-        &lt;span style=&quot;font-size: 1.15em; font-weight: bold; color: #ef5350;&quot;&gt;💪 Physique — Level &lt;&lt;print $physique.level&gt;&gt;&lt;/span&gt;
-        &lt;&lt;if $physique.points &gt; 0&gt;&gt;
-          &lt;span style=&quot;background: #ef5350; color: #111; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.85em;&quot;&gt;+$physique.points PTS&lt;/span&gt;
-        &lt;&lt;/if&gt;&gt;
-      &lt;/div&gt;
-      &lt;div style=&quot;font-size: 0.85em; color: #bbb; margin: 6px 0 12px 0;&quot;&gt;XP: $physique.xp / $physique.nextXp&lt;/div&gt;
+&lt;div class=&quot;game-container&quot;&gt;
 
-      &lt;&lt;for _bKey range [&quot;might&quot;, &quot;grace&quot;, &quot;grit&quot;]&gt;&gt;
-        &lt;&lt;set _bInfo = window.BranchDB[_bKey]&gt;&gt;
-        &lt;&lt;set _rank = $physique[_bKey]&gt;&gt;
-        &lt;&lt;set _bonus = window.getSkillStatBonus(_bKey)&gt;&gt;
-        &lt;&lt;set _isOpen = ($activeBranchTree === _bKey)&gt;&gt;
-        &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center; padding: 8px; margin-bottom: 6px; background: _isOpen ? &#39;#2b1b1b&#39; : &#39;#121212&#39;; border: 1px solid _isOpen ? &#39;#ef5350&#39; : &#39;#2a2a2a&#39;; border-radius: 6px;&quot;&gt;
-          &lt;div&gt;
-            &lt;strong style=&quot;color: #fff;&quot;&gt;&lt;&lt;print _bInfo.icon&gt;&gt; &lt;&lt;print _bInfo.shortName&gt;&gt;:&lt;/strong&gt; Rank _rank
-            &lt;&lt;if _bonus &gt; 0&gt;&gt;&lt;span style=&quot;color: #81c784; font-size: 0.85em;&quot;&gt; (+_bonus from skills)&lt;/span&gt;&lt;&lt;/if&gt;&gt;
-          &lt;/div&gt;
-          &lt;div style=&quot;display: flex; gap: 6px;&quot;&gt;
-            &lt;&lt;if $physique.points &gt; 0&gt;&gt;
-              &lt;&lt;capture _bKey&gt;&gt;
-                &lt;&lt;button &quot;+1&quot;&gt;&gt;
-                  &lt;&lt;set $physique[_bKey] += 1&gt;&gt;
-                  &lt;&lt;set $physique.points -= 1&gt;&gt;
-                  &lt;&lt;run window.syncCoreStats()&gt;&gt;
-                  &lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;
-                &lt;&lt;/button&gt;&gt;
-              &lt;&lt;/capture&gt;&gt;
-            &lt;&lt;/if&gt;&gt;
-            &lt;&lt;capture _bKey&gt;&gt;
-              &lt;button type=&quot;button&quot; @onclick=&quot;&#39;window.openBranchTree(\&#39;&#39; + _bKey + &#39;\&#39;)&#39;&quot; style=&quot;cursor: pointer;&quot;&gt;
-                &lt;&lt;print _isOpen ? &quot;Close Tree&quot; : &quot;Skill Tree&quot;&gt;&gt;
-              &lt;/button&gt;
-            &lt;&lt;/capture&gt;&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;
-      &lt;&lt;/for&gt;&gt;
-    &lt;/div&gt;
-
-    /* --- MIND CARD --- */
-    &lt;div style=&quot;background: #17151c; border: 1px solid #ab47bc; border-radius: 8px; padding: 14px;&quot;&gt;
-      &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center;&quot;&gt;
-        &lt;span style=&quot;font-size: 1.15em; font-weight: bold; color: #ab47bc;&quot;&gt;🧠 Mind — Level &lt;&lt;print $mind.level&gt;&gt;&lt;/span&gt;
-        &lt;&lt;if $mind.points &gt; 0&gt;&gt;
-          &lt;span style=&quot;background: #ab47bc; color: #111; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.85em;&quot;&gt;+$mind.points PTS&lt;/span&gt;
-        &lt;&lt;/if&gt;&gt;
-      &lt;/div&gt;
-      &lt;div style=&quot;font-size: 0.85em; color: #bbb; margin: 6px 0 12px 0;&quot;&gt;XP: $mind.xp / $mind.nextXp&lt;/div&gt;
-
-      &lt;&lt;for _bKey range [&quot;influence&quot;, &quot;craft&quot;, &quot;will&quot;]&gt;&gt;
-        &lt;&lt;set _bInfo = window.BranchDB[_bKey]&gt;&gt;
-        &lt;&lt;set _rank = $mind[_bKey]&gt;&gt;
-        &lt;&lt;set _bonus = window.getSkillStatBonus(_bKey)&gt;&gt;
-        &lt;&lt;set _isOpen = ($activeBranchTree === _bKey)&gt;&gt;
-        &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center; padding: 8px; margin-bottom: 6px; background: _isOpen ? &#39;#241b2b&#39; : &#39;#121212&#39;; border: 1px solid _isOpen ? &#39;#ab47bc&#39; : &#39;#2a2a2a&#39;; border-radius: 6px;&quot;&gt;
-          &lt;div&gt;
-            &lt;strong style=&quot;color: #fff;&quot;&gt;&lt;&lt;print _bInfo.icon&gt;&gt; &lt;&lt;print _bInfo.shortName&gt;&gt;:&lt;/strong&gt; Rank _rank
-            &lt;&lt;if _bonus &gt; 0&gt;&gt;&lt;span style=&quot;color: #81c784; font-size: 0.85em;&quot;&gt; (+_bonus from skills)&lt;/span&gt;&lt;&lt;/if&gt;&gt;
-          &lt;/div&gt;
-          &lt;div style=&quot;display: flex; gap: 6px;&quot;&gt;
-            &lt;&lt;if $mind.points &gt; 0&gt;&gt;
-              &lt;&lt;capture _bKey&gt;&gt;
-                &lt;&lt;button &quot;+1&quot;&gt;&gt;
-                  &lt;&lt;set $mind[_bKey] += 1&gt;&gt;
-                  &lt;&lt;set $mind.points -= 1&gt;&gt;
-                  &lt;&lt;run window.syncCoreStats()&gt;&gt;
-                  &lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;
-                &lt;&lt;/button&gt;&gt;
-              &lt;&lt;/capture&gt;&gt;
-            &lt;&lt;/if&gt;&gt;
-            &lt;&lt;capture _bKey&gt;&gt;
-              &lt;button type=&quot;button&quot; @onclick=&quot;&#39;window.openBranchTree(\&#39;&#39; + _bKey + &#39;\&#39;)&#39;&quot; style=&quot;cursor: pointer;&quot;&gt;
-                &lt;&lt;print _isOpen ? &quot;Close Tree&quot; : &quot;Skill Tree&quot;&gt;&gt;
-              &lt;/button&gt;
-            &lt;&lt;/capture&gt;&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;
-      &lt;&lt;/for&gt;&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
-
-  /* --- SELECTED BRANCH SKILL TREE (Hidden unless a sub-branch is opened) --- */
+  /* =======================================================================
+     РЕЖИМ 1: ВІДКРИТО ДЕРЕВО КОНКРЕТНОЇ ГІЛКИ (усі інші картки сховані)
+     ======================================================================= */
   &lt;&lt;if $activeBranchTree &amp;&amp; window.BranchDB[$activeBranchTree]&gt;&gt;
     &lt;&lt;set _b = window.BranchDB[$activeBranchTree]&gt;&gt;
     &lt;&lt;set _curRank = window.getBranchRank($activeBranchTree)&gt;&gt;
     &lt;&lt;set _bSkills = window.getSkillsInBranch($activeBranchTree)&gt;&gt;
-    &lt;&lt;if !$selectedSkill&gt;&gt;&lt;&lt;set $selectedSkill = _bSkills[0].id&gt;&gt;&lt;&lt;/if&gt;&gt;
+    &lt;&lt;if !$selectedSkill &amp;&amp; _bSkills.length &gt; 0&gt;&gt;&lt;&lt;set $selectedSkill = _bSkills[0].id&gt;&gt;&lt;&lt;/if&gt;&gt;
 
-    &lt;div @style=&quot;&#39;background: #141414; border: 1px solid &#39; + _b.color + &#39;; border-radius: 8px; padding: 16px; margin-bottom: 18px;&#39;&quot;&gt;
-      &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;&quot;&gt;
-        &lt;h3 @style=&quot;&#39;margin: 0; color: &#39; + _b.color + &#39;;&#39;&quot;&gt;&lt;&lt;print _b.icon&gt;&gt; &lt;&lt;print _b.name&gt;&gt; — Rank _curRank&lt;/h3&gt;
-        &lt;button type=&quot;button&quot; onclick=&quot;window.closeBranchTree()&quot; style=&quot;cursor: pointer;&quot;&gt;✕ Close Tree&lt;/button&gt;
-      &lt;/div&gt;
-      &lt;p style=&quot;color: #aaa; font-size: 0.9em; margin-top: 0;&quot;&gt;&lt;&lt;print _b.desc&gt;&gt;&lt;/p&gt;
+    &lt;div style=&quot;margin-bottom: 12px;&quot;&gt;
+      &lt;button type=&quot;button&quot; onclick=&quot;window.closeBranchTree()&quot; style=&quot;cursor: pointer; padding: 6px 12px;&quot;&gt;
+        ← Back to Body &amp; Mind
+      &lt;/button&gt;
+    &lt;/div&gt;
+
+    &lt;div @style=&quot;&#39;background: #141414; border: 1px solid &#39; + _b.color + &#39;; border-radius: 8px; padding: 14px; margin-bottom: 16px;&#39;&quot;&gt;
+      &lt;h2 @style=&quot;&#39;margin: 0 0 6px 0; color: &#39; + _b.color + &#39;;&#39;&quot;&gt;&lt;&lt;print _b.icon&gt;&gt; &lt;&lt;print _b.name&gt;&gt; — Rank _curRank&lt;/h2&gt;
+      &lt;p style=&quot;color: #aaa; font-size: 0.9em; margin: 0 0 14px 0;&quot;&gt;&lt;&lt;print _b.desc&gt;&gt;&lt;/p&gt;
 
       &lt;&lt;for _t = 1; _t &lt;= _b.maxTier; _t++&gt;&gt;
-        &lt;div style=&quot;display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px;&quot;&gt;
+        &lt;div style=&quot;display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px;&quot;&gt;
           &lt;&lt;for _c = 0; _c &lt; 3; _c++&gt;&gt;
             &lt;&lt;set _node = null&gt;&gt;
             &lt;&lt;for _s range _bSkills&gt;&gt;
@@ -3714,11 +3638,11 @@ Cracked stained-glass windows cast pale light over a stone altar dedicated to th
               &lt;&lt;set _selected = ($selectedSkill === _node.id)&gt;&gt;
               &lt;&lt;set _border = _unlocked ? &quot;#66bb6a&quot; : (_ready ? &quot;#ffd54f&quot; : (_selected ? _b.color : &quot;#333&quot;))&gt;&gt;
               &lt;div @onclick=&quot;&#39;window.selectSkillNode(\&#39;&#39; + _node.id + &#39;\&#39;)&#39;&quot;
-                   @style=&quot;&#39;cursor: pointer; padding: 10px; border-radius: 6px; background: #1d1d1d; border: 2px solid &#39; + _border + &#39;; text-align: center;&#39;&quot;&gt;
+                   @style=&quot;&#39;cursor: pointer; padding: 10px 6px; border-radius: 6px; background: #1d1d1d; border: 2px solid &#39; + _border + &#39;; text-align: center;&#39;&quot;&gt;
                 &lt;div style=&quot;font-size: 1.3em;&quot;&gt;&lt;&lt;print _node.icon&gt;&gt;&lt;/div&gt;
-                &lt;div style=&quot;font-weight: bold; font-size: 0.92em; margin: 4px 0;&quot;&gt;&lt;&lt;print _node.name&gt;&gt;&lt;/div&gt;
-                &lt;div style=&quot;font-size: 0.78em; color: #aaa;&quot;&gt;
-                  &lt;&lt;if _unlocked&gt;&gt;✔ Awakened&lt;&lt;elseif _ready&gt;&gt;★ Ready to Awaken&lt;&lt;else&gt;&gt;🔒 Rank &lt;&lt;print _node.reqRank&gt;&gt;&lt;&lt;/if&gt;&gt;
+                &lt;div style=&quot;font-weight: bold; font-size: 0.88em; margin: 4px 0;&quot;&gt;&lt;&lt;print _node.name&gt;&gt;&lt;/div&gt;
+                &lt;div style=&quot;font-size: 0.75em; color: #aaa;&quot;&gt;
+                  &lt;&lt;if _unlocked&gt;&gt;✔ Awakened&lt;&lt;elseif _ready&gt;&gt;★ Ready&lt;&lt;else&gt;&gt;🔒 Rank &lt;&lt;print _node.reqRank&gt;&gt;&lt;&lt;/if&gt;&gt;
                 &lt;/div&gt;
               &lt;/div&gt;
             &lt;&lt;/if&gt;&gt;
@@ -3729,13 +3653,13 @@ Cracked stained-glass windows cast pale light over a stone altar dedicated to th
       &lt;&lt;if $selectedSkill &amp;&amp; window.SkillDB[$selectedSkill]&gt;&gt;
         &lt;&lt;set _sk = window.SkillDB[$selectedSkill]&gt;&gt;
         &lt;&lt;set _curCount = window.getStatByPath(_sk.statPath)&gt;&gt;
-        &lt;div style=&quot;background: #1b1b1b; border: 1px solid #333; border-radius: 6px; padding: 12px; margin-top: 10px;&quot;&gt;
-          &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center;&quot;&gt;
+        &lt;div style=&quot;background: #1b1b1b; border: 1px solid #333; border-radius: 6px; padding: 12px; margin-top: 12px;&quot;&gt;
+          &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center; gap: 8px;&quot;&gt;
             &lt;strong&gt;&lt;&lt;print _sk.icon&gt;&gt; &lt;&lt;print _sk.name&gt;&gt;&lt;/strong&gt;
-            &lt;span style=&quot;font-size: 0.8em; color: #bbb;&quot;&gt;&lt;&lt;print _sk.typeLabel&gt;&gt;&lt;/span&gt;
+            &lt;span style=&quot;font-size: 0.78em; color: #bbb;&quot;&gt;&lt;&lt;print _sk.typeLabel&gt;&gt;&lt;/span&gt;
           &lt;/div&gt;
           &lt;p style=&quot;font-size: 0.9em; color: #ddd; margin: 8px 0;&quot;&gt;&lt;&lt;print _sk.desc&gt;&gt;&lt;/p&gt;
-          &lt;div style=&quot;font-size: 0.85em; color: #aaa; margin-bottom: 8px;&quot;&gt;
+          &lt;div style=&quot;font-size: 0.85em; color: #aaa; margin-bottom: 10px;&quot;&gt;
             • &lt;&lt;print _b.shortName&gt;&gt; Rank: &lt;&lt;print window.getBranchRank(_sk.branch)&gt;&gt; / &lt;&lt;print _sk.reqRank&gt;&gt;&lt;br&gt;
             • &lt;&lt;print _sk.reqLabel&gt;&gt;: _curCount / &lt;&lt;print _sk.reqCount&gt;&gt;
           &lt;/div&gt;
@@ -3752,11 +3676,104 @@ Cracked stained-glass windows cast pale light over a stone altar dedicated to th
         &lt;/div&gt;
       &lt;&lt;/if&gt;&gt;
     &lt;/div&gt;
+
+  /* =======================================================================
+     РЕЖИМ 2: ЗАГАЛЬНИЙ ОГЛЯД PHYSIQUE ТА MIND (коли жодна гілка не відкрита)
+     ======================================================================= */
+  &lt;&lt;else&gt;&gt;
+    &lt;h2&gt;🧬 Body &amp; Mind Progression&lt;/h2&gt;
+
+    &lt;div style=&quot;display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 18px;&quot;&gt;
+      /* --- PHYSIQUE CARD --- */
+      &lt;div style=&quot;background: #1a1515; border: 1px solid #ef5350; border-radius: 8px; padding: 14px;&quot;&gt;
+        &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center;&quot;&gt;
+          &lt;span style=&quot;font-size: 1.15em; font-weight: bold; color: #ef5350;&quot;&gt;💪 Physique — Level &lt;&lt;print $physique.level&gt;&gt;&lt;/span&gt;
+          &lt;&lt;if $physique.points &gt; 0&gt;&gt;
+            &lt;span style=&quot;background: #ef5350; color: #111; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.85em;&quot;&gt;+$physique.points PTS&lt;/span&gt;
+          &lt;&lt;/if&gt;&gt;
+        &lt;/div&gt;
+        &lt;div style=&quot;font-size: 0.85em; color: #bbb; margin: 6px 0 12px 0;&quot;&gt;XP: $physique.xp / $physique.nextXp&lt;/div&gt;
+
+        &lt;&lt;for _bKey range [&quot;might&quot;, &quot;grace&quot;, &quot;grit&quot;]&gt;&gt;
+          &lt;&lt;set _bInfo = window.BranchDB[_bKey]&gt;&gt;
+          &lt;&lt;set _rank = $physique[_bKey]&gt;&gt;
+          &lt;&lt;set _bonus = window.getSkillStatBonus(_bKey)&gt;&gt;
+          &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center; padding: 8px; margin-bottom: 6px; background: #121212; border: 1px solid #2a2a2a; border-radius: 6px;&quot;&gt;
+            &lt;div&gt;
+              &lt;strong style=&quot;color: #fff;&quot;&gt;&lt;&lt;print _bInfo.icon&gt;&gt; &lt;&lt;print _bInfo.shortName&gt;&gt;:&lt;/strong&gt; Rank _rank
+              &lt;&lt;if _bonus &gt; 0&gt;&gt;&lt;span style=&quot;color: #81c784; font-size: 0.85em;&quot;&gt; (+_bonus)&lt;/span&gt;&lt;&lt;/if&gt;&gt;
+            &lt;/div&gt;
+            &lt;div style=&quot;display: flex; gap: 6px;&quot;&gt;
+              &lt;&lt;if $physique.points &gt; 0&gt;&gt;
+                &lt;&lt;capture _bKey&gt;&gt;
+                  &lt;&lt;button &quot;+1&quot;&gt;&gt;
+                    &lt;&lt;set $physique[_bKey] += 1&gt;&gt;
+                    &lt;&lt;set $physique.points -= 1&gt;&gt;
+                    &lt;&lt;run window.syncCoreStats()&gt;&gt;
+                    &lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;
+                  &lt;&lt;/button&gt;&gt;
+                &lt;&lt;/capture&gt;&gt;
+              &lt;&lt;/if&gt;&gt;
+              &lt;&lt;capture _bKey&gt;&gt;
+                &lt;button type=&quot;button&quot; @onclick=&quot;&#39;window.openBranchTree(\&#39;&#39; + _bKey + &#39;\&#39;)&#39;&quot; style=&quot;cursor: pointer;&quot;&gt;
+                  Skill Tree
+                &lt;/button&gt;
+              &lt;&lt;/capture&gt;&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;&lt;/for&gt;&gt;
+      &lt;/div&gt;
+
+      /* --- MIND CARD --- */
+      &lt;div style=&quot;background: #17151c; border: 1px solid #ab47bc; border-radius: 8px; padding: 14px;&quot;&gt;
+        &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center;&quot;&gt;
+          &lt;span style=&quot;font-size: 1.15em; font-weight: bold; color: #ab47bc;&quot;&gt;🧠 Mind — Level &lt;&lt;print $mind.level&gt;&gt;&lt;/span&gt;
+          &lt;&lt;if $mind.points &gt; 0&gt;&gt;
+            &lt;span style=&quot;background: #ab47bc; color: #111; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.85em;&quot;&gt;+$mind.points PTS&lt;/span&gt;
+          &lt;&lt;/if&gt;&gt;
+        &lt;/div&gt;
+        &lt;div style=&quot;font-size: 0.85em; color: #bbb; margin: 6px 0 12px 0;&quot;&gt;XP: $mind.xp / $mind.nextXp&lt;/div&gt;
+
+        &lt;&lt;for _bKey range [&quot;influence&quot;, &quot;craft&quot;, &quot;will&quot;]&gt;&gt;
+          &lt;&lt;set _bInfo = window.BranchDB[_bKey]&gt;&gt;
+          &lt;&lt;set _rank = $mind[_bKey]&gt;&gt;
+          &lt;&lt;set _bonus = window.getSkillStatBonus(_bKey)&gt;&gt;
+          &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center; padding: 8px; margin-bottom: 6px; background: #121212; border: 1px solid #2a2a2a; border-radius: 6px;&quot;&gt;
+            &lt;div&gt;
+              &lt;strong style=&quot;color: #fff;&quot;&gt;&lt;&lt;print _bInfo.icon&gt;&gt; &lt;&lt;print _bInfo.shortName&gt;&gt;:&lt;/strong&gt; Rank _rank
+              &lt;&lt;if _bonus &gt; 0&gt;&gt;&lt;span style=&quot;color: #81c784; font-size: 0.85em;&quot;&gt; (+_bonus)&lt;/span&gt;&lt;&lt;/if&gt;&gt;
+            &lt;/div&gt;
+            &lt;div style=&quot;display: flex; gap: 6px;&quot;&gt;
+              &lt;&lt;if $mind.points &gt; 0&gt;&gt;
+                &lt;&lt;capture _bKey&gt;&gt;
+                  &lt;&lt;button &quot;+1&quot;&gt;&gt;
+                    &lt;&lt;set $mind[_bKey] += 1&gt;&gt;
+                    &lt;&lt;set $mind.points -= 1&gt;&gt;
+                    &lt;&lt;run window.syncCoreStats()&gt;&gt;
+                    &lt;&lt;goto &quot;Disciplines&quot;&gt;&gt;
+                  &lt;&lt;/button&gt;&gt;
+                &lt;&lt;/capture&gt;&gt;
+              &lt;&lt;/if&gt;&gt;
+              &lt;&lt;capture _bKey&gt;&gt;
+                &lt;button type=&quot;button&quot; @onclick=&quot;&#39;window.openBranchTree(\&#39;&#39; + _bKey + &#39;\&#39;)&#39;&quot; style=&quot;cursor: pointer;&quot;&gt;
+                  Skill Tree
+                &lt;/button&gt;
+              &lt;&lt;/capture&gt;&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;&lt;/for&gt;&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
   &lt;&lt;/if&gt;&gt;
 
+  /* --- БЕЗПЕЧНЕ ПОВЕРНЕННЯ В ГРУ --- */
   &lt;&lt;button &quot;Back to Game&quot;&gt;&gt;
     &lt;&lt;set $activeBranchTree = null&gt;&gt;
-    &lt;&lt;goto $returnPassage&gt;&gt;
+    &lt;&lt;set _dest = $returnPassage || $prevPassage || $lastPassage || $menuReturnPassage&gt;&gt;
+    &lt;&lt;if !_dest || !Story.has(_dest)&gt;&gt;
+      &lt;&lt;set _dest = Story.has(&quot;Start&quot;) ? &quot;Start&quot; : &quot;Prologue&quot;&gt;&gt;
+    &lt;&lt;/if&gt;&gt;
+    &lt;&lt;goto _dest&gt;&gt;
   &lt;&lt;/button&gt;&gt;
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="12" name="Inventory" tags="" position="225,200" size="100,100">&lt;&lt;nobr&gt;&gt;
 &lt;h1&gt;🎒 Inventory &amp; Supplies&lt;/h1&gt;
