@@ -1,283 +1,163 @@
-:: Disciplines {"position":"225,300","size":"100,100"}
-<<nobr>>
-<h2 style="margin-bottom: 6px;">🧬 Body & Mind Progression</h2>
+:: Disciplines [nobr]
+<div class="game-container">
+  <h2>🧬 Body & Mind Progression</h2>
 
-<<if _discMsg>>
-  <div style="margin: 8px 0; padding: 8px; border-left: 3px solid #66bb6a; background: rgba(102,187,106,0.1);">
-    _discMsg
-  </div>
-<</if>>
-
-<!-- CORE PILLARS: PHYSIQUE & MIND -->
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
-  <!-- PHYSIQUE CARD -->
-  <fieldset style="border-color: #ff8a65; border-radius: 6px; font-size: 0.84em;">
-    <legend style="color: #ff8a65;"><b>💪 Physique — Level $physique.level</b></legend>
-    <div>
-      XP: $physique.xp / $physique.nextXp
-      <<if $physique.points > 0>>
-        <span style="color: #ffd54f; font-weight: bold;"> (★ $physique.points Unspent)</span>
-      <</if>>
-      <progress @max="$physique.nextXp" @value="$physique.xp" style="width: 100%; height: 6px; margin: 4px 0; accent-color: #ff8a65;"></progress>
-    </div>
-
-    <div style="margin: 6px 0; padding: 5px; background: rgba(0,0,0,0.2); border-radius: 4px;">
-      <b>Might:</b> Rank $physique.might <span style="color: #aaa;">(STR / Melee / Dominance)</span>
-      <<if $physique.points > 0>>
-        <<button "+1">>
-          <<set _discMsg = window.investCorePoint("physique", "might")>>
-          <<goto "Disciplines">>
-        <</button>>
-      <</if>>
-      <<if $physique.focus is "might">>
-        <span style="color: #ffd54f;"> [🎯 Focus +25% XP]</span>
-      <<else>>
-        <<link " [Set Focus]">><<run window.setCoreFocus("physique", "might")>><<goto "Disciplines">><</link>>
-      <</if>>
-    </div>
-
-    <div style="margin: 6px 0; padding: 5px; background: rgba(0,0,0,0.2); border-radius: 4px;">
-      <b>Grace:</b> Rank $physique.grace <span style="color: #aaa;">(AGI / Stealth / Intimacy)</span>
-      <<if $physique.points > 0>>
-        <<button "+1">>
-          <<set _discMsg = window.investCorePoint("physique", "grace")>>
-          <<goto "Disciplines">>
-        <</button>>
-      <</if>>
-      <<if $physique.focus is "grace">>
-        <span style="color: #ffd54f;"> [🎯 Focus +25% XP]</span>
-      <<else>>
-        <<link " [Set Focus]">><<run window.setCoreFocus("physique", "grace")>><<goto "Disciplines">><</link>>
-      <</if>>
-    </div>
-
-    <div style="margin: 6px 0; padding: 5px; background: rgba(0,0,0,0.2); border-radius: 4px;">
-      <b>Grit:</b> Rank $physique.grit <span style="color: #aaa;">(HP / Stamina / Armor)</span>
-      <<if $physique.points > 0>>
-        <<button "+1">>
-          <<set _discMsg = window.investCorePoint("physique", "grit")>>
-          <<goto "Disciplines">>
-        <</button>>
-      <</if>>
-      <<if $physique.focus is "grit">>
-        <span style="color: #ffd54f;"> [🎯 Focus +25% XP]</span>
-      <<else>>
-        <<link " [Set Focus]">><<run window.setCoreFocus("physique", "grit")>><<goto "Disciplines">><</link>>
-      <</if>>
-    </div>
-  </fieldset>
-
-  <!-- MIND CARD -->
-  <fieldset style="border-color: #ba68c8; border-radius: 6px; font-size: 0.84em;">
-    <legend style="color: #ba68c8;"><b>🧠 Mind — Level $mind.level</b></legend>
-    <div>
-      XP: $mind.xp / $mind.nextXp
-      <<if $mind.points > 0>>
-        <span style="color: #ffd54f; font-weight: bold;"> (★ $mind.points Unspent)</span>
-      <</if>>
-      <progress @max="$mind.nextXp" @value="$mind.xp" style="width: 100%; height: 6px; margin: 4px 0; accent-color: #ba68c8;"></progress>
-    </div>
-
-    <div style="margin: 6px 0; padding: 5px; background: rgba(0,0,0,0.2); border-radius: 4px;">
-      <b>Influence:</b> Rank $mind.influence <span style="color: #aaa;">(CHA / Seduction / Social)</span>
-      <<if $mind.points > 0>>
-        <<button "+1">>
-          <<set _discMsg = window.investCorePoint("mind", "influence")>>
-          <<goto "Disciplines">>
-        <</button>>
-      <</if>>
-      <<if $mind.focus is "influence">>
-        <span style="color: #ffd54f;"> [🎯 Focus +25% XP]</span>
-      <<else>>
-        <<link " [Set Focus]">><<run window.setCoreFocus("mind", "influence")>><<goto "Disciplines">><</link>>
-      <</if>>
-    </div>
-
-    <div style="margin: 6px 0; padding: 5px; background: rgba(0,0,0,0.2); border-radius: 4px;">
-      <b>Craft:</b> Rank $mind.craft <span style="color: #aaa;">(INT / Alchemy / Traps)</span>
-      <<if $mind.points > 0>>
-        <<button "+1">>
-          <<set _discMsg = window.investCorePoint("mind", "craft")>>
-          <<goto "Disciplines">>
-        <</button>>
-      <</if>>
-      <<if $mind.focus is "craft">>
-        <span style="color: #ffd54f;"> [🎯 Focus +25% XP]</span>
-      <<else>>
-        <<link " [Set Focus]">><<run window.setCoreFocus("mind", "craft")>><<goto "Disciplines">><</link>>
-      <</if>>
-    </div>
-
-    <div style="margin: 6px 0; padding: 5px; background: rgba(0,0,0,0.2); border-radius: 4px;">
-      <b>Will:</b> Rank $mind.will <span style="color: #aaa;">(Mana / Magic / Self-Control)</span>
-      <<if $mind.points > 0>>
-        <<button "+1">>
-          <<set _discMsg = window.investCorePoint("mind", "will")>>
-          <<goto "Disciplines">>
-        <</button>>
-      <</if>>
-      <<if $mind.focus is "will">>
-        <span style="color: #ffd54f;"> [🎯 Focus +25% XP]</span>
-      <<else>>
-        <<link " [Set Focus]">><<run window.setCoreFocus("mind", "will")>><<goto "Disciplines">><</link>>
-      <</if>>
-    </div>
-  </fieldset>
-</div>
-
-<h3 style="margin-bottom: 6px;">🌲 Awakening Mastery Trees</h3>
-
-<!-- 1. DYNAMIC SCROLLABLE DISCIPLINE TABS -->
-<div class="disc-tabs">
-  <<set _tabOrder = Object.keys(window.DisciplineDB)>>
-  <<for _t = 0; _t < _tabOrder.length; _t++>>
-    <<set _dKey = _tabOrder[_t]>>
-    <<set _dMeta = window.DisciplineDB[_dKey]>>
-    <<set _dProg = $disciplines[_dKey]>>
-    <<set _isAct = ($activeDiscTab is _dKey)>>
-    <<capture _dKey>>
-      <button @class="'disc-tab-btn ' + (_isAct ? 'active' : '')" @style="'border-color:' + _dMeta.color" onclick="window.selectDisciplineTab(this.getAttribute('data-dkey'))" @data-dkey="_dKey">
-        _dMeta.icon _dMeta.shortName<br>
-        <span style="font-size: 0.75em; opacity: 0.85;">Lv._dProg.level</span>
-      </button>
-    <</capture>>
-  <</for>>
-</div>
-
-<<set _curKey = $activeDiscTab>>
-<<set _curMeta = window.DisciplineDB[_curKey]>>
-<<set _curProg = $disciplines[_curKey]>>
-<<set _colCount = _curMeta.branches.length>>
-
-<!-- ACTIVE DISCIPLINE HEADER & XP BAR -->
-<div class="combat-panel" style="margin-top: 8px;">
-  <div style="display: flex; justify-content: space-between; align-items: center;">
-    <b @style="'color:' + _curMeta.color + '; font-size: 1.05em;'">_curMeta.icon _curMeta.name — Tier Lv._curProg.level</b>
-    <span style="font-size: 0.8em; color: #cfd8dc;">XP: _curProg.xp / _curProg.nextXp</span>
-  </div>
-  <progress @max="_curProg.nextXp" @value="_curProg.xp" @style="'width: 100%; height: 6px; margin: 5px 0; accent-color:' + _curMeta.color"></progress>
-  <div style="font-size: 0.8em; color: #b0bec5;">_curMeta.desc</div>
-</div>
-
-<!-- 2. DYNAMIC N-COLUMN SKILL TREE -->
-<div class="tree-wrapper">
-  <div class="tree-headers" @style="'grid-template-columns: repeat(' + _colCount + ', minmax(92px, 1fr));'">
-    <<for _h = 0; _h < _colCount; _h++>>
-      <div>_curMeta.branches[_h]</div>
-    <</for>>
-  </div>
-
-  <<set _maxTier = _curMeta.maxTier || 2>>
-  <<for _tier = 1; _tier <= _maxTier; _tier++>>
-    <<if _tier > 1>>
-      <div class="tree-connectors" @style="'grid-template-columns: repeat(' + _colCount + ', minmax(92px, 1fr));'">
-        <<for _cn = 0; _cn < _colCount; _cn++>>
-          <div class="conn-line">│</div>
-        <</for>>
-      </div>
-    <</if>>
-    <div class="tree-row" @style="'grid-template-columns: repeat(' + _colCount + ', minmax(92px, 1fr));'">
-      <<for _col = 0; _col < _colCount; _col++>>
-        <<set _node = window.getSkillNode(_curKey, _tier, _col)>>
-        <<if _node>>
-          <<set _state = window.getSkillState(_node.id)>>
-          <<set _selClass = ($selectedSkill is _node.id) ? " selected-node" : "">>
-          <<capture _node>>
-            <div @class="'skill-node state-' + _state + _selClass" onclick="window.selectSkillNode(this.getAttribute('data-sid'))" @data-sid="_node.id">
-              <div class="node-icon">_node.icon</div>
-              <div class="node-title">_node.name</div>
-              <div class="node-badge">
-                <<if _state is "unlocked">>✓ Awakened
-                <<elseif _state is "available">>★ Ready!
-                <<elseif _state is "partial">>⏳ Action Req
-                <<elseif _state is "secret_locked">>☣️ Sealed
-                <<else>>🔒 Lv._node.reqLevel<</if>>
-              </div>
-            </div>
-          <</capture>>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 18px;">
+    /* --- PHYSIQUE CARD --- */
+    <div style="background: #1a1515; border: 1px solid #ef5350; border-radius: 8px; padding: 14px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 1.15em; font-weight: bold; color: #ef5350;">💪 Physique — Level <<print $physique.level>></span>
+        <<if $physique.points > 0>>
+          <span style="background: #ef5350; color: #111; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.85em;">+$physique.points PTS</span>
         <</if>>
+      </div>
+      <div style="font-size: 0.85em; color: #bbb; margin: 6px 0 12px 0;">XP: $physique.xp / $physique.nextXp</div>
+
+      <<for _bKey range ["might", "grace", "grit"]>>
+        <<set _bInfo = window.BranchDB[_bKey]>>
+        <<set _rank = $physique[_bKey]>>
+        <<set _bonus = window.getSkillStatBonus(_bKey)>>
+        <<set _isOpen = ($activeBranchTree === _bKey)>>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px; margin-bottom: 6px; background: _isOpen ? '#2b1b1b' : '#121212'; border: 1px solid _isOpen ? '#ef5350' : '#2a2a2a'; border-radius: 6px;">
+          <div>
+            <strong style="color: #fff;"><<print _bInfo.icon>> <<print _bInfo.shortName>>:</strong> Rank _rank
+            <<if _bonus > 0>><span style="color: #81c784; font-size: 0.85em;"> (+_bonus from skills)</span><</if>>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <<if $physique.points > 0>>
+              <<capture _bKey>>
+                <<button "+1">>
+                  <<set $physique[_bKey] += 1>>
+                  <<set $physique.points -= 1>>
+                  <<run window.syncCoreStats()>>
+                  <<goto "Disciplines">>
+                <</button>>
+              <</capture>>
+            <</if>>
+            <<capture _bKey>>
+              <button type="button" @onclick="'window.openBranchTree(\'' + _bKey + '\')'" style="cursor: pointer;">
+                <<print _isOpen ? "Close Tree" : "Skill Tree">>
+              </button>
+            <</capture>>
+          </div>
+        </div>
       <</for>>
     </div>
-  <</for>>
-</div>
 
-<!-- 3. BOTTOM INSPECTOR PANEL -->
-<<set _insp = window.SkillDB[$selectedSkill]>>
-<<if !_insp || _insp.discipline isnot _curKey>>
-  <<set _insp = window.getFirstSkillInDiscipline(_curKey)>>
-  <<set $selectedSkill = _insp.id>>
-<</if>>
-<<set _inspState = window.getSkillState(_insp.id)>>
-<<set _curCount = window.getStatCounterValue(_insp.statPath)>>
-
-<div class="inspector-panel">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-    <b style="font-size: 1.05em; color: #fff;">_insp.icon _insp.name</b>
-    <span class="skill-type-tag">_insp.typeLabel</span>
-  </div>
-  <div style="font-size: 0.85em; color: #cfd8dc; margin-bottom: 8px;">_insp.desc</div>
-
-  <div style="font-size: 0.82em; background: rgba(0,0,0,0.25); padding: 6px 8px; border-radius: 4px; margin-bottom: 8px;">
-    <div>
-      <<if _curProg.level >= _insp.reqLevel>>
-        <span style="color: #66bb6a;">✓ Discipline Level: _curProg.level / _insp.reqLevel</span>
-      <<else>>
-        <span style="color: #ef5350;">✗ Discipline Level: _curProg.level / _insp.reqLevel</span>
-      <</if>>
-    </div>
-    <div>
-      <<if _curCount >= _insp.reqCount>>
-        <span style="color: #66bb6a;">✓ _insp.reqLabel: _curCount / _insp.reqCount</span>
-      <<else>>
-        <span style="color: #ffb74d;">⏳ _insp.reqLabel: _curCount / _insp.reqCount</span>
-      <</if>>
-    </div>
-    <<if _insp.parent>>
-      <<set _pSkill = window.SkillDB[_insp.parent]>>
-      <div>
-        <<if window.hasSkill(_insp.parent)>>
-          <span style="color: #66bb6a;">✓ Prerequisite: _pSkill.name</span>
-        <<else>>
-          <span style="color: #ef5350;">✗ Prerequisite: _pSkill.name</span>
+    /* --- MIND CARD --- */
+    <div style="background: #17151c; border: 1px solid #ab47bc; border-radius: 8px; padding: 14px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 1.15em; font-weight: bold; color: #ab47bc;">🧠 Mind — Level <<print $mind.level>></span>
+        <<if $mind.points > 0>>
+          <span style="background: #ab47bc; color: #111; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.85em;">+$mind.points PTS</span>
         <</if>>
       </div>
-    <</if>>
+      <div style="font-size: 0.85em; color: #bbb; margin: 6px 0 12px 0;">XP: $mind.xp / $mind.nextXp</div>
+
+      <<for _bKey range ["influence", "craft", "will"]>>
+        <<set _bInfo = window.BranchDB[_bKey]>>
+        <<set _rank = $mind[_bKey]>>
+        <<set _bonus = window.getSkillStatBonus(_bKey)>>
+        <<set _isOpen = ($activeBranchTree === _bKey)>>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px; margin-bottom: 6px; background: _isOpen ? '#241b2b' : '#121212'; border: 1px solid _isOpen ? '#ab47bc' : '#2a2a2a'; border-radius: 6px;">
+          <div>
+            <strong style="color: #fff;"><<print _bInfo.icon>> <<print _bInfo.shortName>>:</strong> Rank _rank
+            <<if _bonus > 0>><span style="color: #81c784; font-size: 0.85em;"> (+_bonus from skills)</span><</if>>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <<if $mind.points > 0>>
+              <<capture _bKey>>
+                <<button "+1">>
+                  <<set $mind[_bKey] += 1>>
+                  <<set $mind.points -= 1>>
+                  <<run window.syncCoreStats()>>
+                  <<goto "Disciplines">>
+                <</button>>
+              <</capture>>
+            <</if>>
+            <<capture _bKey>>
+              <button type="button" @onclick="'window.openBranchTree(\'' + _bKey + '\')'" style="cursor: pointer;">
+                <<print _isOpen ? "Close Tree" : "Skill Tree">>
+              </button>
+            <</capture>>
+          </div>
+        </div>
+      <</for>>
+    </div>
   </div>
 
-  <<if _inspState is "unlocked">>
-    <div style="color: #66bb6a; font-weight: bold; font-size: 0.85em;">✓ This skill is awakened and active.</div>
-  <<elseif _inspState is "available">>
-    <<button "✨ Awaken Skill">>
-      <<set _discMsg = window.unlockSkill(_insp.id)>>
-      <<goto "Disciplines">>
-    <</button>>
-  <<else>>
-    <span style="font-size: 0.8em; color: #90a4ae;"><i>Fulfill all requirements above to awaken this skill.</i></span>
+  /* --- SELECTED BRANCH SKILL TREE (Hidden unless a sub-branch is opened) --- */
+  <<if $activeBranchTree && window.BranchDB[$activeBranchTree]>>
+    <<set _b = window.BranchDB[$activeBranchTree]>>
+    <<set _curRank = window.getBranchRank($activeBranchTree)>>
+    <<set _bSkills = window.getSkillsInBranch($activeBranchTree)>>
+    <<if !$selectedSkill>><<set $selectedSkill = _bSkills[0].id>><</if>>
+
+    <div @style="'background: #141414; border: 1px solid ' + _b.color + '; border-radius: 8px; padding: 16px; margin-bottom: 18px;'">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <h3 @style="'margin: 0; color: ' + _b.color + ';'"><<print _b.icon>> <<print _b.name>> — Rank _curRank</h3>
+        <button type="button" onclick="window.closeBranchTree()" style="cursor: pointer;">✕ Close Tree</button>
+      </div>
+      <p style="color: #aaa; font-size: 0.9em; margin-top: 0;"><<print _b.desc>></p>
+
+      <<for _t = 1; _t <= _b.maxTier; _t++>>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px;">
+          <<for _c = 0; _c < 3; _c++>>
+            <<set _node = null>>
+            <<for _s range _bSkills>>
+              <<if _s.tier === _t && _s.col === _c>><<set _node = _s>><</if>>
+            <</for>>
+            <<if _node>>
+              <<set _unlocked = window.isSkillUnlocked(_node.id)>>
+              <<set _ready = window.canUnlockSkill(_node.id)>>
+              <<set _selected = ($selectedSkill === _node.id)>>
+              <<set _border = _unlocked ? "#66bb6a" : (_ready ? "#ffd54f" : (_selected ? _b.color : "#333"))>>
+              <div @onclick="'window.selectSkillNode(\'' + _node.id + '\')'"
+                   @style="'cursor: pointer; padding: 10px; border-radius: 6px; background: #1d1d1d; border: 2px solid ' + _border + '; text-align: center;'">
+                <div style="font-size: 1.3em;"><<print _node.icon>></div>
+                <div style="font-weight: bold; font-size: 0.92em; margin: 4px 0;"><<print _node.name>></div>
+                <div style="font-size: 0.78em; color: #aaa;">
+                  <<if _unlocked>>✔ Awakened<<elseif _ready>>★ Ready to Awaken<<else>>🔒 Rank <<print _node.reqRank>><</if>>
+                </div>
+              </div>
+            <</if>>
+          <</for>>
+        </div>
+      <</for>>
+
+      <<if $selectedSkill && window.SkillDB[$selectedSkill]>>
+        <<set _sk = window.SkillDB[$selectedSkill]>>
+        <<set _curCount = window.getStatByPath(_sk.statPath)>>
+        <div style="background: #1b1b1b; border: 1px solid #333; border-radius: 6px; padding: 12px; margin-top: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <strong><<print _sk.icon>> <<print _sk.name>></strong>
+            <span style="font-size: 0.8em; color: #bbb;"><<print _sk.typeLabel>></span>
+          </div>
+          <p style="font-size: 0.9em; color: #ddd; margin: 8px 0;"><<print _sk.desc>></p>
+          <div style="font-size: 0.85em; color: #aaa; margin-bottom: 8px;">
+            • <<print _b.shortName>> Rank: <<print window.getBranchRank(_sk.branch)>> / <<print _sk.reqRank>><br>
+            • <<print _sk.reqLabel>>: _curCount / <<print _sk.reqCount>>
+          </div>
+          <<if window.isSkillUnlocked(_sk.id)>>
+            <span style="color: #66bb6a; font-weight: bold;">✔ Skill Awakened</span>
+          <<elseif window.canUnlockSkill(_sk.id)>>
+            <<button "✨ Awaken Skill">>
+              <<run window.unlockSkill(_sk.id)>>
+              <<goto "Disciplines">>
+            <</button>>
+          <<else>>
+            <span style="color: #888; font-style: italic;">Fulfill the requirements above to awaken this skill.</span>
+          <</if>>
+        </div>
+      <</if>>
+    </div>
   <</if>>
+
+  <<button "Back to Game">>
+    <<set $activeBranchTree = null>>
+    <<goto $returnPassage>>
+  <</button>>
 </div>
-
-<!-- 4. CONTEXTUAL DISCIPLINE STATISTICS & ATTRIBUTES -->
-<fieldset style="margin-top: 12px; border-color: #444; border-radius: 6px; font-size: 0.82em;">
-  <legend style="color: #90caf9;"><b>📊 _curMeta.name — Related Statistics</b></legend>
-  <<print window.renderDisciplineStats(_curKey)>>
-</fieldset>
-
-<fieldset style="margin-top: 10px; border-color: #444; border-radius: 6px; font-size: 0.82em;">
-  <legend style="color: #90caf9;"><b>🧬 Effective Attributes & Anatomy</b></legend>
-  • <b>STR:</b> <<print window.getStat("strength")>> |
-  <b>AGI:</b> <<print window.getStat("agility")>> |
-  <b>INT:</b> <<print window.getStat("intelligence")>> |
-  <b>CHA:</b> <<print window.getStat("charisma")>><br>
-  • <b>Lewdness:</b> $lewdness% | <b>Corruption:</b> $stats.corruption.corruptionLevel | <b>Parasites:</b> $parasiteLoad%<br>
-  • <b>Anatomy:</b> <<print ($body.penis ? "Penis " : "")>><<print ($body.vagina ? "Vagina " : "")>>(Breasts: $body.breasts)
-</fieldset>
-
-<br>
-<<button "Back to Game">>
-  <<set _discMsg = "">>
-  <<goto "Town_Square">>
-<</button>>
-<</nobr>>
 
 
 :: Inventory {"position":"225,200","size":"100,100"}
