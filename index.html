@@ -3111,82 +3111,90 @@ window.processCombatTurn = function(command) {
   &lt;&lt;goto &quot;Town_Square&quot;&gt;&gt;
 &lt;&lt;else&gt;&gt;
 
-&lt;h2 style=&quot;margin-bottom: 4px; color: #ef9a9a;&quot;&gt;
-  ⚔️ &lt;&lt;= _c.enemy.name&gt;&gt; &lt;span style=&quot;font-size: 0.72em; color: #ffd54f;&quot;&gt;[Lv.&lt;&lt;= _c.enemy.level&gt;&gt;]&lt;/span&gt;
+&lt;!-- COMPACT HEADER --&gt;
+&lt;h2 style=&quot;margin: 0 0 2px 0; color: #ef9a9a; font-size: 1.25em;&quot;&gt;
+  ⚔️ &lt;&lt;= _c.enemy.name&gt;&gt; &lt;span style=&quot;font-size: 0.75em; color: #ffd54f;&quot;&gt;[Lv.&lt;&lt;= _c.enemy.level&gt;&gt;]&lt;/span&gt;
 &lt;/h2&gt;
-&lt;div style=&quot;font-size: 0.82em; color: #b0bec5; margin-bottom: 8px;&quot;&gt;
-  &lt;&lt;= _c.enemy.desc&gt;&gt;&lt;br&gt;
-  &lt;span style=&quot;color: #90caf9;&quot;&gt;Profile:&lt;/span&gt; &lt;&lt;= (_c.enemy.gender || &quot;unknown&quot;).toUpperCase()&gt;&gt; (&lt;&lt;= (_c.enemy.orientation || &quot;bi&quot;).toUpperCase()&gt;&gt;) &amp;nbsp;|&amp;nbsp;
-  &lt;span style=&quot;color: #f48fb1;&quot;&gt;Attraction to You:&lt;/span&gt; &lt;&lt;= Math.round((_c.attraction || 0) * 100)&gt;&gt;% &amp;nbsp;|&amp;nbsp;
-  &lt;span style=&quot;color: #ffb74d;&quot;&gt;Zone Threat:&lt;/span&gt; &lt;&lt;= ($regionThreat ? ($regionThreat[_c.zone] || 0) : 0)&gt;&gt;%
+&lt;div style=&quot;font-size: 0.78em; color: #b0bec5; margin-bottom: 8px; line-height: 1.4;&quot;&gt;
+  &lt;b&gt;&lt;&lt;= (_c.enemy.gender || &quot;unknown&quot;).toUpperCase()&gt;&gt;&lt;/b&gt; (&lt;&lt;= (_c.enemy.orientation || &quot;bi&quot;).toUpperCase()&gt;&gt;)
+  &amp;nbsp;·&amp;nbsp; 💗 &lt;&lt;= Math.round((_c.attraction || 0) * 100)&gt;&gt;%
+  &amp;nbsp;·&amp;nbsp; ⚠️ Threat &lt;&lt;= ($regionThreat ? ($regionThreat[_c.zone] || 0) : 0)&gt;&gt;%
+  &lt;&lt;if _c.turn is 1&gt;&gt;
+    &lt;div style=&quot;color: #90a4ae; font-style: italic; margin-top: 3px;&quot;&gt;&lt;&lt;= _c.enemy.desc&gt;&gt;&lt;/div&gt;
+  &lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
 
-&lt;!-- OPPONENT &amp; ENCOUNTER METERS --&gt;
-&lt;div class=&quot;combat-panel&quot;&gt;
+&lt;!-- COMPACT METERS &amp; PLAYER STATUS --&gt;
+&lt;div class=&quot;combat-panel&quot; style=&quot;padding: 8px 10px; margin-bottom: 8px;&quot;&gt;
   &lt;&lt;set _maxGuard = _c.enemy.maxGuard || 100&gt;&gt;
-  &lt;div style=&quot;display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.8em;&quot;&gt;
+  &lt;div style=&quot;display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 0.78em;&quot;&gt;
     &lt;div&gt;
-      &lt;b&gt;Enemy HP / Stamina:&lt;/b&gt; &lt;&lt;= _c.enemy.hp&gt;&gt; / &lt;&lt;= _c.enemy.maxHp&gt;&gt;
-      &lt;progress @max=&quot;_c.enemy.maxHp&quot; @value=&quot;_c.enemy.hp&quot; style=&quot;width: 100%; height: 6px; accent-color: #ef5350;&quot;&gt;&lt;/progress&gt;
+      &lt;b&gt;HP:&lt;/b&gt; &lt;&lt;= _c.enemy.hp&gt;&gt; / &lt;&lt;= _c.enemy.maxHp&gt;&gt;
+      &lt;progress @max=&quot;_c.enemy.maxHp&quot; @value=&quot;_c.enemy.hp&quot; style=&quot;width: 100%; height: 5px; accent-color: #ef5350;&quot;&gt;&lt;/progress&gt;
     &lt;/div&gt;
     &lt;div&gt;
-      &lt;b&gt;Composure (Guard):&lt;/b&gt; &lt;&lt;= _c.enemy.guard&gt;&gt; / &lt;&lt;= _maxGuard&gt;&gt;
-      &lt;progress @max=&quot;_maxGuard&quot; @value=&quot;_c.enemy.guard&quot; style=&quot;width: 100%; height: 6px; accent-color: #42a5f5;&quot;&gt;&lt;/progress&gt;
+      &lt;b&gt;Guard:&lt;/b&gt; &lt;&lt;= _c.enemy.guard&gt;&gt; / &lt;&lt;= _maxGuard&gt;&gt;
+      &lt;progress @max=&quot;_maxGuard&quot; @value=&quot;_c.enemy.guard&quot; style=&quot;width: 100%; height: 5px; accent-color: #42a5f5;&quot;&gt;&lt;/progress&gt;
     &lt;/div&gt;
     &lt;div&gt;
-      &lt;b&gt;Enemy Arousal:&lt;/b&gt; &lt;&lt;= _c.enemy.arousal&gt;&gt; / 100
-      &lt;progress max=&quot;100&quot; @value=&quot;_c.enemy.arousal&quot; style=&quot;width: 100%; height: 6px; accent-color: #f06292;&quot;&gt;&lt;/progress&gt;
+      &lt;b&gt;Lust:&lt;/b&gt; &lt;&lt;= _c.enemy.arousal&gt;&gt; / 100
+      &lt;progress max=&quot;100&quot; @value=&quot;_c.enemy.arousal&quot; style=&quot;width: 100%; height: 5px; accent-color: #f06292;&quot;&gt;&lt;/progress&gt;
     &lt;/div&gt;
     &lt;div&gt;
-      &lt;b&gt;Enemy Anger:&lt;/b&gt; &lt;&lt;= _c.enemy.anger&gt;&gt; / 100
-      &lt;progress max=&quot;100&quot; @value=&quot;_c.enemy.anger&quot; style=&quot;width: 100%; height: 6px; accent-color: #ff7043;&quot;&gt;&lt;/progress&gt;
+      &lt;b&gt;Anger:&lt;/b&gt; &lt;&lt;= _c.enemy.anger&gt;&gt; / 100
+      &lt;progress max=&quot;100&quot; @value=&quot;_c.enemy.anger&quot; style=&quot;width: 100%; height: 5px; accent-color: #ff7043;&quot;&gt;&lt;/progress&gt;
     &lt;/div&gt;
   &lt;/div&gt;
 
-  &lt;hr style=&quot;border-color: #333; margin: 8px 0;&quot;&gt;
+  &lt;hr style=&quot;border-color: #333; margin: 6px 0;&quot;&gt;
 
-  &lt;!-- TACTICAL DISTANCE, POSTURE &amp; EXPOSURE --&gt;
-  &lt;div style=&quot;font-size: 0.8em; line-height: 1.6;&quot;&gt;
-    &lt;b&gt;Range:&lt;/b&gt;
+  &lt;!-- LINE 1: RANGE &amp; CORE COMBAT METERS --&gt;
+  &lt;div style=&quot;font-size: 0.78em; line-height: 1.45;&quot;&gt;
     &lt;&lt;if _c.range is &quot;distant&quot;&gt;&gt;
-      &lt;span style=&quot;color: #66bb6a; font-weight: bold;&quot;&gt;DISTANT (Melee / Magic)&lt;/span&gt;
+      &lt;span style=&quot;color: #66bb6a; font-weight: bold;&quot;&gt;DISTANT&lt;/span&gt;
     &lt;&lt;elseif _c.range is &quot;grapple&quot;&gt;&gt;
-      &lt;span style=&quot;color: #ffb74d; font-weight: bold;&quot;&gt;CLINCH / GRAPPLE&lt;/span&gt;
+      &lt;span style=&quot;color: #ffb74d; font-weight: bold;&quot;&gt;CLINCH&lt;/span&gt;
     &lt;&lt;else&gt;&gt;
-      &lt;span style=&quot;color: #ef5350; font-weight: bold;&quot;&gt;PINNED / GROUND&lt;/span&gt;
+      &lt;span style=&quot;color: #ef5350; font-weight: bold;&quot;&gt;PINNED&lt;/span&gt;
     &lt;&lt;/if&gt;&gt;
     &amp;nbsp;|&amp;nbsp;
-    &lt;b&gt;Your Arousal:&lt;/b&gt; &lt;span style=&quot;color: #f06292;&quot;&gt;$arousal%&lt;/span&gt; &amp;nbsp;|&amp;nbsp;
-    &lt;b&gt;Pain:&lt;/b&gt; &lt;span style=&quot;color: #ff7043;&quot;&gt;$pain%&lt;/span&gt; &amp;nbsp;|&amp;nbsp;
-    &lt;b&gt;Lewdness:&lt;/b&gt; &lt;span style=&quot;color: #ce93d8;&quot;&gt;$lewdness%&lt;/span&gt;&lt;br&gt;
+    Arousal: &lt;b style=&quot;color: #f06292;&quot;&gt;$arousal%&lt;/b&gt; &amp;nbsp;·&amp;nbsp;
+    Pain: &lt;b style=&quot;color: #ff7043;&quot;&gt;$pain%&lt;/b&gt; &amp;nbsp;·&amp;nbsp;
+    Lewd: &lt;b style=&quot;color: #ce93d8;&quot;&gt;$lewdness%&lt;/b&gt;
 
-    &lt;b&gt;Clothes:&lt;/b&gt;
-    Top: &lt;span style=&quot;color: #ce93d8;&quot;&gt;$clothes.upper&lt;/span&gt;,
-    Bottom: &lt;span style=&quot;color: #ce93d8;&quot;&gt;$clothes.lower&lt;/span&gt;,
-    Under: &lt;span style=&quot;color: #ce93d8;&quot;&gt;$clothes.under&lt;/span&gt;&lt;br&gt;
+    &lt;!-- LINE 2: CLOTHES (ONLY SHOWN IF DISPLACED/STRIPPED) --&gt;
+    &lt;&lt;if $clothes &amp;&amp; ($clothes.upper isnot &quot;dressed&quot; || $clothes.lower isnot &quot;dressed&quot; || $clothes.under isnot &quot;dressed&quot;)&gt;&gt;
+      &lt;br&gt;&lt;b&gt;Clothes:&lt;/b&gt;
+      Top: &lt;span style=&quot;color: #ce93d8;&quot;&gt;$clothes.upper&lt;/span&gt; ·
+      Bottom: &lt;span style=&quot;color: #ce93d8;&quot;&gt;$clothes.lower&lt;/span&gt; ·
+      Under: &lt;span style=&quot;color: #ce93d8;&quot;&gt;$clothes.under&lt;/span&gt;
+    &lt;&lt;/if&gt;&gt;
 
-    &lt;b&gt;State:&lt;/b&gt;
-    L-Arm: &lt;i&gt;&lt;&lt;= (_c.player.leftGrip || &quot;free&quot;)&gt;&gt;&lt;/i&gt; |
-    R-Arm: &lt;i&gt;&lt;&lt;= (_c.player.rightGrip || &quot;free&quot;)&gt;&gt;&lt;/i&gt; |
-    Legs: &lt;i&gt;&lt;&lt;= (_c.player.legsGrip || &quot;free&quot;)&gt;&gt;&lt;/i&gt; |
-    Mouth: &lt;i&gt;&lt;&lt;= _c.player.mouthState&gt;&gt;&lt;/i&gt; |
-    Lower: &lt;i&gt;&lt;&lt;= _c.player.groinState&gt;&gt;&lt;/i&gt;
-    &lt;&lt;if _c.inTown&gt;&gt;
-      | &lt;b&gt;Guard Alert:&lt;/b&gt; &lt;&lt;= _c.player.screamProgress&gt;&gt;%
+    &lt;!-- LINE 3: LIMB RESTRAINTS (ONLY SHOWN IN CLINCH / PINNED) --&gt;
+    &lt;&lt;if _c.range isnot &quot;distant&quot;&gt;&gt;
+      &lt;br&gt;&lt;b&gt;State:&lt;/b&gt;
+      L-Arm: &lt;i&gt;&lt;&lt;= (_c.player.leftGrip || &quot;free&quot;)&gt;&gt;&lt;/i&gt; ·
+      R-Arm: &lt;i&gt;&lt;&lt;= (_c.player.rightGrip || &quot;free&quot;)&gt;&gt;&lt;/i&gt; ·
+      Legs: &lt;i&gt;&lt;&lt;= (_c.player.legsGrip || &quot;free&quot;)&gt;&gt;&lt;/i&gt; ·
+      Mouth: &lt;i&gt;&lt;&lt;= _c.player.mouthState&gt;&gt;&lt;/i&gt; ·
+      Lower: &lt;i&gt;&lt;&lt;= _c.player.groinState&gt;&gt;&lt;/i&gt;
+      &lt;&lt;if _c.inTown &amp;&amp; _c.player.screamProgress &gt; 0&gt;&gt;
+        · &lt;b&gt;Alert:&lt;/b&gt; &lt;&lt;= _c.player.screamProgress&gt;&gt;%
+      &lt;&lt;/if&gt;&gt;
     &lt;&lt;/if&gt;&gt;
   &lt;/div&gt;
 &lt;/div&gt;
 
 &lt;!-- TURN NARRATIVE LOG --&gt;
-&lt;div class=&quot;combat-log&quot;&gt;
+&lt;div class=&quot;combat-log&quot; style=&quot;padding: 8px 10px; margin-bottom: 8px; font-size: 0.84em;&quot;&gt;
   &lt;&lt;for _i = 0; _i &lt; _c.log.length; _i++&gt;&gt;
-    &lt;div style=&quot;margin-bottom: 4px;&quot;&gt;• &lt;&lt;= _c.log[_i]&gt;&gt;&lt;/div&gt;
+    &lt;div style=&quot;margin-bottom: 3px;&quot;&gt;• &lt;&lt;= _c.log[_i]&gt;&gt;&lt;/div&gt;
   &lt;&lt;/for&gt;&gt;
 &lt;/div&gt;
 
-&lt;!-- CHECK IF ENCOUNTER ENDED --&gt;
+&lt;!-- ENCOUNTER OUTCOME --&gt;
 &lt;&lt;if _c.outcome&gt;&gt;
-  &lt;div style=&quot;margin: 12px 0; padding: 10px; border-left: 4px solid #66bb6a; background: rgba(102,187,106,0.1);&quot;&gt;
+  &lt;div style=&quot;margin: 10px 0; padding: 10px; border-left: 4px solid #66bb6a; background: rgba(102,187,106,0.1); font-size: 0.88em;&quot;&gt;
     &lt;b&gt;Encounter Concluded:&lt;/b&gt; &lt;&lt;= _c.outcomeText&gt;&gt;
   &lt;/div&gt;
   &lt;&lt;button &quot;Continue&quot;&gt;&gt;
@@ -3196,12 +3204,12 @@ window.processCombatTurn = function(command) {
   &lt;&lt;/button&gt;&gt;
 
 &lt;&lt;else&gt;&gt;
-  /* QUICK DISPATCH (AUTO-RESOLVE) FOR OVERLEVELED PLAYERS */
+  /* QUICK DISPATCH */
   &lt;&lt;if _c.turn is 1 &amp;&amp; _c.canQuickDispatch&gt;&gt;
     &lt;&lt;set _qdCost = (($physique &amp;&amp; $physique.grit &gt;= 6) ? 4 : 8)&gt;&gt;
-    &lt;div style=&quot;margin-bottom: 10px; padding: 8px; border: 1px solid #ffd54f; border-radius: 6px; background: rgba(255,213,79,0.08);&quot;&gt;
-      &lt;span style=&quot;font-size: 0.82em; color: #ffd54f;&quot;&gt;&lt;b&gt;⚡ Overwhelming Advantage:&lt;/b&gt; This foe is far below your level.&lt;/span&gt;&lt;br&gt;
-      &lt;&lt;button `&quot;⚡ Quick Dispatch (Auto-Win, -&quot; + _qdCost + &quot; Stamina, 5 min)&quot;`&gt;&gt;
+    &lt;div style=&quot;margin-bottom: 8px; padding: 6px 8px; border: 1px solid #ffd54f; border-radius: 6px; background: rgba(255,213,79,0.08); display: flex; justify-content: space-between; align-items: center; gap: 8px;&quot;&gt;
+      &lt;span style=&quot;font-size: 0.78em; color: #ffd54f;&quot;&gt;&lt;b&gt;⚡ Outmatched Foe&lt;/b&gt;&lt;/span&gt;
+      &lt;&lt;button `&quot;Quick Dispatch (-&quot; + _qdCost + &quot; Stam)&quot;`&gt;&gt;
         &lt;&lt;advanceTime 5&gt;&gt;
         &lt;&lt;run window.quickDispatchEncounter()&gt;&gt;
         &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
@@ -3210,8 +3218,8 @@ window.processCombatTurn = function(command) {
   &lt;&lt;/if&gt;&gt;
 
   &lt;&lt;if _c.player.stunned &gt; 0&gt;&gt;
-    &lt;div style=&quot;margin: 10px 0; padding: 8px; border-left: 3px solid #f06292; background: rgba(240,98,146,0.12);&quot;&gt;
-      &lt;i&gt;Overwhelmed by climax tremors, you are stunned and cannot coordinate your actions this turn!&lt;/i&gt;
+    &lt;div style=&quot;margin: 8px 0; padding: 8px; border-left: 3px solid #f06292; background: rgba(240,98,146,0.12); font-size: 0.85em;&quot;&gt;
+      &lt;i&gt;Climax tremors leave you defenseless this turn!&lt;/i&gt;
     &lt;/div&gt;
     &lt;&lt;button &quot;▶ Endure Turn (1 min)&quot;&gt;&gt;
       &lt;&lt;advanceTime 1&gt;&gt;
@@ -3221,68 +3229,70 @@ window.processCombatTurn = function(command) {
 
   &lt;&lt;elseif _c.range is &quot;distant&quot;&gt;&gt;
     &lt;!-- =====================================================================
-         TIER 1: DISTANT / CLASSIC TURN-BASED RPG COMBAT (1-Click Actions)
+         UNIFIED 2-COLUMN ACTION GRID (DISTANT COMBAT)
          ===================================================================== --&gt;
-    &lt;div style=&quot;font-size: 0.85em; margin-bottom: 6px;&quot;&gt;&lt;b&gt;Choose Tactical Action (1 min):&lt;/b&gt;&lt;/div&gt;
+    &lt;div class=&quot;combat-panel&quot; style=&quot;padding: 8px 10px;&quot;&gt;
+      &lt;div style=&quot;font-size: 0.76em; color: #90a4ae; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;&quot;&gt;
+        Tactical Actions (1 min)
+      &lt;/div&gt;
 
-    &lt;div class=&quot;combat-grid&quot;&gt;
-      &lt;!-- PHYSICAL ATTACKS --&gt;
-      &lt;fieldset class=&quot;limb-box&quot;&gt;
-        &lt;legend&gt;&lt;b&gt;⚔️ Martial &amp; Stance&lt;/b&gt;&lt;/legend&gt;
-        &lt;&lt;button &quot;Heavy Strike (Might)&quot;&gt;&gt;
+      &lt;div style=&quot;display: grid; grid-template-columns: 1fr 1fr; gap: 6px;&quot;&gt;
+        &lt;!-- MARTIAL --&gt;
+        &lt;&lt;button &quot;⚔️ Heavy Strike&quot;&gt;&gt;
           &lt;&lt;advanceTime 1&gt;&gt;
           &lt;&lt;run window.processCombatTurn(&quot;heavy_strike&quot;)&gt;&gt;
           &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
         &lt;&lt;/button&gt;&gt;
-        &lt;&lt;button &quot;Feint Jab (-Guard, Grace)&quot;&gt;&gt;
+
+        &lt;&lt;button &quot;🗡️ Feint (-Guard)&quot;&gt;&gt;
           &lt;&lt;advanceTime 1&gt;&gt;
           &lt;&lt;run window.processCombatTurn(&quot;feint_jab&quot;)&gt;&gt;
           &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
         &lt;&lt;/button&gt;&gt;
-        &lt;&lt;button &quot;Guard &amp; Evade&quot;&gt;&gt;
+
+        &lt;&lt;button &quot;💨 Guard &amp; Evade&quot;&gt;&gt;
           &lt;&lt;advanceTime 1&gt;&gt;
           &lt;&lt;run window.processCombatTurn(&quot;evade&quot;)&gt;&gt;
           &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
         &lt;&lt;/button&gt;&gt;
-        &lt;&lt;button &quot;Disengage / Flee&quot;&gt;&gt;
+
+        &lt;&lt;button &quot;🏃 Disengage / Flee&quot;&gt;&gt;
           &lt;&lt;advanceTime 1&gt;&gt;
           &lt;&lt;run window.processCombatTurn(&quot;flee&quot;)&gt;&gt;
           &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
         &lt;&lt;/button&gt;&gt;
+
         &lt;&lt;if $inventory &amp;&amp; ($inventory[&quot;spring_trap&quot;] || 0) &gt; 0&gt;&gt;
-          &lt;&lt;button `&quot;🪤 Deploy Spring-Trap (&quot; + $inventory[&quot;spring_trap&quot;] + &quot; left)&quot;`&gt;&gt;
+          &lt;&lt;button `&quot;🪤 Trap (&quot; + $inventory[&quot;spring_trap&quot;] + &quot;)&quot;`&gt;&gt;
             &lt;&lt;advanceTime 1&gt;&gt;
             &lt;&lt;run window.processCombatTurn(&quot;deploy_trap&quot;)&gt;&gt;
             &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
           &lt;&lt;/button&gt;&gt;
         &lt;&lt;/if&gt;&gt;
-      &lt;/fieldset&gt;
 
-      &lt;!-- MAGIC --&gt;
-      &lt;fieldset class=&quot;limb-box&quot;&gt;
-        &lt;legend&gt;&lt;b&gt;🔮 Mind &amp; Soul Magic&lt;/b&gt;&lt;/legend&gt;
+        &lt;!-- MAGIC --&gt;
         &lt;&lt;if $mana &gt;= 15&gt;&gt;
-          &lt;&lt;button &quot;Arcane Bolt (15 Mana)&quot;&gt;&gt;
+          &lt;&lt;button &quot;🔮 Arcane Bolt (15 MP)&quot;&gt;&gt;
             &lt;&lt;advanceTime 1&gt;&gt;
             &lt;&lt;run window.processCombatTurn(&quot;arcane_bolt&quot;)&gt;&gt;
             &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
           &lt;&lt;/button&gt;&gt;
         &lt;&lt;else&gt;&gt;
-          &lt;span style=&quot;color: #777; font-size: 0.85em;&quot;&gt;Arcane Bolt (Need 15 Mana)&lt;/span&gt;&lt;br&gt;
+          &lt;button disabled style=&quot;opacity: 0.45; cursor: not-allowed;&quot;&gt;🔮 Bolt (15 MP)&lt;/button&gt;
         &lt;&lt;/if&gt;&gt;
 
         &lt;&lt;if $mana &gt;= 20&gt;&gt;
-          &lt;&lt;button &quot;Charm Mist (20 Mana, -Guard)&quot;&gt;&gt;
+          &lt;&lt;button &quot;🌫️ Charm Mist (20 MP)&quot;&gt;&gt;
             &lt;&lt;advanceTime 1&gt;&gt;
             &lt;&lt;run window.processCombatTurn(&quot;charm_mist&quot;)&gt;&gt;
             &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
           &lt;&lt;/button&gt;&gt;
         &lt;&lt;else&gt;&gt;
-          &lt;span style=&quot;color: #777; font-size: 0.85em;&quot;&gt;Charm Mist (Need 20 Mana)&lt;/span&gt;&lt;br&gt;
+          &lt;button disabled style=&quot;opacity: 0.45; cursor: not-allowed;&quot;&gt;🌫️ Mist (20 MP)&lt;/button&gt;
         &lt;&lt;/if&gt;&gt;
 
         &lt;&lt;if window.isSkillUnlocked(&quot;mnd_t2_blood&quot;) &amp;&amp; $health &gt; 12&gt;&gt;
-          &lt;&lt;button &quot;Blood Lash (-10 HP, High Dmg)&quot;&gt;&gt;
+          &lt;&lt;button &quot;💉 Blood Lash (-10 HP)&quot;&gt;&gt;
             &lt;&lt;advanceTime 1&gt;&gt;
             &lt;&lt;run window.processCombatTurn(&quot;blood_lash&quot;)&gt;&gt;
             &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
@@ -3290,19 +3300,16 @@ window.processCombatTurn = function(command) {
         &lt;&lt;/if&gt;&gt;
 
         &lt;&lt;if window.isSkillUnlocked(&quot;sol_t2_smite&quot;) &amp;&amp; $mana &gt;= 15&gt;&gt;
-          &lt;&lt;button &quot;Dawn Smite (15 Mana, Holy)&quot;&gt;&gt;
+          &lt;&lt;button &quot;☀️ Dawn Smite (15 MP)&quot;&gt;&gt;
             &lt;&lt;advanceTime 1&gt;&gt;
             &lt;&lt;run window.processCombatTurn(&quot;dawn_smite&quot;)&gt;&gt;
             &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
           &lt;&lt;/button&gt;&gt;
         &lt;&lt;/if&gt;&gt;
-      &lt;/fieldset&gt;
 
-      &lt;!-- EROTIC / LEWD TACTICS AT RANGE --&gt;
-      &lt;fieldset class=&quot;limb-box&quot; style=&quot;border-color: #f48fb1;&quot;&gt;
-        &lt;legend style=&quot;color: #f48fb1;&quot;&gt;&lt;b&gt;💋 Lust &amp; Psychological (Lewdness: $lewdness%)&lt;/b&gt;&lt;/legend&gt;
+        &lt;!-- LUST &amp; PSYCHOLOGICAL --&gt;
         &lt;&lt;if $clothes &amp;&amp; ($clothes.upper is &quot;dressed&quot; || $clothes.lower is &quot;dressed&quot; || $clothes.under is &quot;dressed&quot;)&gt;&gt;
-          &lt;&lt;button &quot;Bare Skin / Flash Clothes&quot;&gt;&gt;
+          &lt;&lt;button &quot;👁️ Flash Skin&quot;&gt;&gt;
             &lt;&lt;advanceTime 1&gt;&gt;
             &lt;&lt;run window.processCombatTurn(&quot;flash_clothes&quot;)&gt;&gt;
             &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
@@ -3310,103 +3317,120 @@ window.processCombatTurn = function(command) {
         &lt;&lt;/if&gt;&gt;
 
         &lt;&lt;if $lewdness &gt;= 15 || window.isSkillUnlocked(&quot;lst_t1_sed&quot;)&gt;&gt;
-          &lt;&lt;button &quot;Sultry Taunt (Influence, -Guard/+Lust)&quot;&gt;&gt;
+          &lt;&lt;button &quot;💋 Sultry Taunt&quot;&gt;&gt;
             &lt;&lt;advanceTime 1&gt;&gt;
             &lt;&lt;run window.processCombatTurn(&quot;sultry_taunt&quot;)&gt;&gt;
             &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
           &lt;&lt;/button&gt;&gt;
         &lt;&lt;else&gt;&gt;
-          &lt;span style=&quot;color: #888; font-size: 0.85em;&quot;&gt;&lt;i&gt;Sultry Taunt locked (Requires Lewdness 15% or &#39;Alluring Gaze&#39; skill)&lt;/i&gt;&lt;/span&gt;
+          &lt;button disabled style=&quot;opacity: 0.45; cursor: not-allowed;&quot;&gt;💋 Taunt (Lewd 15%)&lt;/button&gt;
         &lt;&lt;/if&gt;&gt;
 
         &lt;&lt;if window.isSkillUnlocked(&quot;lst_t1_sub&quot;)&gt;&gt;
-          &lt;&lt;button &quot;Invite Clinch (Yield Distance)&quot;&gt;&gt;
+          &lt;&lt;button &quot;⛓️ Invite Clinch&quot;&gt;&gt;
             &lt;&lt;advanceTime 1&gt;&gt;
             &lt;&lt;run window.processCombatTurn(&quot;invite_clinch&quot;)&gt;&gt;
             &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
           &lt;&lt;/button&gt;&gt;
         &lt;&lt;/if&gt;&gt;
-      &lt;/fieldset&gt;
+      &lt;/div&gt;
     &lt;/div&gt;
 
   &lt;&lt;else&gt;&gt;
     &lt;!-- =====================================================================
-         TIER 2 &amp; 3: CLINCH / GRAPPLE / PINNED (Multi-Limb + Magic/Skills)
+         COMPACT SINGLE-PANEL CLINCH / GROUND CONTROLS
          ===================================================================== --&gt;
-    &lt;div style=&quot;font-size: 0.85em; margin-bottom: 6px;&quot;&gt;&lt;b&gt;Clinch / Ground Control — Select Limb Actions:&lt;/b&gt;&lt;/div&gt;
+    &lt;div class=&quot;combat-panel&quot; style=&quot;padding: 8px 10px; font-size: 0.82em;&quot;&gt;
+      &lt;div style=&quot;font-size: 0.78em; color: #ffb74d; margin-bottom: 6px; font-weight: bold;&quot;&gt;
+        Clinch Control — Select Actions (1 min):
+      &lt;/div&gt;
 
-    &lt;!-- 1. ARMS / HANDS / MAGIC --&gt;
-    &lt;fieldset class=&quot;limb-box&quot;&gt;
-      &lt;legend&gt;&lt;b&gt;🤚 Arms &amp; Magic&lt;/b&gt; (L: &lt;&lt;= (_c.player.leftGrip || &quot;Free&quot;)&gt;&gt; | R: &lt;&lt;= (_c.player.rightGrip || &quot;Free&quot;)&gt;&gt;)&lt;/legend&gt;
-      &lt;&lt;if !_c.player.leftGrip || !_c.player.rightGrip&gt;&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;strike&quot; autocheck&gt;&gt; Close Strike&lt;/label&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;caress&quot; autocheck&gt;&gt; Caress / Fondle&lt;/label&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;fix_clothes&quot; autocheck&gt;&gt; Fix Clothes&lt;/label&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;cover&quot; autocheck&gt;&gt; Shield Body&lt;/label&gt;
-        &lt;&lt;if $mana &gt;= 15&gt;&gt;
-          &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;point_blank_bolt&quot; autocheck&gt;&gt; Point-Blank Bolt (15 Mana)&lt;/label&gt;
-        &lt;&lt;/if&gt;&gt;
-      &lt;&lt;/if&gt;&gt;
-      &lt;&lt;if _c.player.leftGrip || _c.player.rightGrip&gt;&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;struggle&quot; autocheck&gt;&gt; Wrench Arms Free&lt;/label&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;submit&quot; autocheck&gt;&gt; Keep Arms Still&lt;/label&gt;
-      &lt;&lt;/if&gt;&gt;
-    &lt;/fieldset&gt;
+      &lt;!-- 1. ARMS --&gt;
+      &lt;div style=&quot;margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid #2c2c2c;&quot;&gt;
+        &lt;div style=&quot;color: #90caf9; font-weight: bold; margin-bottom: 3px;&quot;&gt;
+          🤚 Arms (L: &lt;&lt;= (_c.player.leftGrip || &quot;Free&quot;)&gt;&gt; · R: &lt;&lt;= (_c.player.rightGrip || &quot;Free&quot;)&gt;&gt;)
+        &lt;/div&gt;
+        &lt;div style=&quot;display: flex; flex-wrap: wrap; gap: 6px 10px;&quot;&gt;
+          &lt;&lt;if !_c.player.leftGrip || !_c.player.rightGrip&gt;&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;strike&quot; autocheck&gt;&gt; Strike&lt;/label&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;caress&quot; autocheck&gt;&gt; Caress&lt;/label&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;fix_clothes&quot; autocheck&gt;&gt; Fix Clothes&lt;/label&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;cover&quot; autocheck&gt;&gt; Shield&lt;/label&gt;
+            &lt;&lt;if $mana &gt;= 15&gt;&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;point_blank_bolt&quot; autocheck&gt;&gt; Bolt (15 MP)&lt;/label&gt;
+            &lt;&lt;/if&gt;&gt;
+          &lt;&lt;else&gt;&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;struggle&quot; autocheck&gt;&gt; Wrench Free&lt;/label&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;submit&quot; autocheck&gt;&gt; Keep Still&lt;/label&gt;
+          &lt;&lt;/if&gt;&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
 
-    &lt;!-- 2. LEGS --&gt;
-    &lt;fieldset class=&quot;limb-box&quot;&gt;
-      &lt;legend&gt;&lt;b&gt;🦵 Legs&lt;/b&gt; (&lt;&lt;= (_c.player.legsGrip ? &quot;Pinned/Spread&quot; : &quot;Free&quot;)&gt;&gt;)&lt;/legend&gt;
-      &lt;&lt;if !_c.player.legsGrip&gt;&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;kick&quot; autocheck&gt;&gt; Knee / Kick&lt;/label&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;tease&quot; autocheck&gt;&gt; Rub / Entwine Legs&lt;/label&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;escape&quot; autocheck&gt;&gt; Break Clinch / Run&lt;/label&gt;
-      &lt;&lt;else&gt;&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;struggle&quot; autocheck&gt;&gt; Thrash Free&lt;/label&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;spread&quot; autocheck&gt;&gt; Part Legs / Yield&lt;/label&gt;
-      &lt;&lt;/if&gt;&gt;
-    &lt;/fieldset&gt;
+      &lt;!-- 2. LEGS --&gt;
+      &lt;div style=&quot;margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid #2c2c2c;&quot;&gt;
+        &lt;div style=&quot;color: #81c784; font-weight: bold; margin-bottom: 3px;&quot;&gt;
+          🦵 Legs (&lt;&lt;= (_c.player.legsGrip ? &quot;Pinned&quot; : &quot;Free&quot;)&gt;&gt;)
+        &lt;/div&gt;
+        &lt;div style=&quot;display: flex; flex-wrap: wrap; gap: 6px 10px;&quot;&gt;
+          &lt;&lt;if !_c.player.legsGrip&gt;&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;kick&quot; autocheck&gt;&gt; Kick&lt;/label&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;tease&quot; autocheck&gt;&gt; Entwine&lt;/label&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;escape&quot; autocheck&gt;&gt; Break Clinch&lt;/label&gt;
+          &lt;&lt;else&gt;&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;struggle&quot; autocheck&gt;&gt; Thrash Free&lt;/label&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;spread&quot; autocheck&gt;&gt; Yield&lt;/label&gt;
+          &lt;&lt;/if&gt;&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
 
-    &lt;!-- 3. MOUTH --&gt;
-    &lt;fieldset class=&quot;limb-box&quot;&gt;
-      &lt;legend&gt;&lt;b&gt;👄 Mouth&lt;/b&gt; (&lt;&lt;= _c.player.mouthState&gt;&gt;)&lt;/legend&gt;
-      &lt;&lt;if _c.player.mouthState is &quot;free&quot;&gt;&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;scream&quot; autocheck&gt;&gt; Scream&lt;/label&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;soothe&quot; autocheck&gt;&gt; Plead / Soothe&lt;/label&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;bite&quot; autocheck&gt;&gt; Bite&lt;/label&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;kiss&quot; autocheck&gt;&gt; Kiss / Lick&lt;/label&gt;
-        &lt;&lt;if window.isSkillUnlocked(&quot;lst_t2_siphon&quot;)&gt;&gt;
-          &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;siphon_kiss&quot; autocheck&gt;&gt; 🔮 Essence Kiss (+Mana)&lt;/label&gt;
-        &lt;&lt;/if&gt;&gt;
-      &lt;&lt;elseif _c.player.mouthState is &quot;covered&quot;&gt;&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;struggle&quot; autocheck&gt;&gt; Pull Head Free&lt;/label&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;bite&quot; autocheck&gt;&gt; Bite Hand&lt;/label&gt;
-      &lt;&lt;else&gt;&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;pull_away&quot; autocheck&gt;&gt; Pull Away&lt;/label&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;service&quot; autocheck&gt;&gt; Respond / Suck&lt;/label&gt;
-        &lt;&lt;if window.isSkillUnlocked(&quot;lst_t2_siphon&quot;)&gt;&gt;
-          &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;siphon_kiss&quot; autocheck&gt;&gt; 🔮 Drain Essence (+Mana)&lt;/label&gt;
-        &lt;&lt;/if&gt;&gt;
-      &lt;&lt;/if&gt;&gt;
-    &lt;/fieldset&gt;
+      &lt;!-- 3. MOUTH --&gt;
+      &lt;div style=&quot;margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid #2c2c2c;&quot;&gt;
+        &lt;div style=&quot;color: #f48fb1; font-weight: bold; margin-bottom: 3px;&quot;&gt;
+          👄 Mouth (&lt;&lt;= _c.player.mouthState&gt;&gt;)
+        &lt;/div&gt;
+        &lt;div style=&quot;display: flex; flex-wrap: wrap; gap: 6px 10px;&quot;&gt;
+          &lt;&lt;if _c.player.mouthState is &quot;free&quot;&gt;&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;scream&quot; autocheck&gt;&gt; Scream&lt;/label&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;soothe&quot; autocheck&gt;&gt; Soothe&lt;/label&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;bite&quot; autocheck&gt;&gt; Bite&lt;/label&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;kiss&quot; autocheck&gt;&gt; Kiss&lt;/label&gt;
+            &lt;&lt;if window.isSkillUnlocked(&quot;lst_t2_siphon&quot;)&gt;&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;siphon_kiss&quot; autocheck&gt;&gt; 🔮 Essence Kiss&lt;/label&gt;
+            &lt;&lt;/if&gt;&gt;
+          &lt;&lt;elseif _c.player.mouthState is &quot;covered&quot;&gt;&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;struggle&quot; autocheck&gt;&gt; Pull Free&lt;/label&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;bite&quot; autocheck&gt;&gt; Bite Hand&lt;/label&gt;
+          &lt;&lt;else&gt;&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;pull_away&quot; autocheck&gt;&gt; Pull Away&lt;/label&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;service&quot; autocheck&gt;&gt; Respond&lt;/label&gt;
+            &lt;&lt;if window.isSkillUnlocked(&quot;lst_t2_siphon&quot;)&gt;&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;siphon_kiss&quot; autocheck&gt;&gt; 🔮 Drain (+MP)&lt;/label&gt;
+            &lt;&lt;/if&gt;&gt;
+          &lt;&lt;/if&gt;&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
 
-    &lt;!-- 4. BODY / HIPS --&gt;
-    &lt;fieldset class=&quot;limb-box&quot;&gt;
-      &lt;legend&gt;&lt;b&gt;🔥 Body &amp; Hips&lt;/b&gt; (&lt;&lt;= (_c.player.groinState is &quot;penetrated&quot; || _c.player.rearState is &quot;penetrated&quot; ? &quot;Penetrated&quot; : &quot;Unbound&quot;)&gt;&gt;)&lt;/legend&gt;
-      &lt;&lt;if _c.player.groinState isnot &quot;penetrated&quot; &amp;&amp; _c.player.rearState isnot &quot;penetrated&quot;&gt;&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;squirm&quot; autocheck&gt;&gt; Squirm Away&lt;/label&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;grind&quot; autocheck&gt;&gt; Grind Hips&lt;/label&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;endure&quot; autocheck&gt;&gt; Hold Still&lt;/label&gt;
-      &lt;&lt;else&gt;&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;pull_off&quot; autocheck&gt;&gt; Pull Off&lt;/label&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;move_hips&quot; autocheck&gt;&gt; Move Hips / Clench&lt;/label&gt;
-        &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;take_it&quot; autocheck&gt;&gt; Endure Thrusts&lt;/label&gt;
-        &lt;&lt;if window.isSkillUnlocked(&quot;lst_t3_rhythm&quot;)&gt;&gt;
-          &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;serpent_rhythm&quot; autocheck&gt;&gt; 💋 Serpent&#39;s Rhythm (++Enemy Lust)&lt;/label&gt;
-        &lt;&lt;/if&gt;&gt;
-      &lt;&lt;/if&gt;&gt;
-    &lt;/fieldset&gt;
+      &lt;!-- 4. BODY / HIPS --&gt;
+      &lt;div style=&quot;margin-bottom: 8px;&quot;&gt;
+        &lt;div style=&quot;color: #ffb74d; font-weight: bold; margin-bottom: 3px;&quot;&gt;
+          🔥 Body (&lt;&lt;= (_c.player.groinState is &quot;penetrated&quot; || _c.player.rearState is &quot;penetrated&quot; ? &quot;Locked&quot; : &quot;Unbound&quot;)&gt;&gt;)
+        &lt;/div&gt;
+        &lt;div style=&quot;display: flex; flex-wrap: wrap; gap: 6px 10px;&quot;&gt;
+          &lt;&lt;if _c.player.groinState isnot &quot;penetrated&quot; &amp;&amp; _c.player.rearState isnot &quot;penetrated&quot;&gt;&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;squirm&quot; autocheck&gt;&gt; Squirm&lt;/label&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;grind&quot; autocheck&gt;&gt; Grind&lt;/label&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;endure&quot; autocheck&gt;&gt; Hold Still&lt;/label&gt;
+          &lt;&lt;else&gt;&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;pull_off&quot; autocheck&gt;&gt; Pull Off&lt;/label&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;move_hips&quot; autocheck&gt;&gt; Move Hips&lt;/label&gt;
+            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;take_it&quot; autocheck&gt;&gt; Endure&lt;/label&gt;
+            &lt;&lt;if window.isSkillUnlocked(&quot;lst_t3_rhythm&quot;)&gt;&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;serpent_rhythm&quot; autocheck&gt;&gt; 🐍 Serpent Rhythm&lt;/label&gt;
+            &lt;&lt;/if&gt;&gt;
+          &lt;&lt;/if&gt;&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
 
-    &lt;div style=&quot;margin-top: 10px;&quot;&gt;
       &lt;&lt;button &quot;▶ Execute Clinch Turn (1 min)&quot;&gt;&gt;
         &lt;&lt;advanceTime 1&gt;&gt;
         &lt;&lt;run window.processCombatTurn(&quot;clinch_turn&quot;)&gt;&gt;
