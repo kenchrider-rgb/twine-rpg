@@ -3476,6 +3476,9 @@ One thing was certain — you could never return to the village you once called 
 &lt;&lt;set $playerName = $playerName || &quot;Traveler&quot;&gt;&gt;
 &lt;&lt;set $age = $age || 20&gt;&gt;
 &lt;&lt;set $gender = $gender || &quot;Male&quot;&gt;&gt;
+&lt;&lt;if !$body&gt;&gt;
+  &lt;&lt;run window.applyGenderAnatomy($gender)&gt;&gt;
+&lt;&lt;/if&gt;&gt;
 
 &lt;h1&gt;Character Creation&lt;/h1&gt;
 
@@ -3516,15 +3519,19 @@ One thing was certain — you could never return to the village you once called 
 &lt;/fieldset&gt;
 
 &lt;fieldset&gt;
-  &lt;legend&gt;&lt;b&gt;Initial Status &amp; Base Attributes&lt;/b&gt;&lt;/legend&gt;
+  &lt;legend&gt;&lt;b&gt;Initial Status &amp; Pillars&lt;/b&gt;&lt;/legend&gt;
   &lt;b&gt;HP:&lt;/b&gt; $health / $maxHealth &amp;nbsp;|&amp;nbsp;
   &lt;b&gt;Mana:&lt;/b&gt; $mana / $maxMana &amp;nbsp;|&amp;nbsp;
   &lt;b&gt;Stamina:&lt;/b&gt; $stamina / $maxStamina &amp;nbsp;|&amp;nbsp;
   &lt;b&gt;Coins:&lt;/b&gt; $money 🪙&lt;br&gt;&lt;br&gt;
-  • Strength: $strength &amp;nbsp;|&amp;nbsp;
-  • Agility: $agility &amp;nbsp;|&amp;nbsp;
-  • Intelligence: $intelligence &amp;nbsp;|&amp;nbsp;
-  • Charisma: $charisma
+  &lt;b&gt;💪 Physique (Lv.&lt;&lt;= ($physique ? $physique.level : 1)&gt;&gt;):&lt;/b&gt;
+  Might &lt;&lt;= ($physique ? $physique.might : 1)&gt;&gt; ·
+  Grace &lt;&lt;= ($physique ? $physique.grace : 1)&gt;&gt; ·
+  Grit &lt;&lt;= ($physique ? $physique.grit : 1)&gt;&gt;&lt;br&gt;
+  &lt;b&gt;🧠 Mind (Lv.&lt;&lt;= ($mind ? $mind.level : 1)&gt;&gt;):&lt;/b&gt;
+  Influence &lt;&lt;= ($mind ? $mind.influence : 1)&gt;&gt; ·
+  Craft &lt;&lt;= ($mind ? $mind.craft : 1)&gt;&gt; ·
+  Will &lt;&lt;= ($mind ? $mind.will : 1)&gt;&gt;
 &lt;/fieldset&gt;
 
 &lt;br&gt;
@@ -3537,14 +3544,25 @@ One thing was certain — you could never return to the village you once called 
 &lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="8" name="Market_Stall" tags="" position="650,450" size="100,100">&lt;&lt;nobr&gt;&gt;
 &lt;h2&gt;Garrick&#39;s General Goods&lt;/h2&gt;
 A canvas-covered wooden stall stacked with dried provisions, stoppered flasks, and coarse bandages.
-&lt;&lt;set _mult = window.getStatMult(&quot;priceMult&quot;)&gt;&gt;
+
+&lt;&lt;set _mult = 1&gt;&gt;
+&lt;&lt;if typeof window.getStatMult === &quot;function&quot;&gt;&gt;
+  &lt;&lt;set _mult = window.getStatMult(&quot;priceMult&quot;)&gt;&gt;
+&lt;&lt;else&gt;&gt;
+  &lt;&lt;for _skId range ($unlockedSkills || [])&gt;&gt;
+    &lt;&lt;if window.SkillDB[_skId] &amp;&amp; window.SkillDB[_skId].stats &amp;&amp; window.SkillDB[_skId].stats.priceMult&gt;&gt;
+      &lt;&lt;set _mult *= window.SkillDB[_skId].stats.priceMult&gt;&gt;
+    &lt;&lt;/if&gt;&gt;
+  &lt;&lt;/for&gt;&gt;
+&lt;&lt;/if&gt;&gt;
+
 &lt;&lt;if _mult &lt; 1&gt;&gt;
   &lt;p style=&quot;color: #66bb6a;&quot;&gt;&lt;i&gt;Merchant Discount active: Prices reduced by &lt;&lt;print Math.round((1 - _mult) * 100)&gt;&gt;%!&lt;/i&gt;&lt;/p&gt;
 &lt;&lt;/if&gt;&gt;
 
 &lt;&lt;if _shopMsg&gt;&gt;
   &lt;div style=&quot;margin: 10px 0; padding: 8px; border-left: 3px solid #66bb6a; background: rgba(102,187,106,0.08);&quot;&gt;
-    _shopMsg
+    &lt;&lt;= _shopMsg&gt;&gt;
   &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 
@@ -3552,12 +3570,12 @@ A canvas-covered wooden stall stacked with dried provisions, stoppered flasks, a
 &lt;b&gt;Goods for Sale:&lt;/b&gt;&lt;br&gt;&lt;br&gt;
 
 &lt;&lt;set _pWater = Math.max(1, Math.round(4 * _mult))&gt;&gt;
-• &lt;&lt;link &quot;Buy Clean Water (+35 Thirst) — _pWater coins&quot;&gt;&gt;
+• &lt;&lt;link `&quot;Buy Clean Water (+35 Thirst) — &quot; + _pWater + &quot; coins&quot;`&gt;&gt;
     &lt;&lt;if $money &gt;= _pWater&gt;&gt;
       &lt;&lt;set $money -= _pWater&gt;&gt;
       &lt;&lt;run window.addItem(&quot;waterskin&quot;, 1)&gt;&gt;
       &lt;&lt;set $stats.social.itemsBought += 1&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;mind&quot;, 6)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 2)&gt;&gt;
       &lt;&lt;run window.checkPassives()&gt;&gt;
       &lt;&lt;set _shopMsg = &quot;Purchased 1 Clean Water.&quot;&gt;&gt;
     &lt;&lt;else&gt;&gt;
@@ -3567,12 +3585,12 @@ A canvas-covered wooden stall stacked with dried provisions, stoppered flasks, a
   &lt;&lt;/link&gt;&gt;&lt;br&gt;
 
 &lt;&lt;set _pBread = Math.max(1, Math.round(5 * _mult))&gt;&gt;
-• &lt;&lt;link &quot;Buy Fresh Bread (+35 Hunger) — _pBread coins&quot;&gt;&gt;
+• &lt;&lt;link `&quot;Buy Fresh Bread (+35 Hunger) — &quot; + _pBread + &quot; coins&quot;`&gt;&gt;
     &lt;&lt;if $money &gt;= _pBread&gt;&gt;
       &lt;&lt;set $money -= _pBread&gt;&gt;
       &lt;&lt;run window.addItem(&quot;bread&quot;, 1)&gt;&gt;
       &lt;&lt;set $stats.social.itemsBought += 1&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;mind&quot;, 6)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 2)&gt;&gt;
       &lt;&lt;run window.checkPassives()&gt;&gt;
       &lt;&lt;set _shopMsg = &quot;Purchased 1 Fresh Bread.&quot;&gt;&gt;
     &lt;&lt;else&gt;&gt;
@@ -3582,12 +3600,12 @@ A canvas-covered wooden stall stacked with dried provisions, stoppered flasks, a
   &lt;&lt;/link&gt;&gt;&lt;br&gt;
 
 &lt;&lt;set _pBandage = Math.max(1, Math.round(8 * _mult))&gt;&gt;
-• &lt;&lt;link &quot;Buy Linen Bandage (+25 HP) — _pBandage coins&quot;&gt;&gt;
+• &lt;&lt;link `&quot;Buy Linen Bandage (+25 HP) — &quot; + _pBandage + &quot; coins&quot;`&gt;&gt;
     &lt;&lt;if $money &gt;= _pBandage&gt;&gt;
       &lt;&lt;set $money -= _pBandage&gt;&gt;
       &lt;&lt;run window.addItem(&quot;bandage&quot;, 1)&gt;&gt;
       &lt;&lt;set $stats.social.itemsBought += 1&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;mind&quot;, 6)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 2)&gt;&gt;
       &lt;&lt;run window.checkPassives()&gt;&gt;
       &lt;&lt;set _shopMsg = &quot;Purchased 1 Linen Bandage.&quot;&gt;&gt;
     &lt;&lt;else&gt;&gt;
@@ -3597,12 +3615,12 @@ A canvas-covered wooden stall stacked with dried provisions, stoppered flasks, a
   &lt;&lt;/link&gt;&gt;&lt;br&gt;
 
 &lt;&lt;set _pSoap = Math.max(1, Math.round(6 * _mult))&gt;&gt;
-• &lt;&lt;link &quot;Buy Herbal Soap (+50 Hygiene) — _pSoap coins&quot;&gt;&gt;
+• &lt;&lt;link `&quot;Buy Herbal Soap (+50 Hygiene) — &quot; + _pSoap + &quot; coins&quot;`&gt;&gt;
     &lt;&lt;if $money &gt;= _pSoap&gt;&gt;
       &lt;&lt;set $money -= _pSoap&gt;&gt;
       &lt;&lt;run window.addItem(&quot;soap&quot;, 1)&gt;&gt;
       &lt;&lt;set $stats.social.itemsBought += 1&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;mind&quot;, 6)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 2)&gt;&gt;
       &lt;&lt;run window.checkPassives()&gt;&gt;
       &lt;&lt;set _shopMsg = &quot;Purchased 1 Herbal Soap.&quot;&gt;&gt;
     &lt;&lt;else&gt;&gt;
@@ -3612,12 +3630,12 @@ A canvas-covered wooden stall stacked with dried provisions, stoppered flasks, a
   &lt;&lt;/link&gt;&gt;&lt;br&gt;
 
 &lt;&lt;set _pVial = Math.max(1, Math.round(12 * _mult))&gt;&gt;
-• &lt;&lt;link &quot;Buy Shady Crimson Vial (+40 Mana, +Corruption) — _pVial coins&quot;&gt;&gt;
+• &lt;&lt;link `&quot;Buy Shady Crimson Vial (+40 Mana, +Corruption) — &quot; + _pVial + &quot; coins&quot;`&gt;&gt;
     &lt;&lt;if $money &gt;= _pVial&gt;&gt;
       &lt;&lt;set $money -= _pVial&gt;&gt;
       &lt;&lt;run window.addItem(&quot;crimson_vial&quot;, 1)&gt;&gt;
       &lt;&lt;set $stats.social.itemsBought += 1&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;mind&quot;, 10)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 3)&gt;&gt;
       &lt;&lt;run window.checkPassives()&gt;&gt;
       &lt;&lt;set _shopMsg = &quot;Garrick slips you a dark glass vial under the counter.&quot;&gt;&gt;
     &lt;&lt;else&gt;&gt;
@@ -3627,12 +3645,12 @@ A canvas-covered wooden stall stacked with dried provisions, stoppered flasks, a
   &lt;&lt;/link&gt;&gt;&lt;br&gt;
 
 &lt;hr style=&quot;border-color: #333; margin: 12px 0;&quot;&gt;
-• &lt;&lt;link &quot;[Agility 7] Attempt to palm a Bread Loaf while Garrick turns away&quot;&gt;&gt;
-    &lt;&lt;if window.skillCheck(&quot;agility&quot;, 7)&gt;&gt;
+• &lt;&lt;link &quot;[Grace 7] Attempt to palm a Bread Loaf while Garrick turns away&quot;&gt;&gt;
+    &lt;&lt;if window.rollCheck(&quot;grace&quot;, 7)&gt;&gt;
       &lt;&lt;run window.addItem(&quot;bread&quot;, 1)&gt;&gt;
       &lt;&lt;set $stats.crime.pocketsPicked += 1&gt;&gt;
       &lt;&lt;set $stats.crime.stolenValue += 5&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;survival&quot;, 25)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 6)&gt;&gt;
       &lt;&lt;set _shopMsg = &quot;Your fingers move faster than his eyes. You slip a loaf into your pack unnoticed.&quot;&gt;&gt;
     &lt;&lt;else&gt;&gt;
       &lt;&lt;set $stats.crime.bountiesAccrued += 10&gt;&gt;
@@ -3660,7 +3678,7 @@ A grizzled town guard in a dented chain shirt leans on his halberd near the ston
 
 &lt;&lt;if _marekReply&gt;&gt;
   &lt;div style=&quot;margin: 10px 0; padding: 8px; border-left: 3px solid #90caf9; background: rgba(144,202,249,0.08);&quot;&gt;
-    _marekReply
+    &lt;&lt;= _marekReply&gt;&gt;
   &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 
@@ -3672,10 +3690,10 @@ A grizzled town guard in a dented chain shirt leans on his halberd near the ston
     &lt;&lt;goto &quot;NPC_Marek&quot;&gt;&gt;
   &lt;&lt;/link&gt;&gt;&lt;br&gt;
 
-• &lt;&lt;link &quot;[Charisma 6] Persuade him to share patrol schedules&quot;&gt;&gt;
-    &lt;&lt;if window.skillCheck(&quot;charisma&quot;, 6)&gt;&gt;
+• &lt;&lt;link &quot;[Influence 6] Persuade him to share patrol schedules&quot;&gt;&gt;
+    &lt;&lt;if window.rollCheck(&quot;influence&quot;, 6)&gt;&gt;
       &lt;&lt;set $stats.social.persuasions += 1&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;mind&quot;, 18)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 5)&gt;&gt;
       &lt;&lt;set _marekReply = &#39;Marek lowers his voice. &quot;The eastern gate watch changes at 23:00. Fifteen minutes where nobody\&#39;s looking.&quot;&#39;&gt;&gt;
     &lt;&lt;else&gt;&gt;
       &lt;&lt;set _marekReply = &#39;&quot;Nice try. Keep walking before I fine you for loitering.&quot;&#39;&gt;&gt;
@@ -3683,10 +3701,10 @@ A grizzled town guard in a dented chain shirt leans on his halberd near the ston
     &lt;&lt;goto &quot;NPC_Marek&quot;&gt;&gt;
   &lt;&lt;/link&gt;&gt;&lt;br&gt;
 
-• &lt;&lt;link &quot;[Strength 7] Intimidate him into backing down&quot;&gt;&gt;
-    &lt;&lt;if window.skillCheck(&quot;strength&quot;, 7)&gt;&gt;
+• &lt;&lt;link &quot;[Might 7] Intimidate him into backing down&quot;&gt;&gt;
+    &lt;&lt;if window.rollCheck(&quot;might&quot;, 7)&gt;&gt;
       &lt;&lt;set $stats.social.intimidations += 1&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;body&quot;, 18)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 5)&gt;&gt;
       &lt;&lt;set _marekReply = &quot;You step close, letting him see the cold killer&#39;s focus in your eyes. Marek swallows hard and steps aside.&quot;&gt;&gt;
     &lt;&lt;else&gt;&gt;
       &lt;&lt;set _marekReply = &#39;Marek levels his halberd at your chest. &quot;Try that again and you\&#39;ll spend the night in irons.&quot;&#39;&gt;&gt;
@@ -3699,7 +3717,7 @@ A grizzled town guard in a dented chain shirt leans on his halberd near the ston
       &lt;&lt;set $money -= 10&gt;&gt;
       &lt;&lt;set $stats.social.bribesPaid += 1&gt;&gt;
       &lt;&lt;set $stats.crime.bountiesAccrued = Math.max(0, $stats.crime.bountiesAccrued - 10)&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;mind&quot;, 15)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 4)&gt;&gt;
       &lt;&lt;set _marekReply = &#39;The coins vanish into his gauntlet. &quot;You never saw me, and I never saw you. Bounty cleared.&quot;&#39;&gt;&gt;
     &lt;&lt;else&gt;&gt;
       &lt;&lt;set _marekReply = &quot;You don&#39;t have 10 coins to grease his palm.&quot;&gt;&gt;
@@ -3717,12 +3735,12 @@ Cracked stained-glass windows cast pale light over a stone altar dedicated to th
 
 &lt;&lt;if _altarMsg&gt;&gt;
   &lt;div style=&quot;margin: 10px 0; padding: 8px; border-left: 3px solid #ffee58; background: rgba(255,238,88,0.08);&quot;&gt;
-    _altarMsg
+    &lt;&lt;= _altarMsg&gt;&gt;
   &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 
 &lt;hr style=&quot;border-color: #333; margin: 12px 0;&quot;&gt;
-&lt;b&gt;Sacred &amp; Profane Actions (Path of Soul):&lt;/b&gt;&lt;br&gt;&lt;br&gt;
+&lt;b&gt;Sacred &amp; Profane Actions (Path of Grit &amp; Will):&lt;/b&gt;&lt;br&gt;&lt;br&gt;
 
 • &lt;&lt;link &quot;Kneel and pray at the Light Altar (60 min)&quot;&gt;&gt;
     &lt;&lt;if $stats.corruption.corruptionLevel &gt;= 10&gt;&gt;
@@ -3731,9 +3749,9 @@ Cracked stained-glass windows cast pale light over a stone altar dedicated to th
       &lt;&lt;set $stats.faith.prayersOffered += 1&gt;&gt;
       &lt;&lt;set $mana = Math.clamp($mana + 25, 0, $maxMana)&gt;&gt;
       &lt;&lt;set $lewdness = Math.max(0, $lewdness - 4)&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;soul&quot;, 25)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 6)&gt;&gt;
       &lt;&lt;advanceTime 60&gt;&gt;
-      &lt;&lt;set _altarMsg = &quot;A calm warmth settles over your mind as you pray. (+1 Prayer, +25 Mana, +Soul XP, -4 Lewdness)&quot;&gt;&gt;
+      &lt;&lt;set _altarMsg = &quot;A calm warmth settles over your mind as you pray. (+1 Prayer, +25 Mana, +Physique XP, -4 Lewdness)&quot;&gt;&gt;
     &lt;&lt;/if&gt;&gt;
     &lt;&lt;goto &quot;Chapel_Altar&quot;&gt;&gt;
   &lt;&lt;/link&gt;&gt;&lt;br&gt;
@@ -3743,9 +3761,9 @@ Cracked stained-glass windows cast pale light over a stone altar dedicated to th
       &lt;&lt;set $money -= 10&gt;&gt;
       &lt;&lt;set $stats.faith.sacredOfferings += 1&gt;&gt;
       &lt;&lt;set $stats.corruption.corruptionLevel = Math.max(0, $stats.corruption.corruptionLevel - 2)&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;soul&quot;, 30)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 7)&gt;&gt;
       &lt;&lt;advanceTime 15&gt;&gt;
-      &lt;&lt;set _altarMsg = &quot;You place 10 coins in the alms bowl. A faint weight lifts from your soul. (-2 Corruption, +Soul XP)&quot;&gt;&gt;
+      &lt;&lt;set _altarMsg = &quot;You place 10 coins in the alms bowl. A faint weight lifts from your soul. (-2 Corruption, +Physique XP)&quot;&gt;&gt;
     &lt;&lt;else&gt;&gt;
       &lt;&lt;set _altarMsg = &quot;You don&#39;t have 10 coins to offer.&quot;&gt;&gt;
     &lt;&lt;/if&gt;&gt;
@@ -3758,10 +3776,10 @@ Cracked stained-glass windows cast pale light over a stone altar dedicated to th
       &lt;&lt;set $mana = Math.clamp($mana + 50, 0, $maxMana)&gt;&gt;
       &lt;&lt;set $stats.corruption.bloodMagicCast += 1&gt;&gt;
       &lt;&lt;set $stats.corruption.corruptionLevel += 5&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;soul&quot;, 30)&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;mind&quot;, 15)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 6)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 4)&gt;&gt;
       &lt;&lt;advanceTime 60&gt;&gt;
-      &lt;&lt;set _altarMsg = &quot;You slice your palm over the obsidian sigil. Dark power surges into your veins. (-15 HP, +50 Mana, +5 Corruption, +Soul &amp; Mind XP)&quot;&gt;&gt;
+      &lt;&lt;set _altarMsg = &quot;You slice your palm over the obsidian sigil. Dark power surges into your veins. (-15 HP, +50 Mana, +5 Corruption, +Physique &amp; Mind XP)&quot;&gt;&gt;
     &lt;&lt;else&gt;&gt;
       &lt;&lt;set _altarMsg = &quot;You are too weak to spill more blood without dying.&quot;&gt;&gt;
     &lt;&lt;/if&gt;&gt;
@@ -3959,14 +3977,14 @@ Cracked stained-glass windows cast pale light over a stone altar dedicated to th
 
 &lt;&lt;if _invMsg&gt;&gt;
   &lt;div style=&quot;margin: 10px 0; padding: 8px; border-left: 3px solid #66bb6a; background: rgba(102,187,106,0.08);&quot;&gt;
-    _invMsg
+    &lt;&lt;= _invMsg&gt;&gt;
   &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 
 &lt;fieldset style=&quot;margin-bottom: 12px; border-radius: 6px; border-color: #90caf9;&quot;&gt;
   &lt;legend&gt;&lt;b&gt;⚔️ Equipped Gear&lt;/b&gt;&lt;/legend&gt;
   &lt;b&gt;Weapon:&lt;/b&gt;
-  &lt;&lt;if $gear &amp;&amp; $gear.weapon&gt;&gt;
+  &lt;&lt;if $gear &amp;&amp; $gear.weapon &amp;&amp; window.ItemDB[$gear.weapon]&gt;&gt;
     &lt;&lt;print window.ItemDB[$gear.weapon].icon + &quot; &quot; + window.ItemDB[$gear.weapon].name&gt;&gt;
     &lt;&lt;button &quot;Unequip&quot;&gt;&gt;
       &lt;&lt;run window.addItem($gear.weapon, 1)&gt;&gt;
@@ -3979,7 +3997,7 @@ Cracked stained-glass windows cast pale light over a stone altar dedicated to th
   &lt;&lt;/if&gt;&gt;
   &lt;br&gt;
   &lt;b&gt;Armor:&lt;/b&gt;
-  &lt;&lt;if $gear &amp;&amp; $gear.armor&gt;&gt;
+  &lt;&lt;if $gear &amp;&amp; $gear.armor &amp;&amp; window.ItemDB[$gear.armor]&gt;&gt;
     &lt;&lt;print window.ItemDB[$gear.armor].icon + &quot; &quot; + window.ItemDB[$gear.armor].name&gt;&gt;
     &lt;&lt;button &quot;Unequip&quot;&gt;&gt;
       &lt;&lt;run window.addItem($gear.armor, 1)&gt;&gt;
@@ -3992,18 +4010,18 @@ Cracked stained-glass windows cast pale light over a stone altar dedicated to th
   &lt;&lt;/if&gt;&gt;
 &lt;/fieldset&gt;
 
-&lt;&lt;set _keys = Object.keys($inventory)&gt;&gt;
+&lt;&lt;set _keys = Object.keys($inventory || {})&gt;&gt;
 &lt;&lt;set _hasAny = false&gt;&gt;
 
 &lt;&lt;for _i = 0; _i &lt; _keys.length; _i++&gt;&gt;
   &lt;&lt;set _id = _keys[_i]&gt;&gt;
   &lt;&lt;set _qty = $inventory[_id]&gt;&gt;
-  &lt;&lt;if _qty &gt; 0&gt;&gt;
+  &lt;&lt;set _item = window.ItemDB[_id]&gt;&gt;
+  &lt;&lt;if _qty &gt; 0 &amp;&amp; _item&gt;&gt;
     &lt;&lt;set _hasAny = true&gt;&gt;
-    &lt;&lt;set _item = window.ItemDB[_id]&gt;&gt;
     &lt;fieldset style=&quot;margin-bottom: 10px; border-radius: 6px;&quot;&gt;
-      &lt;legend&gt;&lt;b&gt;_item.icon _item.name (x_qty)&lt;/b&gt;&lt;/legend&gt;
-      _item.desc&lt;br&gt;&lt;br&gt;
+      &lt;legend&gt;&lt;b&gt;&lt;&lt;= _item.icon&gt;&gt; &lt;&lt;= _item.name&gt;&gt; (x&lt;&lt;= _qty&gt;&gt;)&lt;/b&gt;&lt;/legend&gt;
+      &lt;&lt;= _item.desc&gt;&gt;&lt;br&gt;&lt;br&gt;
       &lt;&lt;if _item.usable&gt;&gt;
         &lt;&lt;capture _id&gt;&gt;
           &lt;&lt;button &quot;Use&quot;&gt;&gt;
@@ -4027,16 +4045,16 @@ Cracked stained-glass windows cast pale light over a stone altar dedicated to th
 &lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="13" name="Passive" tags="" position="100,300" size="100,100">&lt;&lt;nobr&gt;&gt;
 &lt;h1&gt;Passive Traits &amp; Awakened Skills&lt;/h1&gt;
 
-&lt;h3&gt;Awakened Discipline Skills ($unlockedSkills.length)&lt;/h3&gt;
+&lt;h3&gt;Awakened Branch Skills ($unlockedSkills.length)&lt;/h3&gt;
 &lt;&lt;if $unlockedSkills.length is 0&gt;&gt;
-  &lt;i&gt;No discipline skills awakened yet. Open &lt;b&gt;Body &amp;amp; Mind / Trees&lt;/b&gt; to view trees.&lt;/i&gt;&lt;br&gt;
+  &lt;i&gt;No branch skills awakened yet. Open &lt;b&gt;Body &amp;amp; Mind / Trees&lt;/b&gt; to view trees.&lt;/i&gt;&lt;br&gt;
 &lt;&lt;else&gt;&gt;
   &lt;&lt;for _k = 0; _k &lt; $unlockedSkills.length; _k++&gt;&gt;
     &lt;&lt;set _sk = window.SkillDB[$unlockedSkills[_k]]&gt;&gt;
     &lt;&lt;if _sk&gt;&gt;
       &lt;fieldset style=&quot;margin-bottom: 8px; border-radius: 6px; border-color: #ce93d8;&quot;&gt;
-        &lt;legend&gt;&lt;b&gt;_sk.icon _sk.name&lt;/b&gt; (_sk.typeLabel)&lt;/legend&gt;
-        _sk.desc
+        &lt;legend&gt;&lt;b&gt;&lt;&lt;= _sk.icon&gt;&gt; &lt;&lt;= _sk.name&gt;&gt;&lt;/b&gt; (&lt;&lt;= _sk.typeLabel&gt;&gt;)&lt;/legend&gt;
+        &lt;&lt;= _sk.desc&gt;&gt;
       &lt;/fieldset&gt;
     &lt;&lt;/if&gt;&gt;
   &lt;&lt;/for&gt;&gt;
@@ -4051,8 +4069,8 @@ Cracked stained-glass windows cast pale light over a stone altar dedicated to th
     &lt;&lt;set _perk = window.PerkDB[_perkId]&gt;&gt;
     &lt;&lt;if _perk&gt;&gt;
       &lt;fieldset style=&quot;margin-bottom: 8px; border-radius: 6px;&quot;&gt;
-        &lt;legend&gt;&lt;b&gt;_perk.icon _perk.name&lt;/b&gt;&lt;/legend&gt;
-        _perk.desc
+        &lt;legend&gt;&lt;b&gt;&lt;&lt;= _perk.icon&gt;&gt; &lt;&lt;= _perk.name&gt;&gt;&lt;/b&gt;&lt;/legend&gt;
+        &lt;&lt;= _perk.desc&gt;&gt;
       &lt;/fieldset&gt;
     &lt;&lt;/if&gt;&gt;
   &lt;&lt;/for&gt;&gt;
@@ -4100,13 +4118,13 @@ Cracked stained-glass windows cast pale light over a stone altar dedicated to th
 &lt;/fieldset&gt;
 
 &lt;fieldset style=&quot;margin-bottom: 12px; border-color: #ce93d8;&quot;&gt;
-  &lt;legend&gt;&lt;b&gt;🧬 Physique &amp; Mind + Disciplines Boosters&lt;/b&gt;&lt;/legend&gt;
+  &lt;legend&gt;&lt;b&gt;🧬 Physique &amp; Mind + Branches Boosters&lt;/b&gt;&lt;/legend&gt;
   • &lt;&lt;link &quot;+250 Physique XP&quot;&gt;&gt;
-      &lt;&lt;run window.gainCoreXP(&quot;physique&quot;, 250, &quot;might&quot;)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 250)&gt;&gt;
       &lt;&lt;goto &quot;Debug_Console&quot;&gt;&gt;
     &lt;&lt;/link&gt;&gt; |
     &lt;&lt;link &quot;+250 Mind XP&quot;&gt;&gt;
-      &lt;&lt;run window.gainCoreXP(&quot;mind&quot;, 250, &quot;influence&quot;)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 250)&gt;&gt;
       &lt;&lt;goto &quot;Debug_Console&quot;&gt;&gt;
     &lt;&lt;/link&gt;&gt; |
     &lt;&lt;link &quot;+2 Points to Both Pillars&quot;&gt;&gt;
@@ -4114,13 +4132,14 @@ Cracked stained-glass windows cast pale light over a stone altar dedicated to th
       &lt;&lt;set $mind.points += 2&gt;&gt;
       &lt;&lt;goto &quot;Debug_Console&quot;&gt;&gt;
     &lt;&lt;/link&gt;&gt;&lt;br&gt;
-  • &lt;&lt;link &quot;+150 XP to ALL 6 Disciplines&quot;&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;lust&quot;, 150)&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;survival&quot;, 150)&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;soul&quot;, 150)&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;craft&quot;, 150)&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;body&quot;, 150)&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;mind&quot;, 150)&gt;&gt;
+  • &lt;&lt;link &quot;+1 Rank to ALL 6 Sub-Branches&quot;&gt;&gt;
+      &lt;&lt;set $physique.might += 1&gt;&gt;
+      &lt;&lt;set $physique.grace += 1&gt;&gt;
+      &lt;&lt;set $physique.grit += 1&gt;&gt;
+      &lt;&lt;set $mind.influence += 1&gt;&gt;
+      &lt;&lt;set $mind.craft += 1&gt;&gt;
+      &lt;&lt;set $mind.will += 1&gt;&gt;
+      &lt;&lt;run window.syncCoreStats()&gt;&gt;
       &lt;&lt;goto &quot;Debug_Console&quot;&gt;&gt;
     &lt;&lt;/link&gt;&gt;&lt;br&gt;
   • &lt;&lt;link &quot;+3 All Herbs, Vials, Scrap &amp; Rags&quot;&gt;&gt;
@@ -4183,7 +4202,7 @@ A low hearth crackles against the far wall, filling the room with the smell of r
 
 &lt;&lt;if _tavernMsg&gt;&gt;
   &lt;div style=&quot;margin: 10px 0; padding: 8px; border-left: 3px solid #ffb74d; background: rgba(255,183,77,0.08);&quot;&gt;
-    _tavernMsg
+    &lt;&lt;= _tavernMsg&gt;&gt;
   &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 
@@ -4203,7 +4222,7 @@ A low hearth crackles against the far wall, filling the room with the smell of r
       &lt;&lt;set $bladder = Math.clamp($bladder + 20, 0, 100)&gt;&gt;
       &lt;&lt;set $stamina = Math.clamp($stamina + 15, 0, $maxStamina)&gt;&gt;
       &lt;&lt;set $stats.social.itemsBought += 1&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;mind&quot;, 8)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 2)&gt;&gt;
       &lt;&lt;advanceTime 15&gt;&gt;
       &lt;&lt;set _tavernMsg = &quot;You finish a bowl of thick stew and a pitcher of cold well water. Warmth returns to your limbs.&quot;&gt;&gt;
       &lt;&lt;goto &quot;Tavern_Main&quot;&gt;&gt;
@@ -4248,7 +4267,7 @@ Marta leans her elbows on the counter, sizing you up with sharp, tired eyes.
 
 &lt;&lt;if _martaReply&gt;&gt;
   &lt;div style=&quot;margin: 10px 0; padding: 8px; border-left: 3px solid #90caf9; background: rgba(144,202,249,0.08);&quot;&gt;
-    _martaReply
+    &lt;&lt;= _martaReply&gt;&gt;
   &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 
@@ -4263,7 +4282,7 @@ Marta leans her elbows on the counter, sizing you up with sharp, tired eyes.
       &lt;&lt;set $hasInnRoom = true&gt;&gt;
       &lt;&lt;set $innRoomPaidDay = $gameDay&gt;&gt;
       &lt;&lt;set $stats.social.itemsBought += 1&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;mind&quot;, 8)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 2)&gt;&gt;
       &lt;&lt;run window.checkPassives()&gt;&gt;
       &lt;&lt;set _martaReply = &#39;Marta slides an iron key across the oak. &quot;Room 3 at the top of the stairs. Comes with a washbasin.&quot;&#39;&gt;&gt;
     &lt;&lt;else&gt;&gt;
@@ -4273,15 +4292,15 @@ Marta leans her elbows on the counter, sizing you up with sharp, tired eyes.
   &lt;&lt;/link&gt;&gt;&lt;br&gt;
 
 • &lt;&lt;if !$hasInnRoom&gt;&gt;
-    &lt;&lt;link &quot;[Charisma 7] Haggle for a cheaper room (10 coins)&quot;&gt;&gt;
-      &lt;&lt;if window.skillCheck(&quot;charisma&quot;, 7)&gt;&gt;
+    &lt;&lt;link &quot;[Influence 7] Haggle for a cheaper room (10 coins)&quot;&gt;&gt;
+      &lt;&lt;if window.rollCheck(&quot;influence&quot;, 7)&gt;&gt;
         &lt;&lt;if $money &gt;= 10&gt;&gt;
           &lt;&lt;set $money -= 10&gt;&gt;
           &lt;&lt;set $hasInnRoom = true&gt;&gt;
           &lt;&lt;set $innRoomPaidDay = $gameDay&gt;&gt;
           &lt;&lt;set $stats.social.successfulHaggles += 1&gt;&gt;
           &lt;&lt;set $stats.social.persuasions += 1&gt;&gt;
-          &lt;&lt;run window.gainDisciplineXP(&quot;mind&quot;, 20)&gt;&gt;
+          &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 5)&gt;&gt;
           &lt;&lt;set _martaReply = &#39;Marta sighs and waves a hand. &quot;Fine, ten coins. Don\&#39;t tell the other lodgers.&quot;&#39;&gt;&gt;
         &lt;&lt;else&gt;&gt;
           &lt;&lt;set _martaReply = &quot;She agrees to 10 coins, but you don&#39;t even have that much.&quot;&gt;&gt;
@@ -4308,7 +4327,7 @@ A small, drafty chamber with a straw-stuffed mattress, a shuttered window, and a
 
 &lt;&lt;if _roomMsg&gt;&gt;
   &lt;div style=&quot;margin: 10px 0; padding: 8px; border-left: 3px solid #ba68c8; background: rgba(186,104,200,0.08);&quot;&gt;
-    _roomMsg
+    &lt;&lt;= _roomMsg&gt;&gt;
   &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 
@@ -4317,7 +4336,7 @@ A small, drafty chamber with a straw-stuffed mattress, a shuttered window, and a
 
 • &lt;&lt;link &quot;Sleep for 7 hours (420 min — Full Rest)&quot;&gt;&gt;
     &lt;&lt;advanceTime 420 true&gt;&gt;
-    &lt;&lt;run window.gainDisciplineXP(&quot;body&quot;, 15)&gt;&gt;
+    &lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 4)&gt;&gt;
     &lt;&lt;set _roomMsg = &quot;You sleep deeply beneath the heavy wool blanket, waking refreshed as time marches on.&quot;&gt;&gt;
     &lt;&lt;goto &quot;Tavern_Room&quot;&gt;&gt;
   &lt;&lt;/link&gt;&gt;&lt;br&gt;
@@ -4340,7 +4359,7 @@ A small, drafty chamber with a straw-stuffed mattress, a shuttered window, and a
       &lt;&lt;set $arousal = 0&gt;&gt;
       &lt;&lt;set $stats.adult.orgasmCount += 1&gt;&gt;
       &lt;&lt;set $lewdness = Math.clamp($lewdness + 2, 0, 100)&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;lust&quot;, 15)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 4)&gt;&gt;
       &lt;&lt;advanceTime 15&gt;&gt;
       &lt;&lt;set _roomMsg = &quot;You lock the door and take care of your overwhelming tension, leaving your mind clear again.&quot;&gt;&gt;
       &lt;&lt;goto &quot;Tavern_Room&quot;&gt;&gt;
@@ -4359,14 +4378,14 @@ A small, drafty chamber with a straw-stuffed mattress, a shuttered window, and a
 
 &lt;&lt;if _craftMsg&gt;&gt;
   &lt;div style=&quot;margin: 10px 0; padding: 8px; border-left: 3px solid #66bb6a; background: rgba(102,187,106,0.1);&quot;&gt;
-    _craftMsg
+    &lt;&lt;= _craftMsg&gt;&gt;
   &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 
 &lt;div style=&quot;margin-bottom: 10px; padding: 8px; border: 1px solid #37474f; border-radius: 6px; font-size: 0.85em;&quot;&gt;
   &lt;b&gt;Equipped Gear:&lt;/b&gt;
-  Weapon: &lt;span style=&quot;color: #90caf9;&quot;&gt;&lt;&lt;print ($gear &amp;&amp; $gear.weapon ? window.ItemDB[$gear.weapon].name : &quot;None&quot;)&gt;&gt;&lt;/span&gt; |
-  Armor: &lt;span style=&quot;color: #90caf9;&quot;&gt;&lt;&lt;print ($gear &amp;&amp; $gear.armor ? window.ItemDB[$gear.armor].name : &quot;None&quot;)&gt;&gt;&lt;/span&gt;
+  Weapon: &lt;span style=&quot;color: #90caf9;&quot;&gt;&lt;&lt;= ($gear &amp;&amp; $gear.weapon &amp;&amp; window.ItemDB[$gear.weapon] ? window.ItemDB[$gear.weapon].name : &quot;None&quot;)&gt;&gt;&lt;/span&gt; |
+  Armor: &lt;span style=&quot;color: #90caf9;&quot;&gt;&lt;&lt;= ($gear &amp;&amp; $gear.armor &amp;&amp; window.ItemDB[$gear.armor] ? window.ItemDB[$gear.armor].name : &quot;None&quot;)&gt;&gt;&lt;/span&gt;
 &lt;/div&gt;
 
 &lt;&lt;set _recKeys = Object.keys(window.RecipeDB)&gt;&gt;
@@ -4374,12 +4393,12 @@ A small, drafty chamber with a straw-stuffed mattress, a shuttered window, and a
   &lt;&lt;set _rId = _recKeys[_i]&gt;&gt;
   &lt;&lt;set _rec = window.RecipeDB[_rId]&gt;&gt;
   &lt;&lt;set _outItem = window.ItemDB[_rec.output.id]&gt;&gt;
-  &lt;&lt;set _hasSkillReq = (!_rec.reqSkill || window.hasSkill(_rec.reqSkill))&gt;&gt;
+  &lt;&lt;set _hasSkillReq = (!_rec.reqSkill || window.isSkillUnlocked(_rec.reqSkill))&gt;&gt;
   &lt;&lt;set _canCraft = window.canCraftRecipe(_rId)&gt;&gt;
 
-  &lt;fieldset style=&quot;margin-bottom: 10px; border-radius: 6px; border-color: &lt;&lt;print (_canCraft ? &#39;#66bb6a&#39; : &#39;#455a64&#39;)&gt;&gt;;&quot;&gt;
-    &lt;legend&gt;&lt;b&gt;_outItem.icon _rec.name (x_rec.output.qty)&lt;/b&gt;&lt;/legend&gt;
-    &lt;div style=&quot;font-size: 0.85em; margin-bottom: 6px;&quot;&gt;_outItem.desc&lt;/div&gt;
+  &lt;fieldset @style=&quot;&#39;margin-bottom: 10px; border-radius: 6px; border-color: &#39; + (_canCraft ? &#39;#66bb6a&#39; : &#39;#455a64&#39;) + &#39;;&#39;&quot;&gt;
+    &lt;legend&gt;&lt;b&gt;&lt;&lt;= _outItem.icon&gt;&gt; &lt;&lt;= _rec.name&gt;&gt; (x&lt;&lt;= _rec.output.qty&gt;&gt;)&lt;/b&gt;&lt;/legend&gt;
+    &lt;div style=&quot;font-size: 0.85em; margin-bottom: 6px;&quot;&gt;&lt;&lt;= _outItem.desc&gt;&gt;&lt;/div&gt;
 
     &lt;div style=&quot;font-size: 0.8em; color: #cfd8dc; margin-bottom: 6px;&quot;&gt;
       &lt;b&gt;Materials:&lt;/b&gt;
@@ -4389,15 +4408,15 @@ A small, drafty chamber with a straw-stuffed mattress, a shuttered window, and a
         &lt;&lt;set _need = _rec.ingredients[_matId]&gt;&gt;
         &lt;&lt;set _have = ($inventory[_matId] || 0)&gt;&gt;
         &lt;&lt;set _matName = window.ItemDB[_matId].name&gt;&gt;
-        &lt;span style=&quot;color: &lt;&lt;print (_have &gt;= _need ? &#39;#81c784&#39; : &#39;#ef9a9a&#39;)&gt;&gt;;&quot;&gt;
-          _matName (_have/_need)
+        &lt;span @style=&quot;&#39;color: &#39; + (_have &gt;= _need ? &#39;#81c784&#39; : &#39;#ef9a9a&#39;) + &#39;;&#39;&quot;&gt;
+          &lt;&lt;= _matName&gt;&gt; (&lt;&lt;= _have&gt;&gt;/&lt;&lt;= _need&gt;&gt;)
         &lt;/span&gt;&lt;&lt;if _j &lt; _ingKeys.length - 1&gt;&gt;, &lt;&lt;/if&gt;&gt;
       &lt;&lt;/for&gt;&gt;
     &lt;/div&gt;
 
     &lt;&lt;if !_hasSkillReq&gt;&gt;
       &lt;span style=&quot;font-size: 0.8em; color: #ffb74d;&quot;&gt;
-        🔒 Requires Skill: &lt;b&gt;&lt;&lt;print window.SkillDB[_rec.reqSkill].name&gt;&gt;&lt;/b&gt;
+        🔒 Requires Skill: &lt;b&gt;&lt;&lt;= (window.SkillDB[_rec.reqSkill] ? window.SkillDB[_rec.reqSkill].name : _rec.reqSkill)&gt;&gt;&lt;/b&gt;
       &lt;/span&gt;
     &lt;&lt;elseif _canCraft&gt;&gt;
       &lt;&lt;capture _rId&gt;&gt;
@@ -4430,20 +4449,20 @@ A small, drafty chamber with a straw-stuffed mattress, a shuttered window, and a
   &lt;p style=&quot;color: #a1887f;&quot;&gt;&lt;i&gt;Passersby wrinkle their noses and step aside to avoid the filth and dried blood caked onto your clothes.&lt;/i&gt;&lt;/p&gt;
 &lt;&lt;/if&gt;&gt;
 
-&lt;&lt;if $clothes.upper isnot &quot;dressed&quot; || $clothes.lower isnot &quot;dressed&quot; || $clothes.under isnot &quot;dressed&quot;&gt;&gt;
+&lt;&lt;if $clothes &amp;&amp; ($clothes.upper isnot &quot;dressed&quot; || $clothes.lower isnot &quot;dressed&quot; || $clothes.under isnot &quot;dressed&quot;)&gt;&gt;
   &lt;p style=&quot;color: #ce93d8;&quot;&gt;&lt;i&gt;Your clothing is pulled askew (Top: $clothes.upper, Bottom: $clothes.lower), leaving skin exposed in public!&lt;/i&gt;&lt;/p&gt;
 &lt;&lt;/if&gt;&gt;
 
 &lt;&lt;if _squareMsg&gt;&gt;
   &lt;div style=&quot;margin: 10px 0; padding: 8px; border-left: 3px solid #66bb6a; background: rgba(102,187,106,0.08);&quot;&gt;
-    _squareMsg
+    &lt;&lt;= _squareMsg&gt;&gt;
   &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 
 &lt;hr style=&quot;border-color: #333; margin: 12px 0;&quot;&gt;
 &lt;b&gt;Locations &amp; Actions:&lt;/b&gt;&lt;br&gt;&lt;br&gt;
 
-&lt;&lt;if $clothes.upper isnot &quot;dressed&quot; || $clothes.lower isnot &quot;dressed&quot; || $clothes.under isnot &quot;dressed&quot;&gt;&gt;
+&lt;&lt;if $clothes &amp;&amp; ($clothes.upper isnot &quot;dressed&quot; || $clothes.lower isnot &quot;dressed&quot; || $clothes.under isnot &quot;dressed&quot;)&gt;&gt;
   • &lt;&lt;link &quot;Fix &amp; Adjust Your Clothes (0 min)&quot;&gt;&gt;
       &lt;&lt;run window.restoreClothes()&gt;&gt;
       &lt;&lt;set _squareMsg = &quot;You straighten your clothes and cover yourself properly.&quot;&gt;&gt;
@@ -4482,11 +4501,11 @@ A small, drafty chamber with a straw-stuffed mattress, a shuttered window, and a
 
 &lt;&lt;set _scavKey = &quot;town_alley_&quot; + $dayPhase&gt;&gt;
 &lt;&lt;if !$scavengedToday[_scavKey]&gt;&gt;
-  • &lt;&lt;link &quot;🗑️ Rummage Through Back-Alley Trash &amp; Crates (15 min — Survival)&quot;&gt;&gt;
+  • &lt;&lt;link &quot;🗑️ Rummage Through Back-Alley Trash &amp; Crates (15 min — Grace)&quot;&gt;&gt;
       &lt;&lt;set $scavengedToday[_scavKey] = true&gt;&gt;
       &lt;&lt;set $hygiene = Math.max(0, $hygiene - 12)&gt;&gt;
       &lt;&lt;set $stats.survival.spotsScavenged += 1&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;survival&quot;, 18)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 5)&gt;&gt;
       &lt;&lt;advanceTime 15&gt;&gt;
       &lt;&lt;set _squareMsg = window.scavengeSpot(&quot;town_alley&quot;)&gt;&gt;
       &lt;&lt;goto &quot;Town_Square&quot;&gt;&gt;
@@ -4538,7 +4557,7 @@ Gnarled pines and thick undergrowth press against the weathered boundary stones 
 
 &lt;&lt;if _forestMsg&gt;&gt;
   &lt;div style=&quot;margin: 10px 0; padding: 8px; border-left: 3px solid #66bb6a; background: rgba(102,187,106,0.08);&quot;&gt;
-    _forestMsg
+    &lt;&lt;= _forestMsg&gt;&gt;
   &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 
@@ -4546,19 +4565,19 @@ Gnarled pines and thick undergrowth press against the weathered boundary stones 
 &lt;b&gt;Wilderness Actions:&lt;/b&gt;&lt;br&gt;&lt;br&gt;
 
 &lt;&lt;if !$scavengedToday[&quot;forest_herbs_1&quot;]&gt;&gt;
-  • &lt;&lt;link &quot;🌿 Forage for Medicinal Herbs &amp; Wild Roots (20 min — Survival)&quot;&gt;&gt;
+  • &lt;&lt;link &quot;🌿 Forage for Medicinal Herbs &amp; Wild Roots (20 min — Grace)&quot;&gt;&gt;
       &lt;&lt;set $scavengedToday[&quot;forest_herbs_1&quot;] = true&gt;&gt;
       &lt;&lt;set $stats.survival.spotsScavenged += 1&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;survival&quot;, 20)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 5)&gt;&gt;
       &lt;&lt;advanceTime 20&gt;&gt;
       &lt;&lt;set _forestMsg = window.scavengeSpot(&quot;forest_herbs&quot;)&gt;&gt;
       &lt;&lt;goto &quot;Forest_Edge&quot;&gt;&gt;
     &lt;&lt;/link&gt;&gt;&lt;br&gt;
-&lt;&lt;elseif !$scavengedToday[&quot;forest_herbs_2&quot;] &amp;&amp; window.hasSkill(&quot;srv_t1_herb&quot;)&gt;&gt;
+&lt;&lt;elseif !$scavengedToday[&quot;forest_herbs_2&quot;] &amp;&amp; window.isSkillUnlocked(&quot;srv_t1_herb&quot;)&gt;&gt;
   • &lt;&lt;link &quot;🌿 [Wild Botanist] Search Deep Thickets for Rare Herbs (20 min)&quot;&gt;&gt;
       &lt;&lt;set $scavengedToday[&quot;forest_herbs_2&quot;] = true&gt;&gt;
       &lt;&lt;set $stats.survival.spotsScavenged += 1&gt;&gt;
-      &lt;&lt;run window.gainDisciplineXP(&quot;survival&quot;, 24)&gt;&gt;
+      &lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 6)&gt;&gt;
       &lt;&lt;advanceTime 20&gt;&gt;
       &lt;&lt;set _forestMsg = window.scavengeSpot(&quot;forest_herbs&quot;)&gt;&gt;
       &lt;&lt;goto &quot;Forest_Edge&quot;&gt;&gt;
