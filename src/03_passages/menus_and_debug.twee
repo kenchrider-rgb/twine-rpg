@@ -183,14 +183,14 @@
 
 <<if _invMsg>>
   <div style="margin: 10px 0; padding: 8px; border-left: 3px solid #66bb6a; background: rgba(102,187,106,0.08);">
-    _invMsg
+    <<= _invMsg>>
   </div>
 <</if>>
 
 <fieldset style="margin-bottom: 12px; border-radius: 6px; border-color: #90caf9;">
   <legend><b>⚔️ Equipped Gear</b></legend>
   <b>Weapon:</b>
-  <<if $gear && $gear.weapon>>
+  <<if $gear && $gear.weapon && window.ItemDB[$gear.weapon]>>
     <<print window.ItemDB[$gear.weapon].icon + " " + window.ItemDB[$gear.weapon].name>>
     <<button "Unequip">>
       <<run window.addItem($gear.weapon, 1)>>
@@ -203,7 +203,7 @@
   <</if>>
   <br>
   <b>Armor:</b>
-  <<if $gear && $gear.armor>>
+  <<if $gear && $gear.armor && window.ItemDB[$gear.armor]>>
     <<print window.ItemDB[$gear.armor].icon + " " + window.ItemDB[$gear.armor].name>>
     <<button "Unequip">>
       <<run window.addItem($gear.armor, 1)>>
@@ -216,18 +216,18 @@
   <</if>>
 </fieldset>
 
-<<set _keys = Object.keys($inventory)>>
+<<set _keys = Object.keys($inventory || {})>>
 <<set _hasAny = false>>
 
 <<for _i = 0; _i < _keys.length; _i++>>
   <<set _id = _keys[_i]>>
   <<set _qty = $inventory[_id]>>
-  <<if _qty > 0>>
+  <<set _item = window.ItemDB[_id]>>
+  <<if _qty > 0 && _item>>
     <<set _hasAny = true>>
-    <<set _item = window.ItemDB[_id]>>
     <fieldset style="margin-bottom: 10px; border-radius: 6px;">
-      <legend><b>_item.icon _item.name (x_qty)</b></legend>
-      _item.desc<br><br>
+      <legend><b><<= _item.icon>> <<= _item.name>> (x<<= _qty>>)</b></legend>
+      <<= _item.desc>><br><br>
       <<if _item.usable>>
         <<capture _id>>
           <<button "Use">>
@@ -255,16 +255,16 @@
 <<nobr>>
 <h1>Passive Traits & Awakened Skills</h1>
 
-<h3>Awakened Discipline Skills ($unlockedSkills.length)</h3>
+<h3>Awakened Branch Skills ($unlockedSkills.length)</h3>
 <<if $unlockedSkills.length is 0>>
-  <i>No discipline skills awakened yet. Open <b>Body &amp; Mind / Trees</b> to view trees.</i><br>
+  <i>No branch skills awakened yet. Open <b>Body &amp; Mind / Trees</b> to view trees.</i><br>
 <<else>>
   <<for _k = 0; _k < $unlockedSkills.length; _k++>>
     <<set _sk = window.SkillDB[$unlockedSkills[_k]]>>
     <<if _sk>>
       <fieldset style="margin-bottom: 8px; border-radius: 6px; border-color: #ce93d8;">
-        <legend><b>_sk.icon _sk.name</b> (_sk.typeLabel)</legend>
-        _sk.desc
+        <legend><b><<= _sk.icon>> <<= _sk.name>></b> (<<= _sk.typeLabel>>)</legend>
+        <<= _sk.desc>>
       </fieldset>
     <</if>>
   <</for>>
@@ -279,8 +279,8 @@
     <<set _perk = window.PerkDB[_perkId]>>
     <<if _perk>>
       <fieldset style="margin-bottom: 8px; border-radius: 6px;">
-        <legend><b>_perk.icon _perk.name</b></legend>
-        _perk.desc
+        <legend><b><<= _perk.icon>> <<= _perk.name>></b></legend>
+        <<= _perk.desc>>
       </fieldset>
     <</if>>
   <</for>>
@@ -332,13 +332,13 @@
 </fieldset>
 
 <fieldset style="margin-bottom: 12px; border-color: #ce93d8;">
-  <legend><b>🧬 Physique & Mind + Disciplines Boosters</b></legend>
+  <legend><b>🧬 Physique & Mind + Branches Boosters</b></legend>
   • <<link "+250 Physique XP">>
-      <<run window.gainCoreXP("physique", 250, "might")>>
+      <<run window.gainPillarXP("physique", 250)>>
       <<goto "Debug_Console">>
     <</link>> |
     <<link "+250 Mind XP">>
-      <<run window.gainCoreXP("mind", 250, "influence")>>
+      <<run window.gainPillarXP("mind", 250)>>
       <<goto "Debug_Console">>
     <</link>> |
     <<link "+2 Points to Both Pillars">>
@@ -346,13 +346,14 @@
       <<set $mind.points += 2>>
       <<goto "Debug_Console">>
     <</link>><br>
-  • <<link "+150 XP to ALL 6 Disciplines">>
-      <<run window.gainDisciplineXP("lust", 150)>>
-      <<run window.gainDisciplineXP("survival", 150)>>
-      <<run window.gainDisciplineXP("soul", 150)>>
-      <<run window.gainDisciplineXP("craft", 150)>>
-      <<run window.gainDisciplineXP("body", 150)>>
-      <<run window.gainDisciplineXP("mind", 150)>>
+  • <<link "+1 Rank to ALL 6 Sub-Branches">>
+      <<set $physique.might += 1>>
+      <<set $physique.grace += 1>>
+      <<set $physique.grit += 1>>
+      <<set $mind.influence += 1>>
+      <<set $mind.craft += 1>>
+      <<set $mind.will += 1>>
+      <<run window.syncCoreStats()>>
       <<goto "Debug_Console">>
     <</link>><br>
   • <<link "+3 All Herbs, Vials, Scrap & Rags">>

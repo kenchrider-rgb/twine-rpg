@@ -5,7 +5,7 @@ A low hearth crackles against the far wall, filling the room with the smell of r
 
 <<if _tavernMsg>>
   <div style="margin: 10px 0; padding: 8px; border-left: 3px solid #ffb74d; background: rgba(255,183,77,0.08);">
-    _tavernMsg
+    <<= _tavernMsg>>
   </div>
 <</if>>
 
@@ -25,7 +25,7 @@ A low hearth crackles against the far wall, filling the room with the smell of r
       <<set $bladder = Math.clamp($bladder + 20, 0, 100)>>
       <<set $stamina = Math.clamp($stamina + 15, 0, $maxStamina)>>
       <<set $stats.social.itemsBought += 1>>
-      <<run window.gainDisciplineXP("mind", 8)>>
+      <<run window.gainPillarXP("mind", 2)>>
       <<advanceTime 15>>
       <<set _tavernMsg = "You finish a bowl of thick stew and a pitcher of cold well water. Warmth returns to your limbs.">>
       <<goto "Tavern_Main">>
@@ -74,7 +74,7 @@ Marta leans her elbows on the counter, sizing you up with sharp, tired eyes.
 
 <<if _martaReply>>
   <div style="margin: 10px 0; padding: 8px; border-left: 3px solid #90caf9; background: rgba(144,202,249,0.08);">
-    _martaReply
+    <<= _martaReply>>
   </div>
 <</if>>
 
@@ -89,7 +89,7 @@ Marta leans her elbows on the counter, sizing you up with sharp, tired eyes.
       <<set $hasInnRoom = true>>
       <<set $innRoomPaidDay = $gameDay>>
       <<set $stats.social.itemsBought += 1>>
-      <<run window.gainDisciplineXP("mind", 8)>>
+      <<run window.gainPillarXP("mind", 2)>>
       <<run window.checkPassives()>>
       <<set _martaReply = 'Marta slides an iron key across the oak. "Room 3 at the top of the stairs. Comes with a washbasin."'>>
     <<else>>
@@ -99,15 +99,15 @@ Marta leans her elbows on the counter, sizing you up with sharp, tired eyes.
   <</link>><br>
 
 • <<if !$hasInnRoom>>
-    <<link "[Charisma 7] Haggle for a cheaper room (10 coins)">>
-      <<if window.skillCheck("charisma", 7)>>
+    <<link "[Influence 7] Haggle for a cheaper room (10 coins)">>
+      <<if window.rollCheck("influence", 7)>>
         <<if $money >= 10>>
           <<set $money -= 10>>
           <<set $hasInnRoom = true>>
           <<set $innRoomPaidDay = $gameDay>>
           <<set $stats.social.successfulHaggles += 1>>
           <<set $stats.social.persuasions += 1>>
-          <<run window.gainDisciplineXP("mind", 20)>>
+          <<run window.gainPillarXP("mind", 5)>>
           <<set _martaReply = 'Marta sighs and waves a hand. "Fine, ten coins. Don\'t tell the other lodgers."'>>
         <<else>>
           <<set _martaReply = "She agrees to 10 coins, but you don't even have that much.">>
@@ -138,7 +138,7 @@ A small, drafty chamber with a straw-stuffed mattress, a shuttered window, and a
 
 <<if _roomMsg>>
   <div style="margin: 10px 0; padding: 8px; border-left: 3px solid #ba68c8; background: rgba(186,104,200,0.08);">
-    _roomMsg
+    <<= _roomMsg>>
   </div>
 <</if>>
 
@@ -147,7 +147,7 @@ A small, drafty chamber with a straw-stuffed mattress, a shuttered window, and a
 
 • <<link "Sleep for 7 hours (420 min — Full Rest)">>
     <<advanceTime 420 true>>
-    <<run window.gainDisciplineXP("body", 15)>>
+    <<run window.gainPillarXP("physique", 4)>>
     <<set _roomMsg = "You sleep deeply beneath the heavy wool blanket, waking refreshed as time marches on.">>
     <<goto "Tavern_Room">>
   <</link>><br>
@@ -170,7 +170,7 @@ A small, drafty chamber with a straw-stuffed mattress, a shuttered window, and a
       <<set $arousal = 0>>
       <<set $stats.adult.orgasmCount += 1>>
       <<set $lewdness = Math.clamp($lewdness + 2, 0, 100)>>
-      <<run window.gainDisciplineXP("lust", 15)>>
+      <<run window.gainPillarXP("mind", 4)>>
       <<advanceTime 15>>
       <<set _roomMsg = "You lock the door and take care of your overwhelming tension, leaving your mind clear again.">>
       <<goto "Tavern_Room">>
@@ -193,14 +193,14 @@ A small, drafty chamber with a straw-stuffed mattress, a shuttered window, and a
 
 <<if _craftMsg>>
   <div style="margin: 10px 0; padding: 8px; border-left: 3px solid #66bb6a; background: rgba(102,187,106,0.1);">
-    _craftMsg
+    <<= _craftMsg>>
   </div>
 <</if>>
 
 <div style="margin-bottom: 10px; padding: 8px; border: 1px solid #37474f; border-radius: 6px; font-size: 0.85em;">
   <b>Equipped Gear:</b>
-  Weapon: <span style="color: #90caf9;"><<print ($gear && $gear.weapon ? window.ItemDB[$gear.weapon].name : "None")>></span> |
-  Armor: <span style="color: #90caf9;"><<print ($gear && $gear.armor ? window.ItemDB[$gear.armor].name : "None")>></span>
+  Weapon: <span style="color: #90caf9;"><<= ($gear && $gear.weapon && window.ItemDB[$gear.weapon] ? window.ItemDB[$gear.weapon].name : "None")>></span> |
+  Armor: <span style="color: #90caf9;"><<= ($gear && $gear.armor && window.ItemDB[$gear.armor] ? window.ItemDB[$gear.armor].name : "None")>></span>
 </div>
 
 <<set _recKeys = Object.keys(window.RecipeDB)>>
@@ -208,12 +208,12 @@ A small, drafty chamber with a straw-stuffed mattress, a shuttered window, and a
   <<set _rId = _recKeys[_i]>>
   <<set _rec = window.RecipeDB[_rId]>>
   <<set _outItem = window.ItemDB[_rec.output.id]>>
-  <<set _hasSkillReq = (!_rec.reqSkill || window.hasSkill(_rec.reqSkill))>>
+  <<set _hasSkillReq = (!_rec.reqSkill || window.isSkillUnlocked(_rec.reqSkill))>>
   <<set _canCraft = window.canCraftRecipe(_rId)>>
 
-  <fieldset style="margin-bottom: 10px; border-radius: 6px; border-color: <<print (_canCraft ? '#66bb6a' : '#455a64')>>;">
-    <legend><b>_outItem.icon _rec.name (x_rec.output.qty)</b></legend>
-    <div style="font-size: 0.85em; margin-bottom: 6px;">_outItem.desc</div>
+  <fieldset @style="'margin-bottom: 10px; border-radius: 6px; border-color: ' + (_canCraft ? '#66bb6a' : '#455a64') + ';'">
+    <legend><b><<= _outItem.icon>> <<= _rec.name>> (x<<= _rec.output.qty>>)</b></legend>
+    <div style="font-size: 0.85em; margin-bottom: 6px;"><<= _outItem.desc>></div>
 
     <div style="font-size: 0.8em; color: #cfd8dc; margin-bottom: 6px;">
       <b>Materials:</b>
@@ -223,15 +223,15 @@ A small, drafty chamber with a straw-stuffed mattress, a shuttered window, and a
         <<set _need = _rec.ingredients[_matId]>>
         <<set _have = ($inventory[_matId] || 0)>>
         <<set _matName = window.ItemDB[_matId].name>>
-        <span style="color: <<print (_have >= _need ? '#81c784' : '#ef9a9a')>>;">
-          _matName (_have/_need)
+        <span @style="'color: ' + (_have >= _need ? '#81c784' : '#ef9a9a') + ';'">
+          <<= _matName>> (<<= _have>>/<<= _need>>)
         </span><<if _j < _ingKeys.length - 1>>, <</if>>
       <</for>>
     </div>
 
     <<if !_hasSkillReq>>
       <span style="font-size: 0.8em; color: #ffb74d;">
-        🔒 Requires Skill: <b><<print window.SkillDB[_rec.reqSkill].name>></b>
+        🔒 Requires Skill: <b><<= (window.SkillDB[_rec.reqSkill] ? window.SkillDB[_rec.reqSkill].name : _rec.reqSkill)>></b>
       </span>
     <<elseif _canCraft>>
       <<capture _rId>>

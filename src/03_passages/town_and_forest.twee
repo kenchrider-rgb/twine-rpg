@@ -14,20 +14,20 @@
   <p style="color: #a1887f;"><i>Passersby wrinkle their noses and step aside to avoid the filth and dried blood caked onto your clothes.</i></p>
 <</if>>
 
-<<if $clothes.upper isnot "dressed" || $clothes.lower isnot "dressed" || $clothes.under isnot "dressed">>
+<<if $clothes && ($clothes.upper isnot "dressed" || $clothes.lower isnot "dressed" || $clothes.under isnot "dressed")>>
   <p style="color: #ce93d8;"><i>Your clothing is pulled askew (Top: $clothes.upper, Bottom: $clothes.lower), leaving skin exposed in public!</i></p>
 <</if>>
 
 <<if _squareMsg>>
   <div style="margin: 10px 0; padding: 8px; border-left: 3px solid #66bb6a; background: rgba(102,187,106,0.08);">
-    _squareMsg
+    <<= _squareMsg>>
   </div>
 <</if>>
 
 <hr style="border-color: #333; margin: 12px 0;">
 <b>Locations & Actions:</b><br><br>
 
-<<if $clothes.upper isnot "dressed" || $clothes.lower isnot "dressed" || $clothes.under isnot "dressed">>
+<<if $clothes && ($clothes.upper isnot "dressed" || $clothes.lower isnot "dressed" || $clothes.under isnot "dressed")>>
   • <<link "Fix & Adjust Your Clothes (0 min)">>
       <<run window.restoreClothes()>>
       <<set _squareMsg = "You straighten your clothes and cover yourself properly.">>
@@ -66,11 +66,11 @@
 
 <<set _scavKey = "town_alley_" + $dayPhase>>
 <<if !$scavengedToday[_scavKey]>>
-  • <<link "🗑️ Rummage Through Back-Alley Trash & Crates (15 min — Survival)">>
+  • <<link "🗑️ Rummage Through Back-Alley Trash & Crates (15 min — Grace)">>
       <<set $scavengedToday[_scavKey] = true>>
       <<set $hygiene = Math.max(0, $hygiene - 12)>>
       <<set $stats.survival.spotsScavenged += 1>>
-      <<run window.gainDisciplineXP("survival", 18)>>
+      <<run window.gainPillarXP("physique", 5)>>
       <<advanceTime 15>>
       <<set _squareMsg = window.scavengeSpot("town_alley")>>
       <<goto "Town_Square">>
@@ -126,7 +126,7 @@ Gnarled pines and thick undergrowth press against the weathered boundary stones 
 
 <<if _forestMsg>>
   <div style="margin: 10px 0; padding: 8px; border-left: 3px solid #66bb6a; background: rgba(102,187,106,0.08);">
-    _forestMsg
+    <<= _forestMsg>>
   </div>
 <</if>>
 
@@ -134,19 +134,19 @@ Gnarled pines and thick undergrowth press against the weathered boundary stones 
 <b>Wilderness Actions:</b><br><br>
 
 <<if !$scavengedToday["forest_herbs_1"]>>
-  • <<link "🌿 Forage for Medicinal Herbs & Wild Roots (20 min — Survival)">>
+  • <<link "🌿 Forage for Medicinal Herbs & Wild Roots (20 min — Grace)">>
       <<set $scavengedToday["forest_herbs_1"] = true>>
       <<set $stats.survival.spotsScavenged += 1>>
-      <<run window.gainDisciplineXP("survival", 20)>>
+      <<run window.gainPillarXP("physique", 5)>>
       <<advanceTime 20>>
       <<set _forestMsg = window.scavengeSpot("forest_herbs")>>
       <<goto "Forest_Edge">>
     <</link>><br>
-<<elseif !$scavengedToday["forest_herbs_2"] && window.hasSkill("srv_t1_herb")>>
+<<elseif !$scavengedToday["forest_herbs_2"] && window.isSkillUnlocked("srv_t1_herb")>>
   • <<link "🌿 [Wild Botanist] Search Deep Thickets for Rare Herbs (20 min)">>
       <<set $scavengedToday["forest_herbs_2"] = true>>
       <<set $stats.survival.spotsScavenged += 1>>
-      <<run window.gainDisciplineXP("survival", 24)>>
+      <<run window.gainPillarXP("physique", 6)>>
       <<advanceTime 20>>
       <<set _forestMsg = window.scavengeSpot("forest_herbs")>>
       <<goto "Forest_Edge">>

@@ -38,6 +38,9 @@ One thing was certain — you could never return to the village you once called 
 <<set $playerName = $playerName || "Traveler">>
 <<set $age = $age || 20>>
 <<set $gender = $gender || "Male">>
+<<if !$body>>
+  <<run window.applyGenderAnatomy($gender)>>
+<</if>>
 
 <h1>Character Creation</h1>
 
@@ -78,15 +81,19 @@ One thing was certain — you could never return to the village you once called 
 </fieldset>
 
 <fieldset>
-  <legend><b>Initial Status & Base Attributes</b></legend>
+  <legend><b>Initial Status & Pillars</b></legend>
   <b>HP:</b> $health / $maxHealth &nbsp;|&nbsp;
   <b>Mana:</b> $mana / $maxMana &nbsp;|&nbsp;
   <b>Stamina:</b> $stamina / $maxStamina &nbsp;|&nbsp;
   <b>Coins:</b> $money 🪙<br><br>
-  • Strength: $strength &nbsp;|&nbsp;
-  • Agility: $agility &nbsp;|&nbsp;
-  • Intelligence: $intelligence &nbsp;|&nbsp;
-  • Charisma: $charisma
+  <b>💪 Physique (Lv.<<= ($physique ? $physique.level : 1)>>):</b>
+  Might <<= ($physique ? $physique.might : 1)>> ·
+  Grace <<= ($physique ? $physique.grace : 1)>> ·
+  Grit <<= ($physique ? $physique.grit : 1)>><br>
+  <b>🧠 Mind (Lv.<<= ($mind ? $mind.level : 1)>>):</b>
+  Influence <<= ($mind ? $mind.influence : 1)>> ·
+  Craft <<= ($mind ? $mind.craft : 1)>> ·
+  Will <<= ($mind ? $mind.will : 1)>>
 </fieldset>
 
 <br>
