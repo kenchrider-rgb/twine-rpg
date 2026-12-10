@@ -13,7 +13,8 @@ window.EnemyDB = {
     lustGain: 15,
     roughness: 0.6,
     difficulty: 5,
-    lootCoins: 8
+    lootCoins: 8,
+    isBoss: false
   },
   "cutthroat": {
     name: "Alley Cutthroat",
@@ -29,7 +30,8 @@ window.EnemyDB = {
     lustGain: 16,
     roughness: 1.0,
     difficulty: 6,
-    lootCoins: 14
+    lootCoins: 14,
+    isBoss: false
   },
   "rogue_huntress": {
     name: "Rogue Huntress",
@@ -45,7 +47,8 @@ window.EnemyDB = {
     lustGain: 16,
     roughness: 0.9,
     difficulty: 6,
-    lootCoins: 15
+    lootCoins: 15,
+    isBoss: false
   },
   "orc_scout": {
     name: "Orc Raider Scout",
@@ -61,7 +64,8 @@ window.EnemyDB = {
     lustGain: 18,
     roughness: 1.5,
     difficulty: 8,
-    lootCoins: 24
+    lootCoins: 24,
+    isBoss: false
   },
   "corrupted_knight": {
     name: "Blight-Sworn Sentinel",
@@ -77,6 +81,7 @@ window.EnemyDB = {
     lustGain: 20,
     roughness: 1.8,
     difficulty: 11,
-    lootCoins: 45
+    lootCoins: 45,
+    isBoss: true
   }
 };

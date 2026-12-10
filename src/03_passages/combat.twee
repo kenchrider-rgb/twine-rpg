@@ -3,35 +3,36 @@
 <<set _c = $combat>>
 <<if !_c>>
   <<goto "Town_Square">>
-<</if>>
+<<else>>
 
 <h2 style="margin-bottom: 4px; color: #ef9a9a;">
-  ⚔️ _c.enemy.name <span style="font-size: 0.72em; color: #ffd54f;">[Lv._c.enemy.level]</span>
+  ⚔️ <<= _c.enemy.name>> <span style="font-size: 0.72em; color: #ffd54f;">[Lv.<<= _c.enemy.level>>]</span>
 </h2>
 <div style="font-size: 0.82em; color: #b0bec5; margin-bottom: 8px;">
-  _c.enemy.desc<br>
-  <span style="color: #90caf9;">Profile:</span> <<print _c.enemy.gender.toUpperCase()>> (<<print _c.enemy.orientation.toUpperCase()>>) &nbsp;|&nbsp;
-  <span style="color: #f48fb1;">Attraction to You:</span> <<print Math.round(_c.attraction * 100)>>% &nbsp;|&nbsp;
-  <span style="color: #ffb74d;">Zone Threat:</span> <<print ($regionThreat[_c.zone] || 0)>>%
+  <<= _c.enemy.desc>><br>
+  <span style="color: #90caf9;">Profile:</span> <<= (_c.enemy.gender || "unknown").toUpperCase()>> (<<= (_c.enemy.orientation || "bi").toUpperCase()>>) &nbsp;|&nbsp;
+  <span style="color: #f48fb1;">Attraction to You:</span> <<= Math.round((_c.attraction || 0) * 100)>>% &nbsp;|&nbsp;
+  <span style="color: #ffb74d;">Zone Threat:</span> <<= ($regionThreat ? ($regionThreat[_c.zone] || 0) : 0)>>%
 </div>
 
 <!-- OPPONENT & ENCOUNTER METERS -->
 <div class="combat-panel">
+  <<set _maxGuard = _c.enemy.maxGuard || 100>>
   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.8em;">
     <div>
-      <b>Enemy HP / Stamina:</b> _c.enemy.hp / _c.enemy.maxHp
+      <b>Enemy HP / Stamina:</b> <<= _c.enemy.hp>> / <<= _c.enemy.maxHp>>
       <progress @max="_c.enemy.maxHp" @value="_c.enemy.hp" style="width: 100%; height: 6px; accent-color: #ef5350;"></progress>
     </div>
     <div>
-      <b>Composure (Guard):</b> _c.enemy.guard / 100
-      <progress max="100" @value="_c.enemy.guard" style="width: 100%; height: 6px; accent-color: #42a5f5;"></progress>
+      <b>Composure (Guard):</b> <<= _c.enemy.guard>> / <<= _maxGuard>>
+      <progress @max="_maxGuard" @value="_c.enemy.guard" style="width: 100%; height: 6px; accent-color: #42a5f5;"></progress>
     </div>
     <div>
-      <b>Enemy Arousal:</b> _c.enemy.arousal / 100
+      <b>Enemy Arousal:</b> <<= _c.enemy.arousal>> / 100
       <progress max="100" @value="_c.enemy.arousal" style="width: 100%; height: 6px; accent-color: #f06292;"></progress>
     </div>
     <div>
-      <b>Enemy Anger:</b> _c.enemy.anger / 100
+      <b>Enemy Anger:</b> <<= _c.enemy.anger>> / 100
       <progress max="100" @value="_c.enemy.anger" style="width: 100%; height: 6px; accent-color: #ff7043;"></progress>
     </div>
   </div>
@@ -59,13 +60,13 @@
     Under: <span style="color: #ce93d8;">$clothes.under</span><br>
 
     <b>State:</b>
-    L-Arm: <i><<print (_c.player.leftGrip || "free")>></i> |
-    R-Arm: <i><<print (_c.player.rightGrip || "free")>></i> |
-    Legs: <i><<print (_c.player.legsGrip || "free")>></i> |
-    Mouth: <i>_c.player.mouthState</i> |
-    Lower: <i>_c.player.groinState</i>
+    L-Arm: <i><<= (_c.player.leftGrip || "free")>></i> |
+    R-Arm: <i><<= (_c.player.rightGrip || "free")>></i> |
+    Legs: <i><<= (_c.player.legsGrip || "free")>></i> |
+    Mouth: <i><<= _c.player.mouthState>></i> |
+    Lower: <i><<= _c.player.groinState>></i>
     <<if _c.inTown>>
-      | <b>Guard Alert:</b> _c.player.screamProgress%
+      | <b>Guard Alert:</b> <<= _c.player.screamProgress>>%
     <</if>>
   </div>
 </div>
@@ -73,14 +74,14 @@
 <!-- TURN NARRATIVE LOG -->
 <div class="combat-log">
   <<for _i = 0; _i < _c.log.length; _i++>>
-    <div style="margin-bottom: 4px;">• _c.log[_i]</div>
+    <div style="margin-bottom: 4px;">• <<= _c.log[_i]>></div>
   <</for>>
 </div>
 
 <!-- CHECK IF ENCOUNTER ENDED -->
 <<if _c.outcome>>
   <div style="margin: 12px 0; padding: 10px; border-left: 4px solid #66bb6a; background: rgba(102,187,106,0.1);">
-    <b>Encounter Concluded:</b> _c.outcomeText
+    <b>Encounter Concluded:</b> <<= _c.outcomeText>>
   </div>
   <<button "Continue">>
     <<set _ret = _c.returnPassage || "Town_Square">>
@@ -91,9 +92,10 @@
 <<else>>
   /* QUICK DISPATCH (AUTO-RESOLVE) FOR OVERLEVELED PLAYERS */
   <<if _c.turn is 1 && _c.canQuickDispatch>>
+    <<set _qdCost = (($physique && $physique.grit >= 6) ? 4 : 8)>>
     <div style="margin-bottom: 10px; padding: 8px; border: 1px solid #ffd54f; border-radius: 6px; background: rgba(255,213,79,0.08);">
       <span style="font-size: 0.82em; color: #ffd54f;"><b>⚡ Overwhelming Advantage:</b> This foe is far below your level.</span><br>
-      <<button "⚡ Quick Dispatch (Auto-Win, -8 Stamina, 5 min)">>
+      <<button `"⚡ Quick Dispatch (Auto-Win, -" + _qdCost + " Stamina, 5 min)"`>>
         <<advanceTime 5>>
         <<run window.quickDispatchEncounter()>>
         <<goto "Combat_Encounter">>
@@ -121,12 +123,12 @@
       <!-- PHYSICAL ATTACKS -->
       <fieldset class="limb-box">
         <legend><b>⚔️ Martial & Stance</b></legend>
-        <<button "Heavy Strike (STR)">>
+        <<button "Heavy Strike (Might)">>
           <<advanceTime 1>>
           <<run window.processCombatTurn("heavy_strike")>>
           <<goto "Combat_Encounter">>
         <</button>>
-        <<button "Feint Jab (-Guard, AGI)">>
+        <<button "Feint Jab (-Guard, Grace)">>
           <<advanceTime 1>>
           <<run window.processCombatTurn("feint_jab")>>
           <<goto "Combat_Encounter">>
@@ -141,8 +143,8 @@
           <<run window.processCombatTurn("flee")>>
           <<goto "Combat_Encounter">>
         <</button>>
-        <<if ($inventory["spring_trap"] || 0) > 0>>
-          <<button "🪤 Deploy Spring-Trap (<<print $inventory['spring_trap']>> left)">>
+        <<if $inventory && ($inventory["spring_trap"] || 0) > 0>>
+          <<button `"🪤 Deploy Spring-Trap (" + $inventory["spring_trap"] + " left)"`>>
             <<advanceTime 1>>
             <<run window.processCombatTurn("deploy_trap")>>
             <<goto "Combat_Encounter">>
@@ -173,7 +175,7 @@
           <span style="color: #777; font-size: 0.85em;">Charm Mist (Need 20 Mana)</span><br>
         <</if>>
 
-        <<if window.hasSkill("mnd_t2_blood") && $health > 12>>
+        <<if window.isSkillUnlocked("mnd_t2_blood") && $health > 12>>
           <<button "Blood Lash (-10 HP, High Dmg)">>
             <<advanceTime 1>>
             <<run window.processCombatTurn("blood_lash")>>
@@ -181,7 +183,7 @@
           <</button>>
         <</if>>
 
-        <<if window.hasSkill("sol_t2_smite") && $mana >= 15>>
+        <<if window.isSkillUnlocked("sol_t2_smite") && $mana >= 15>>
           <<button "Dawn Smite (15 Mana, Holy)">>
             <<advanceTime 1>>
             <<run window.processCombatTurn("dawn_smite")>>
@@ -193,7 +195,7 @@
       <!-- EROTIC / LEWD TACTICS AT RANGE -->
       <fieldset class="limb-box" style="border-color: #f48fb1;">
         <legend style="color: #f48fb1;"><b>💋 Lust & Psychological (Lewdness: $lewdness%)</b></legend>
-        <<if $clothes.upper is "dressed" || $clothes.lower is "dressed">>
+        <<if $clothes && ($clothes.upper is "dressed" || $clothes.lower is "dressed" || $clothes.under is "dressed")>>
           <<button "Bare Skin / Flash Clothes">>
             <<advanceTime 1>>
             <<run window.processCombatTurn("flash_clothes")>>
@@ -201,8 +203,8 @@
           <</button>>
         <</if>>
 
-        <<if $lewdness >= 15 || window.hasSkill("lst_t1_sed")>>
-          <<button "Sultry Taunt (CHA, -Guard/+Lust)">>
+        <<if $lewdness >= 15 || window.isSkillUnlocked("lst_t1_sed")>>
+          <<button "Sultry Taunt (Influence, -Guard/+Lust)">>
             <<advanceTime 1>>
             <<run window.processCombatTurn("sultry_taunt")>>
             <<goto "Combat_Encounter">>
@@ -211,7 +213,7 @@
           <span style="color: #888; font-size: 0.85em;"><i>Sultry Taunt locked (Requires Lewdness 15% or 'Alluring Gaze' skill)</i></span>
         <</if>>
 
-        <<if window.hasSkill("lst_t1_sub")>>
+        <<if window.isSkillUnlocked("lst_t1_sub")>>
           <<button "Invite Clinch (Yield Distance)">>
             <<advanceTime 1>>
             <<run window.processCombatTurn("invite_clinch")>>
@@ -223,13 +225,13 @@
 
   <<else>>
     <!-- =====================================================================
-         TIER 2 & 3: CLINCH / GRAPPLE / PINNED (DoL Multi-Limb + Magic/Skills)
+         TIER 2 & 3: CLINCH / GRAPPLE / PINNED (Multi-Limb + Magic/Skills)
          ===================================================================== -->
     <div style="font-size: 0.85em; margin-bottom: 6px;"><b>Clinch / Ground Control — Select Limb Actions:</b></div>
 
     <!-- 1. ARMS / HANDS / MAGIC -->
     <fieldset class="limb-box">
-      <legend><b>🤚 Arms & Magic</b> (L: <<print (_c.player.leftGrip || "Free")>> | R: <<print (_c.player.rightGrip || "Free")>>)</legend>
+      <legend><b>🤚 Arms & Magic</b> (L: <<= (_c.player.leftGrip || "Free")>> | R: <<= (_c.player.rightGrip || "Free")>>)</legend>
       <<if !_c.player.leftGrip || !_c.player.rightGrip>>
         <label><<radiobutton "$combat.actions.hands" "strike" autocheck>> Close Strike</label>
         <label><<radiobutton "$combat.actions.hands" "caress" autocheck>> Caress / Fondle</label>
@@ -247,7 +249,7 @@
 
     <!-- 2. LEGS -->
     <fieldset class="limb-box">
-      <legend><b>🦵 Legs</b> (<<print (_c.player.legsGrip ? "Pinned/Spread" : "Free")>>)</legend>
+      <legend><b>🦵 Legs</b> (<<= (_c.player.legsGrip ? "Pinned/Spread" : "Free")>>)</legend>
       <<if !_c.player.legsGrip>>
         <label><<radiobutton "$combat.actions.legs" "kick" autocheck>> Knee / Kick</label>
         <label><<radiobutton "$combat.actions.legs" "tease" autocheck>> Rub / Entwine Legs</label>
@@ -260,13 +262,13 @@
 
     <!-- 3. MOUTH -->
     <fieldset class="limb-box">
-      <legend><b>👄 Mouth</b> (_c.player.mouthState)</legend>
+      <legend><b>👄 Mouth</b> (<<= _c.player.mouthState>>)</legend>
       <<if _c.player.mouthState is "free">>
         <label><<radiobutton "$combat.actions.mouth" "scream" autocheck>> Scream</label>
         <label><<radiobutton "$combat.actions.mouth" "soothe" autocheck>> Plead / Soothe</label>
         <label><<radiobutton "$combat.actions.mouth" "bite" autocheck>> Bite</label>
         <label><<radiobutton "$combat.actions.mouth" "kiss" autocheck>> Kiss / Lick</label>
-        <<if window.hasSkill("lst_t2_siphon")>>
+        <<if window.isSkillUnlocked("lst_t2_siphon")>>
           <label><<radiobutton "$combat.actions.mouth" "siphon_kiss" autocheck>> 🔮 Essence Kiss (+Mana)</label>
         <</if>>
       <<elseif _c.player.mouthState is "covered">>
@@ -275,7 +277,7 @@
       <<else>>
         <label><<radiobutton "$combat.actions.mouth" "pull_away" autocheck>> Pull Away</label>
         <label><<radiobutton "$combat.actions.mouth" "service" autocheck>> Respond / Suck</label>
-        <<if window.hasSkill("lst_t2_siphon")>>
+        <<if window.isSkillUnlocked("lst_t2_siphon")>>
           <label><<radiobutton "$combat.actions.mouth" "siphon_kiss" autocheck>> 🔮 Drain Essence (+Mana)</label>
         <</if>>
       <</if>>
@@ -283,7 +285,7 @@
 
     <!-- 4. BODY / HIPS -->
     <fieldset class="limb-box">
-      <legend><b>🔥 Body & Hips</b> (<<print (_c.player.groinState is "penetrated" || _c.player.rearState is "penetrated" ? "Penetrated" : "Unbound")>>)</legend>
+      <legend><b>🔥 Body & Hips</b> (<<= (_c.player.groinState is "penetrated" || _c.player.rearState is "penetrated" ? "Penetrated" : "Unbound")>>)</legend>
       <<if _c.player.groinState isnot "penetrated" && _c.player.rearState isnot "penetrated">>
         <label><<radiobutton "$combat.actions.body" "squirm" autocheck>> Squirm Away</label>
         <label><<radiobutton "$combat.actions.body" "grind" autocheck>> Grind Hips</label>
@@ -292,7 +294,7 @@
         <label><<radiobutton "$combat.actions.body" "pull_off" autocheck>> Pull Off</label>
         <label><<radiobutton "$combat.actions.body" "move_hips" autocheck>> Move Hips / Clench</label>
         <label><<radiobutton "$combat.actions.body" "take_it" autocheck>> Endure Thrusts</label>
-        <<if window.hasSkill("lst_t3_rhythm")>>
+        <<if window.isSkillUnlocked("lst_t3_rhythm")>>
           <label><<radiobutton "$combat.actions.body" "serpent_rhythm" autocheck>> 💋 Serpent's Rhythm (++Enemy Lust)</label>
         <</if>>
       <</if>>
@@ -306,5 +308,7 @@
       <</button>>
     </div>
   <</if>>
+<</if>>
+
 <</if>>
 <</nobr>>
