@@ -14,6 +14,9 @@ window.getHeroMilestoneTier = function() {
 /* Sync derived attributes & resource caps from Physique, Mind & Hero Milestones */
 window.syncCoreStats = function() {
   var sv = State.variables;
+  if (typeof window.ensureBodyParts === "function") {
+    window.ensureBodyParts();
+  }
   if (!sv.physique || !sv.mind) return;
 
   var p = sv.physique;
@@ -69,6 +72,9 @@ window.gainCoreXP = function(pillar, amount, subTag) {
   }
   return finalAmount;
 };
+
+/* Alias used across combat & debug passages */
+window.gainPillarXP = window.gainCoreXP;
 
 /* Spend an unspent specialization point into one of the 3 sub-branches */
 window.investCorePoint = function(pillar, branch) {

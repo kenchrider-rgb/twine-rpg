@@ -7,9 +7,21 @@
   penis: true,
   vagina: false,
   breasts: "flat",   /* "flat" | "small" | "medium" | "large" */
-  anus: true
+  anus: true,
+  parts: {
+    left_arm:  { name: "Left Arm",  hp: 100, maxHp: 100, status: "ok", enabled: true },
+    right_arm: { name: "Right Arm", hp: 100, maxHp: 100, status: "ok", enabled: true },
+    legs:      { name: "Legs",      hp: 100, maxHp: 100, status: "ok", enabled: true },
+    chest:     { name: "Chest",     hp: 100, maxHp: 100, status: "ok", enabled: true },
+    mouth:     { name: "Mouth",     hp: 100, maxHp: 100, status: "ok", enabled: true },
+    penis:     { name: "Penis",     hp: 100, maxHp: 100, status: "ok", enabled: true },
+    vagina:    { name: "Vagina",    hp: 100, maxHp: 100, status: "ok", enabled: false },
+    anus:      { name: "Anus",      hp: 100, maxHp: 100, status: "ok", enabled: true }
+  }
 }>>
 <<set $money = 50>>
+<<set $isEnslaved = false>>
+<<set $slaveCaptor = null>>
 
 /* --- CORE PILLARS: PHYSIQUE & MIND (Uncapped Progression) --- */
 <<set $physique = {
@@ -31,7 +43,7 @@
   focus: "influence",  /* "influence" | "craft" | "will" (+25% XP bonus) */
   influence: 1,        /* Persuasion, barter, seduction, enemy arousal pressure */
   craft: 1,            /* Alchemy, forging, traps, spotting weak points */
-  will: 1              /* Magic damage, max Mana, self-arousal control, sanity */
+  will: 1              /* Magic damage, max Will/Mana, self-arousal control, sanity */
 }>>
 
 /* --- DERIVED BASE ATTRIBUTES (Auto-synced from Physique & Mind) --- */
@@ -44,7 +56,7 @@
 <<set $health = 100>>
 <<set $maxHealth = 100>>
 
-<<set $mana = 100>>
+<<set $mana = 100>>      /* Used as Will / Arcane Reserve in combat */
 <<set $maxMana = 100>>
 
 <<set $stamina = 100>>

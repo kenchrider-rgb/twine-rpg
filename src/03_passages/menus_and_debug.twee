@@ -301,37 +301,35 @@
 <<set _canSeeMeta = (typeof window.canAnalyzeEnemy === "function") ? window.canAnalyzeEnemy() : false>>
 <<set _heroLv = (typeof window.getHeroLevel === "function") ? window.getHeroLevel() : 1>>
 
-<h1>🧪 Sandbox Debug & Combat UI Tester</h1>
-<p><i>Test multi-enemy cards (1–3), enemy state badges, hidden metadata (???), threat scaling, and stats.</i></p>
+<h1>🧪 Sandbox Debug &amp; Combat UI Tester</h1>
+<p><i>Test KP Phase 1 tabs, DoL 8-Slot Group Clinch, Futanari anatomy, and LonaRPG defeat outcomes.</i></p>
 
-<!-- 1. QUICK MULTI-ENEMY & UI PRESETS -->
+<!-- 1. QUICK MULTI-ENEMY & CLINCH PRESETS -->
 <fieldset style="margin-bottom: 12px; border-color: #90caf9;">
   <legend><b>⚡ 1-Click Combat UI Presets (Returns here)</b></legend>
   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px;">
-    <<button "1v1: Drunk Patron (Lv.1)">>
+    <<button "1v1: Drunk Patron (Predator)">>
       <<run window.startEncounter(["drunk_patron"], "Debug_Console", true, "town")>>
       <<goto "Combat_Encounter">>
     <</button>>
 
-    <<button "1v3: Mixed Squad (3 Cards)">>
+    <<button "1v3: Mixed Squad (KP Phase 1)">>
       <<run window.startEncounter(["drunk_patron", "cutthroat", "rogue_huntress"], "Debug_Console", true, "town")>>
       <<goto "Combat_Encounter">>
     <</button>>
 
-    <<button "Swarm + Orc (2 Cards)">>
-      <<run window.startEncounter(["goblin_pack", "orc_scout"], "Debug_Console", false, "forest")>>
+    <<button "⛓️ 1v3: Instant 8-Slot Group Clinch">>
+      <<run window.startEncounter(["drunk_patron", "cutthroat", "rogue_huntress"], "Debug_Console", false, "forest")>>
+      <<run window.enterClinchPhase($combat, 0, "left_arm")>>
       <<goto "Combat_Encounter">>
     <</button>>
 
-    <<button "🎨 All State Badges Test">>
-      <<run window.startEncounter(["drunk_patron", "cutthroat", "orc_scout"], "Debug_Console", false, "forest")>>
-      <<set $combat.enemies[0].arousal = 70>>
-      <<set $combat.enemies[1].guard = 0>>
-      <<set $combat.enemies[2].anger = 85>>
+    <<button "Slaver + Orc (Enslavement Test)">>
+      <<run window.startEncounter(["cutthroat", "orc_scout"], "Debug_Console", false, "forest")>>
       <<goto "Combat_Encounter">>
     <</button>>
 
-    <<button "💀 Boss: Blight Sentinel (Lv.10)">>
+    <<button "💀 Boss: Blight Sentinel (Lethal)">>
       <<run window.startEncounter(["corrupted_knight"], "Debug_Console", false, "ruins")>>
       <<goto "Combat_Encounter">>
     <</button>>
@@ -347,11 +345,32 @@
   </div>
 </fieldset>
 
-<!-- 2. CUSTOM SQUAD SPAWNER (UP TO 3 ENEMIES) -->
+<!-- 2. ANATOMY & FUTANARI TESTER -->
+<fieldset style="margin-bottom: 12px; border-color: #f06292;">
+  <legend><b>🧬 Anatomy &amp; 8-Slot Body Tester (Current: $gender)</b></legend>
+  • <b>Active Genital Slots:</b>
+    Penis: <b><<= ($body.penis ? "YES" : "NO")>></b> |
+    Vagina: <b><<= ($body.vagina ? "YES" : "NO")>></b> |
+    Anus: <b>YES</b><br>
+  • <<link "Male Body">>
+      <<run window.applyGenderAnatomy("Male")>>
+      <<goto "Debug_Console">>
+    <</link>> |
+    <<link "Female Body">>
+      <<run window.applyGenderAnatomy("Female")>>
+      <<goto "Debug_Console">>
+    <</link>> |
+    <<link "✨ Transform: Futanari (Both Slots)">>
+      <<run window.triggerFutanariTransform("medium")>>
+      <<goto "Debug_Console">>
+    <</link>>
+</fieldset>
+
+<!-- 3. CUSTOM SQUAD SPAWNER (UP TO 3 ENEMIES) -->
 <fieldset style="margin-bottom: 12px; border-color: #ef9a9a;">
-  <legend><b>⚔️ Custom Squad Builder (Max 3 Cards) & Threat</b></legend>
+  <legend><b>⚔️ Custom Squad Builder (Max 3 Cards) &amp; Threat</b></legend>
   • <b>Current Threat:</b> Town $regionThreat.town% | Forest $regionThreat.forest% | Ruins $regionThreat.ruins%<br>
-  • <<link "Raise Threat in All Zones (+35%)">>
+  • <<link "Raise Threat (+35%)">>
       <<set $regionThreat.town = Math.clamp($regionThreat.town + 35, 0, 100)>>
       <<set $regionThreat.forest = Math.clamp($regionThreat.forest + 35, 0, 100)>>
       <<set $regionThreat.ruins = Math.clamp($regionThreat.ruins + 35, 0, 100)>>
@@ -369,7 +388,7 @@
         <<for _i = 0; _i < _enemyKeys.length; _i++>>
           <<set _id = _enemyKeys[_i]>>
           <<set _tpl = window.EnemyDB[_id]>>
-          <<option `_tpl.name + " [Lv." + _tpl.level + " | " + _tpl.orientation + "]"` _id>>
+          <<option `_tpl.name + " [Lv." + _tpl.level + " | " + _tpl.intent + "]"` _id>>
         <</for>>
       <</listbox>>
     </div>
@@ -381,7 +400,7 @@
         <<for _i = 0; _i < _enemyKeys.length; _i++>>
           <<set _id = _enemyKeys[_i]>>
           <<set _tpl = window.EnemyDB[_id]>>
-          <<option `_tpl.name + " [Lv." + _tpl.level + " | " + _tpl.orientation + "]"` _id>>
+          <<option `_tpl.name + " [Lv." + _tpl.level + " | " + _tpl.intent + "]"` _id>>
         <</for>>
       <</listbox>>
     </div>
@@ -393,7 +412,7 @@
         <<for _i = 0; _i < _enemyKeys.length; _i++>>
           <<set _id = _enemyKeys[_i]>>
           <<set _tpl = window.EnemyDB[_id]>>
-          <<option `_tpl.name + " [Lv." + _tpl.level + " | " + _tpl.orientation + "]"` _id>>
+          <<option `_tpl.name + " [Lv." + _tpl.level + " | " + _tpl.intent + "]"` _id>>
         <</for>>
       <</listbox>>
     </div>
@@ -420,17 +439,18 @@
   <</button>>
 </fieldset>
 
-<!-- 3. ENEMY CARD INFO & ORIENTATION CHECKS -->
-<fieldset style="margin-bottom: 12px; border-color: #ffd54f;">
-  <legend><b>👁️ Card Metadata (???) & Orientation Tester</b></legend>
-  • <b>Parentheses Info:</b>
-    <<if _canSeeMeta>>
-      <b style="color: #66bb6a;">REVEALED</b> (Gender · Orientation · 💗% · Trait)
-    <<else>>
-      <b style="color: #ffb74d;">HIDDEN (???)</b>
-    <</if>>
-    | <b>Body Gender:</b> $gender<br>
-  • <<link "Toggle Carnal Intuition Passive">>
+<!-- 4. PHYSIQUE, MIND & STATE TESTERS -->
+<fieldset style="margin-bottom: 12px; border-color: #ce93d8;">
+  <legend><b>🧬 Boosters &amp; Combat State Testers (Hero Lv._heroLv)</b></legend>
+  • <<link "+250 Physique XP">><<run window.gainPillarXP("physique", 250)>><<goto "Debug_Console">><</link>> |
+    <<link "+250 Mind XP">><<run window.gainPillarXP("mind", 250)>><<goto "Debug_Console">><</link>> |
+    <<link "+1 All 6 Branches">>
+      <<set $physique.might += 1>><<set $physique.grace += 1>><<set $physique.grit += 1>>
+      <<set $mind.influence += 1>><<set $mind.craft += 1>><<set $mind.will += 1>>
+      <<run window.syncCoreStats()>>
+      <<goto "Debug_Console">>
+    <</link>><br>
+  • <<link "Toggle Carnal Intuition (??? Info)">>
       <<if !Array.isArray($passives)>><<set $passives = []>><</if>>
       <<if $passives.includes("carnal_intuition")>>
         <<set $passives = $passives.filter(function(p) { return p !== "carnal_intuition"; })>>
@@ -438,87 +458,17 @@
         <<run $passives.push("carnal_intuition")>>
       <</if>>
       <<goto "Debug_Console">>
-    <</link>>
-    <span style="font-size: 0.8em; color: #90a4ae;">(also auto-unlocks at Influence/Will 4+)</span><br>
-  • <<link "Switch Anatomy: Female Body">>
-      <<run window.applyGenderAnatomy("Female")>>
-      <<set $gender = "Female">>
-      <<goto "Debug_Console">>
-    <</link>> |
-    <<link "Switch Anatomy: Male Body">>
-      <<run window.applyGenderAnatomy("Male")>>
-      <<set $gender = "Male">>
-      <<goto "Debug_Console">>
-    <</link>>
-</fieldset>
-
-<!-- 4. PHYSIQUE, MIND & ITEMS BOOSTERS -->
-<fieldset style="margin-bottom: 12px; border-color: #ce93d8;">
-  <legend><b>🧬 Physique & Mind + Branches Boosters (Hero Lv._heroLv)</b></legend>
-  • <<link "+250 Physique XP">>
-      <<run window.gainPillarXP("physique", 250)>>
-      <<goto "Debug_Console">>
-    <</link>> |
-    <<link "+250 Mind XP">>
-      <<run window.gainPillarXP("mind", 250)>>
-      <<goto "Debug_Console">>
-    <</link>> |
-    <<link "+2 Points to Both Pillars">>
-      <<set $physique.points += 2>>
-      <<set $mind.points += 2>>
-      <<goto "Debug_Console">>
-    <</link>><br>
-  • <<link "+1 Rank to ALL 6 Sub-Branches">>
-      <<set $physique.might += 1>>
-      <<set $physique.grace += 1>>
-      <<set $physique.grit += 1>>
-      <<set $mind.influence += 1>>
-      <<set $mind.craft += 1>>
-      <<set $mind.will += 1>>
-      <<run window.syncCoreStats()>>
-      <<goto "Debug_Console">>
-    <</link>><br>
-  • <<link "+3 All Herbs, Vials, Scrap & Rags">>
-      <<run window.addItem("blood_herb", 3)>>
-      <<run window.addItem("bitter_root", 3)>>
-      <<run window.addItem("empty_vial", 3)>>
-      <<run window.addItem("scrap_metal", 4)>>
-      <<run window.addItem("old_rags", 4)>>
-      <<goto "Debug_Console">>
-    <</link>><br>
-  • <<link "+3 Scavenged Spots & +3 Herbs Gathered">>
-      <<set $stats.survival.spotsScavenged += 3>>
-      <<set $stats.survival.herbsGathered += 3>>
-      <<goto "Debug_Console">>
-    <</link>><br>
-  • <<link "+3 Night Semi-Nude Walks & +20 Lewdness">>
-      <<set $stats.adult.nightExposedWalks += 3>>
-      <<set $stats.adult.publicExposures += 3>>
-      <<set $lewdness = Math.clamp($lewdness + 20, 0, 100)>>
-      <<goto "Debug_Console">>
-    <</link>><br>
-  • <<link "Set Parasite Load to 100%">>
-      <<set $parasiteLoad = 100>>
+    <</link>> (Currently: <b><<= (_canSeeMeta ? "REVEALED" : "???")>></b>)<br>
+  • <<link "Set Exhausted (0 Stamina)">><<set $stamina = 0>><<goto "Debug_Console">><</link>> |
+    <<link "Set Mind Broken (0 Will)">><<set $mana = 0>><<goto "Debug_Console">><</link>> |
+    <<link "Full Restore (HP/Stam/Will/Needs/Clothes)">>
+      <<set $thirst = 100>><<set $hunger = 100>><<set $sleep = 100>><<set $hygiene = 100>>
+      <<set $bladder = 0>><<set $arousal = 0>><<set $pain = 0>>
+      <<set $health = $maxHealth>><<set $mana = $maxMana>><<set $stamina = $maxStamina>>
+      <<set $isEnslaved = false>><<set $slaveCaptor = null>>
+      <<run window.restoreClothes()>>
       <<goto "Debug_Console">>
     <</link>>
-</fieldset>
-
-<!-- 5. HIDDEN NEEDS & QUICK RESTORE -->
-<fieldset style="margin-bottom: 12px;">
-  <legend><b>Hidden Need Values & Quick Restore</b></legend>
-  • <b>Thirst:</b> <<print Math.round($thirst)>>% | <b>Hunger:</b> <<print Math.round($hunger)>>% | <b>Sleep:</b> <<print Math.round($sleep)>>% | <b>Hygiene:</b> <<print Math.round($hygiene)>>%<br>
-  • <b>Bladder:</b> <<print Math.round($bladder)>>% | <b>Arousal:</b> <<print Math.round($arousal)>>% | <b>Pain:</b> <<print Math.round($pain)>>% | <b>Lewdness:</b> $lewdness%<br><br>
-  <<link "+1 Hour">><<advanceTime 60>><<goto "Debug_Console">><</link>> |
-  <<link "+6 Hours">><<advanceTime 360>><<goto "Debug_Console">><</link>> |
-  <<link "+100 Coins">><<set $money += 100>><<goto "Debug_Console">><</link>> |
-  <<link "Reset Daily Scavenge Cooldowns">><<set $scavengedToday = {}>><<goto "Debug_Console">><</link>> |
-  <<link "Full Restore (HP/Mana/Stamina/Needs/Clothes)">>
-    <<set $thirst = 100>><<set $hunger = 100>><<set $sleep = 100>><<set $hygiene = 100>>
-    <<set $bladder = 0>><<set $arousal = 0>><<set $pain = 0>>
-    <<set $health = $maxHealth>><<set $mana = $maxMana>><<set $stamina = $maxStamina>>
-    <<run window.restoreClothes()>>
-    <<goto "Debug_Console">>
-  <</link>>
 </fieldset>
 
 <br>
