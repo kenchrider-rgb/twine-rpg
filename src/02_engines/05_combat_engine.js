@@ -25,6 +25,55 @@ window.getCombatStat = function(branch) {
   return base + bonus;
 };
 
+/* Перевірка, чи бачить гравець орієнтацію, привабливість та особливість ворога в дужках */
+window.canAnalyzeEnemy = function() {
+  var sv = State.variables;
+  var passives = Array.isArray(sv.passives) ? sv.passives : [];
+  if (passives.includes("carnal_intuition")) return true;
+  if (window.isSkillUnlocked("lst_t1_sed")) return true;
+  if (window.getCombatStat("influence") >= 4 || window.getCombatStat("will") >= 4) return true;
+  return false;
+};
+
+/* Визначення кольорового бейджа стану ворога */
+window.getEnemyStatus = function(e) {
+  if (!e) return { key: "guarded", label: "GUARDED" };
+  if (e.staggered > 0) return { key: "staggered", label: "STAGGERED" };
+  if (e.guard <= 0) return { key: "broken", label: "BROKEN" };
+  if (e.arousal >= 50) return { key: "aroused", label: "AROUSED" };
+  if (e.anger >= 65) return { key: "aggressive", label: "AGGRESSIVE" };
+  return { key: "guarded", label: "GUARDED" };
+};
+
+window.isEnemyDefeated = function(e) {
+  return !e || e.hp <= 0 || e.arousal >= 100;
+};
+
+window.syncCombatTarget = function(c) {
+  if (!c || !Array.isArray(c.enemies) || c.enemies.length === 0) return;
+  if (typeof c.targetIndex !== "number" || !c.enemies[c.targetIndex] || window.isEnemyDefeated(c.enemies[c.targetIndex])) {
+    var nextIdx = -1;
+    for (var i = 0; i < c.enemies.length; i++) {
+      if (!window.isEnemyDefeated(c.enemies[i])) {
+        nextIdx = i;
+        break;
+      }
+    }
+    c.targetIndex = (nextIdx !== -1) ? nextIdx : 0;
+  }
+  c.enemy = c.enemies[c.targetIndex];
+  c.enemyId = c.enemy.id;
+  c.attraction = c.enemy.attraction;
+};
+
+window.selectCombatTarget = function(index) {
+  var c = State.variables.combat;
+  if (!c || !Array.isArray(c.enemies) || !c.enemies[index]) return;
+  if (window.isEnemyDefeated(c.enemies[index])) return;
+  c.targetIndex = index;
+  window.syncCombatTarget(c);
+};
+
 window.ensureCombatStats = function() {
   var sv = State.variables;
   if (!sv.stats) sv.stats = {};
@@ -132,16 +181,13 @@ window.syncDefaultActions = function(c) {
   }
 };
 
-window.startEncounter = function(enemyId, returnPassage, inTown, zoneOverride) {
-  var sv = State.variables;
-  window.ensureCombatStats();
-  if (!sv.clothes) window.restoreClothes();
-
+window.buildCombatEnemy = function(enemyId, tier, milestoneLootMult) {
   var tpl = (window.EnemyDB && (window.EnemyDB[enemyId] || window.EnemyDB["cutthroat"])) || {
     name: "Alley Cutthroat",
     desc: "A street thug with a dagger.",
     gender: "male",
     orientation: "straight",
+    trait: "Standard",
     level: 1,
     baseXp: 35,
     zone: "town",
@@ -155,19 +201,60 @@ window.startEncounter = function(enemyId, returnPassage, inTown, zoneOverride) {
     isBoss: false
   };
 
-  var att = window.calcAttraction(tpl);
-  var zone = zoneOverride || tpl.zone || (inTown ? "town" : "forest");
-  if (!sv.regionThreat) sv.regionThreat = { town: 0, forest: 0, ruins: 0 };
-  var threat = sv.regionThreat[zone] || 0;
-
-  /* Regional Threat Scaling: 0-30 Normal | 31-70 Veteran | 71-100 Elite */
-  var tier = (threat >= 71) ? 2 : (threat >= 31 ? 1 : 0);
   var prefix = (tier === 2) ? "Elite " : (tier === 1 ? "Veteran " : "");
   var hpMult = (tier === 2) ? 1.6 : (tier === 1 ? 1.25 : 1.0);
   var dmgMult = (tier === 2) ? 1.35 : (tier === 1 ? 1.15 : 1.0);
   var lvlBonus = (tier === 2) ? 4 : (tier === 1 ? 2 : 0);
   var xpMult = (tier === 2) ? 1.75 : (tier === 1 ? 1.3 : 1.0);
   var lootMult = (tier === 2) ? 2.0 : (tier === 1 ? 1.4 : 1.0);
+
+  var finalLevel = (tpl.level || 1) + lvlBonus;
+  var finalMaxHp = Math.round(tpl.maxHp * hpMult);
+  var finalXp = Math.round((tpl.baseXp || 40) * xpMult);
+  var finalCoins = Math.round(tpl.lootCoins * lootMult * milestoneLootMult);
+  var att = window.calcAttraction(tpl);
+
+  return {
+    id: enemyId,
+    name: prefix + tpl.name,
+    desc: tpl.desc,
+    gender: tpl.gender,
+    orientation: tpl.orientation,
+    trait: tpl.trait || "Standard",
+    packSize: tpl.packSize || 1,
+    attraction: att,
+    isBoss: !!tpl.isBoss,
+    level: finalLevel,
+    tier: tier,
+    baseXp: finalXp,
+    dmgMult: dmgMult,
+    hp: finalMaxHp,
+    maxHp: finalMaxHp,
+    guard: tpl.maxGuard,
+    maxGuard: tpl.maxGuard,
+    arousal: 5,
+    anger: tpl.anger,
+    lustGain: tpl.lustGain,
+    roughness: tpl.roughness,
+    difficulty: tpl.difficulty + tier,
+    lootCoins: finalCoins,
+    staggered: 0
+  };
+};
+
+/* Підтримує 1 ворога ("drunk_patron") або масив до 3 ворогів (["drunk_patron", "cutthroat"]) */
+window.startEncounter = function(enemyIds, returnPassage, inTown, zoneOverride) {
+  var sv = State.variables;
+  window.ensureCombatStats();
+  if (!sv.clothes) window.restoreClothes();
+
+  var idList = Array.isArray(enemyIds) ? enemyIds.slice(0, 3) : [enemyIds || "cutthroat"];
+  var firstTpl = (window.EnemyDB && window.EnemyDB[idList[0]]) || { zone: "town" };
+  var zone = zoneOverride || firstTpl.zone || (inTown ? "town" : "forest");
+
+  if (!sv.regionThreat) sv.regionThreat = { town: 0, forest: 0, ruins: 0 };
+  var threat = sv.regionThreat[zone] || 0;
+  var tier = (threat >= 71) ? 2 : (threat >= 31 ? 1 : 0);
 
   var heroLv = (typeof window.getHeroLevel === "function")
     ? window.getHeroLevel()
@@ -177,17 +264,20 @@ window.startEncounter = function(enemyId, returnPassage, inTown, zoneOverride) {
     : Math.floor(heroLv / 5);
   var milestoneLootMult = 1 + (milestoneTier * 0.10);
 
-  var finalLevel = (tpl.level || 1) + lvlBonus;
-  var finalMaxHp = Math.round(tpl.maxHp * hpMult);
-  var finalXp = Math.round((tpl.baseXp || 40) * xpMult);
-  var finalCoins = Math.round(tpl.lootCoins * lootMult * milestoneLootMult);
+  var enemies = [];
+  for (var i = 0; i < idList.length; i++) {
+    enemies.push(window.buildCombatEnemy(idList[i], tier, milestoneLootMult));
+  }
 
-  /* Правило контракту §3.3: Quick Dispatch доступний при heroLv - enemy.level >= 3 */
-  var canQuickDispatch = !tpl.isBoss && ((heroLv - finalLevel) >= 3);
+  var primary = enemies[0];
+  var canQuickDispatch = (enemies.length === 1) && !primary.isBoss && ((heroLv - primary.level) >= 3);
+  var introLine = (enemies.length === 1)
+    ? (primary.name + " (Lv." + primary.level + ") steps into your path, weapon ready and eyes sizing you up!")
+    : ("Hostiles block your path (" + enemies.map(function(x) { return x.name; }).join(", ") + ")!");
 
   sv.inCombat = true;
   sv.combat = {
-    enemyId: enemyId,
+    enemyId: primary.id,
     returnPassage: returnPassage || "Town_Square",
     inTown: !!inTown,
     zone: zone,
@@ -195,32 +285,14 @@ window.startEncounter = function(enemyId, returnPassage, inTown, zoneOverride) {
     turn: 1,
     outcome: null,
     outcomeText: "",
-    attraction: att,
+    enemies: enemies,
+    targetIndex: 0,
+    enemy: primary,
+    attraction: primary.attraction,
     canQuickDispatch: canQuickDispatch,
     submissiveActs: 0,
     dominantActs: 0,
     evading: false,
-    enemy: {
-      name: prefix + tpl.name,
-      desc: tpl.desc,
-      gender: tpl.gender,
-      orientation: tpl.orientation,
-      level: finalLevel,
-      tier: tier,
-      baseXp: finalXp,
-      dmgMult: dmgMult,
-      hp: finalMaxHp,
-      maxHp: finalMaxHp,
-      guard: tpl.maxGuard,
-      maxGuard: tpl.maxGuard,
-      arousal: 5,
-      anger: tpl.anger,
-      lustGain: tpl.lustGain,
-      roughness: tpl.roughness,
-      difficulty: tpl.difficulty + tier,
-      lootCoins: finalCoins,
-      staggered: 0
-    },
     player: {
       leftGrip: null,
       rightGrip: null,
@@ -238,7 +310,7 @@ window.startEncounter = function(enemyId, returnPassage, inTown, zoneOverride) {
       mouth: "soothe",
       body: "squirm"
     },
-    log: [prefix + tpl.name + " (Lv." + finalLevel + ") steps into your path, weapon ready and eyes sizing you up!"]
+    log: [introLine]
   };
 };
 
@@ -249,6 +321,7 @@ window.quickDispatchEncounter = function() {
   if (!c || c.outcome || !c.canQuickDispatch) return;
 
   window.ensureCombatStats();
+  window.syncCombatTarget(c);
   var e = c.enemy;
   var grit = window.getCombatStat("grit");
   var stamCost = (grit >= 6) ? 4 : 8;
@@ -284,10 +357,11 @@ window.endEncounter = function() {
 window.applyEnemyArousal = function(c, baseLust, isPhysicalContact) {
   var sv = State.variables;
   var e = c.enemy;
-  if (c.attraction <= 0 && !isPhysicalContact) {
+  var att = (typeof e.attraction === "number") ? e.attraction : c.attraction;
+  if (att <= 0 && !isPhysicalContact) {
     return 0;
   }
-  var attMult = (c.attraction > 0) ? c.attraction : 0.25;
+  var attMult = (att > 0) ? att : 0.25;
   var guardFactor = (e.guard > 60) ? 0.35 : (e.guard > 30 ? 0.70 : 1.15);
   var expBonus = 1.0;
   if (sv.clothes.upper !== "dressed") expBonus += 0.15;
@@ -308,6 +382,7 @@ window.processCombatTurn = function(command) {
 
   window.ensureCombatStats();
   if (!sv.clothes) window.restoreClothes();
+  window.syncCombatTarget(c);
 
   var p = c.player;
   var e = c.enemy;
@@ -315,7 +390,6 @@ window.processCombatTurn = function(command) {
   var log = [];
   c.evading = false;
 
-  /* 6 актуальних підгілок замість застарілих 4 статів */
   var might = window.getCombatStat("might");
   var grace = window.getCombatStat("grace");
   var grit = window.getCombatStat("grit");
@@ -329,7 +403,6 @@ window.processCombatTurn = function(command) {
     ? window.getHeroMilestoneTier()
     : Math.floor(heroLv / 5);
 
-  /* Віха героя (§3.2): +1 до фіз. захисту та опору збудженню за кожні 5 рівнів */
   var dmgReduce = Math.floor(grit / 3) + milestoneTier;
   var willArousalResist = Math.floor(will / 3) + milestoneTier;
 
@@ -350,7 +423,7 @@ window.processCombatTurn = function(command) {
   var isMagicFinish = ["arcane_bolt", "blood_lash", "dawn_smite", "point_blank_bolt"].includes(command);
 
   /* Passive Aura: Avatar of Temptation */
-  if (window.isSkillUnlocked("lst_t3_shameless") && c.attraction > 0 && (sv.clothes.upper !== "dressed" || sv.clothes.lower !== "dressed")) {
+  if (window.isSkillUnlocked("lst_t3_shameless") && e.attraction > 0 && (sv.clothes.upper !== "dressed" || sv.clothes.lower !== "dressed")) {
     e.guard = Math.max(0, e.guard - 12);
     log.push("👑 Your shameless aura erodes " + e.name + "'s composure (-12 Guard).");
   }
@@ -363,7 +436,6 @@ window.processCombatTurn = function(command) {
     log.push("Your body shudders uncontrollably from climax tremors, leaving you defenseless this turn.");
   }
   else if (c.range === "distant") {
-    /* --- DISTANT / CLASSIC RPG TURN --- */
     if (command === "heavy_strike") {
       var bonusDmg = window.isSkillUnlocked("bdy_t1_atk") ? 4 : 0;
       var crit = (window.isSkillUnlocked("bdy_t2_war") && Math.random() < 0.25);
@@ -436,7 +508,7 @@ window.processCombatTurn = function(command) {
       window.awardCombatPillarXP("mind", 4);
       var baseCharmLust = window.isSkillUnlocked("mnd_t1_glam") ? 18 : 10;
       var gainedLust = window.applyEnemyArousal(c, baseCharmLust, false);
-      if (c.attraction > 0) {
+      if (e.attraction > 0) {
         log.push("🌫️ Pink glamour mist clouds " + e.name + "'s senses (-" + gDrop + " Guard, +" + gainedLust + " Enemy Arousal).");
       } else {
         log.push("🌫️ Glamour mist clouds " + e.name + "'s focus (-" + gDrop + " Guard), though their orientation resists the lust.");
@@ -455,7 +527,7 @@ window.processCombatTurn = function(command) {
     }
     else if (command === "dawn_smite") {
       sv.mana = Math.max(0, sv.mana - 15);
-      var vsEvil = (c.enemyId === "orc_scout" || c.enemyId === "corrupted_knight") ? 12 : 0;
+      var vsEvil = (e.id === "orc_scout" || e.id === "corrupted_knight") ? 12 : 0;
       var sDmg = Math.max(8, might + will + 6 + vsEvil);
       e.hp = Math.max(0, e.hp - sDmg);
       e.guard = Math.max(0, e.guard - 25);
@@ -481,21 +553,21 @@ window.processCombatTurn = function(command) {
       sv.lewdness = Math.clamp(sv.lewdness + 2, 0, 100);
       window.awardCombatPillarXP("mind", 4);
 
-      if (c.attraction > 0) {
+      if (e.attraction > 0) {
         var gLoss = (window.isSkillUnlocked("lst_t1_exh") ? 28 : 18) + influence;
         e.guard = Math.max(0, e.guard - gLoss);
         var lust = window.applyEnemyArousal(c, 16, false);
         log.push("👁️ You deliberately pull your clothing aside, baring your skin! " + e.name + " stares hungrily (-" + gLoss + " Guard, +" + lust + " Arousal).");
       } else {
         e.anger = Math.clamp(e.anger + 15, 0, 100);
-        log.push("👁️ You bare your skin, but " + e.name + " (" + e.orientation + ") is completely unimpressed and takes it as an insult (+15 Anger)!");
+        log.push("👁️ You bare your skin, but " + e.name + " is completely unimpressed and takes it as an insult (+15 Anger)!");
       }
     }
     else if (command === "sultry_taunt") {
       sv.stats.adult.seductionsUsed += 1;
       sv.lewdness = Math.clamp(sv.lewdness + 2, 0, 100);
       window.awardCombatPillarXP("mind", 4);
-      if (c.attraction > 0) {
+      if (e.attraction > 0) {
         var tGuard = 16 + influence * 2;
         e.guard = Math.max(0, e.guard - tGuard);
         e.anger = Math.clamp(e.anger - 10, 0, 100);
@@ -517,11 +589,10 @@ window.processCombatTurn = function(command) {
     }
   }
   else {
-    /* --- TIER 2 & 3: CLINCH / GROUND MULTI-LIMB TURN --- */
+    /* --- CLINCH / GROUND MULTI-LIMB TURN --- */
     var didCover = false;
     var didSquirm = false;
 
-    /* 1. Hands / Arms / Point-blank Magic */
     if (!p.leftGrip || !p.rightGrip) {
       if (act.hands === "strike") {
         var cDmg = Math.max(3, might + Math.floor(Math.random() * 5) - painPenalty);
@@ -604,7 +675,6 @@ window.processCombatTurn = function(command) {
       }
     }
 
-    /* 2. Legs */
     if (!p.legsGrip) {
       if (act.legs === "kick") {
         var kDmg = Math.max(4, might + 3 + Math.floor(Math.random() * 5) - painPenalty);
@@ -660,7 +730,6 @@ window.processCombatTurn = function(command) {
       }
     }
 
-    /* 3. Mouth */
     if (p.mouthState === "free") {
       if (act.mouth === "scream") {
         e.anger = Math.clamp(e.anger + 12, 0, 100);
@@ -733,7 +802,6 @@ window.processCombatTurn = function(command) {
       }
     }
 
-    /* 4. Body / Hips */
     var isPen = (p.groinState === "penetrated" || p.rearState === "penetrated");
     if (!isPen) {
       if (act.body === "squirm") {
@@ -777,40 +845,81 @@ window.processCombatTurn = function(command) {
   }
 
   /* =====================================================================
-     2. CHECK IMMEDIATE VICTORY / GUARD RESCUE
+     2. CHECK TARGET DEFEAT / GUARD RESCUE / FULL ENCOUNTER VICTORY
      ===================================================================== */
-  if (e.hp <= 0) {
-    sv.stats.combat.combatsWon += 1;
-    sv.stats.combat.kills += 1;
+  if (e.hp <= 0 || e.arousal >= 100) {
+    var defeatedByLust = (e.arousal >= 100 && e.hp > 0);
     sv.money = (sv.money || 0) + e.lootCoins;
 
-    if (sv.regionThreat && sv.regionThreat[c.zone] !== undefined) {
-      sv.regionThreat[c.zone] = Math.clamp(sv.regionThreat[c.zone] + 5, 0, 100);
+    if (defeatedByLust) {
+      sv.stats.adult.sexCount += 1;
+      sv.lewdness = Math.clamp(sv.lewdness + 3, 0, 100);
+      if (c.submissiveActs >= c.dominantActs) {
+        sv.stats.adult.submissionCount += 1;
+      } else {
+        sv.stats.adult.dominationCount += 1;
+      }
+      if (e.gender !== "female" && (p.groinState === "penetrated" || p.rearState === "penetrated")) {
+        sv.stats.adult.creampiesReceived += 1;
+        log.push("💦 " + e.name + " shudders violently and climaxes deep inside you!");
+      } else {
+        log.push("💦 " + e.name + " groans loudly, reaches climax, and drops out of the fight!");
+      }
+    } else {
+      sv.stats.combat.kills += 1;
+      log.push("💀 " + e.name + " collapses onto the ground, defeated!");
     }
 
-    var winPillar = isMagicFinish ? "mind" : "physique";
-    var scaledWinXp = (typeof window.calcScaledCombatXP === "function")
-      ? window.calcScaledCombatXP(e.baseXp, e.level, winPillar)
-      : e.baseXp;
-    var gainedWinXp = window.awardCombatPillarXP(winPillar, scaledWinXp);
-    var pillarLabel = isMagicFinish ? "Mind XP" : "Physique XP";
+    var remaining = c.enemies.filter(function(foe) { return !window.isEnemyDefeated(foe); });
+    if (remaining.length > 0) {
+      c.range = "distant";
+      p.leftGrip = null;
+      p.rightGrip = null;
+      p.legsGrip = null;
+      window.syncCombatTarget(c);
+      log.push("⚔️ You shift your focus to " + c.enemy.name + "!");
+    } else {
+      sv.stats.combat.combatsWon += 1;
+      if (sv.regionThreat && sv.regionThreat[c.zone] !== undefined) {
+        sv.regionThreat[c.zone] = Math.clamp(sv.regionThreat[c.zone] + (defeatedByLust ? 3 : 5), 0, 100);
+      }
 
-    c.outcome = "victory";
-    c.outcomeText = e.name + " collapses groaning onto the ground, defeated! You recover " + e.lootCoins + " coins and +" + gainedWinXp + " " + pillarLabel + ".";
-    c.log = log;
-    return;
+      var totalCoins = 0;
+      var totalBaseXp = 0;
+      var maxEnemyLv = 1;
+      for (var j = 0; j < c.enemies.length; j++) {
+        totalCoins += c.enemies[j].lootCoins;
+        totalBaseXp += c.enemies[j].baseXp;
+        if (c.enemies[j].level > maxEnemyLv) maxEnemyLv = c.enemies[j].level;
+      }
+
+      var winPillar = (defeatedByLust || isMagicFinish) ? "mind" : "physique";
+      var scaledWinXp = (typeof window.calcScaledCombatXP === "function")
+        ? window.calcScaledCombatXP(totalBaseXp, maxEnemyLv, winPillar)
+        : totalBaseXp;
+      var gainedWinXp = window.awardCombatPillarXP(winPillar, scaledWinXp);
+      var pillarLabel = (winPillar === "mind") ? "Mind XP" : "Physique XP";
+
+      c.outcome = defeatedByLust ? "npc_climax" : "victory";
+      c.outcomeText = "All opponents are defeated! You recover " + totalCoins + " coins and +" + gainedWinXp + " " + pillarLabel + ".";
+      c.log = log;
+      return;
+    }
   }
 
   if (c.inTown && p.screamProgress >= 100) {
     c.outcome = "rescued";
-    c.outcomeText = "Watchman Marek rounds the corner with a raised halberd! " + e.name + " curses and flees into the shadows.";
+    c.outcomeText = "Watchman Marek rounds the corner with a raised halberd! Your attackers curse and flee into the shadows.";
     c.log = log;
     return;
   }
 
   /* =====================================================================
-     3. ENEMY AI TURN (Range Closing -> Grapple -> Undress -> Penetrate)
+     3. ENEMY AI TURN
      ===================================================================== */
+  window.syncCombatTarget(c);
+  e = c.enemy;
+
   if (e.staggered > 0) {
     e.staggered -= 1;
     log.push(e.name + " reels from your blow and recovers their footing.");
@@ -819,7 +928,7 @@ window.processCombatTurn = function(command) {
       sv.stats.combat.dodges += 1;
       window.awardCombatPillarXP("physique", 3);
       log.push("💨 You nimbly sidestep " + e.name + "'s lunge!");
-    } else if (e.anger >= 65 || (c.attraction <= 0 && e.arousal < 30)) {
+    } else if (e.anger >= 65 || (e.attraction <= 0 && e.arousal < 30)) {
       var rDmg = Math.max(1, Math.round((9 + Math.floor(Math.random() * 6)) * e.roughness * (e.dmgMult || 1)) - dmgReduce);
       sv.health = Math.max(0, sv.health - rDmg);
       sv.pain = Math.clamp(sv.pain + Math.round(10 * e.roughness), 0, 100);
@@ -881,7 +990,7 @@ window.processCombatTurn = function(command) {
         c.range = "pinned";
         log.push(e.name + " forces your thighs apart and pins your legs!");
       }
-      else if ((p.groinState === "exposed" || p.rearState === "exposed") && (p.legsGrip || c.range === "pinned") && p.groinState !== "penetrated" && c.attraction > 0) {
+      else if ((p.groinState === "exposed" || p.rearState === "exposed") && (p.legsGrip || c.range === "pinned") && p.groinState !== "penetrated" && e.attraction > 0) {
         p.groinState = "penetrated";
         var pSelfArousal = Math.max(3, (window.isSkillUnlocked("sol_t1_will") ? 10 : 14) - willArousalResist);
         sv.arousal = Math.clamp(sv.arousal + pSelfArousal, 0, sv.maxArousal);
@@ -912,7 +1021,7 @@ window.processCombatTurn = function(command) {
         caressArousal = Math.max(2, caressArousal - willArousalResist);
         sv.arousal = Math.clamp(sv.arousal + caressArousal, 0, sv.maxArousal);
         var fEnemyLust = window.applyEnemyArousal(c, e.lustGain, true);
-        if (p.mouthState === "free" && c.attraction > 0 && Math.random() < 0.35) {
+        if (p.mouthState === "free" && e.attraction > 0 && Math.random() < 0.35) {
           p.mouthState = "kissed";
           log.push(e.name + " captures your lips in a forceful kiss while roaming hands over your body (+" + caressArousal + " Arousal, +" + fEnemyLust + " Enemy Arousal).");
         } else {
@@ -943,36 +1052,6 @@ window.processCombatTurn = function(command) {
     }
   }
 
-  if (e.arousal >= 100) {
-    sv.stats.adult.sexCount += 1;
-    sv.lewdness = Math.clamp(sv.lewdness + 3, 0, 100);
-
-    if (sv.regionThreat && sv.regionThreat[c.zone] !== undefined) {
-      sv.regionThreat[c.zone] = Math.clamp(sv.regionThreat[c.zone] + 3, 0, 100);
-    }
-
-    var scaledLustXp = (typeof window.calcScaledCombatXP === "function")
-      ? window.calcScaledCombatXP(e.baseXp, e.level, "mind")
-      : e.baseXp;
-    var gainedLustXp = window.awardCombatPillarXP("mind", scaledLustXp);
-
-    if (c.submissiveActs >= c.dominantActs) {
-      sv.stats.adult.submissionCount += 1;
-    } else {
-      sv.stats.adult.dominationCount += 1;
-    }
-    if (e.gender !== "female" && (p.groinState === "penetrated" || p.rearState === "penetrated")) {
-      sv.stats.adult.creampiesReceived += 1;
-      log.push("💦 " + e.name + " shudders violently and climaxes deep inside you!");
-    } else {
-      log.push("💦 " + e.name + " groans loudly and reaches climax!");
-    }
-    c.outcome = "npc_climax";
-    c.outcomeText = "Spent and breathless after climaxing, " + e.name + " slumps back and retreats. You gain +" + gainedLustXp + " Mind XP.";
-    c.log = log;
-    return;
-  }
-
   if (sv.health <= 0 || (sv.stamina <= 0 && sv.pain >= 90)) {
     sv.health = Math.max(5, sv.health);
     sv.stats.trauma.nearDeathEvents += 1;
@@ -980,7 +1059,7 @@ window.processCombatTurn = function(command) {
     var stolen = Math.min(sv.money || 0, 10);
     sv.money = (sv.money || 0) - stolen;
     c.outcome = "defeat";
-    c.outcomeText = "Exhausted and battered, you black out. When you come to, " + e.name + " is gone" + (stolen > 0 ? " along with " + stolen + " coins." : ".");
+    c.outcomeText = "Exhausted and battered, you black out. When you come to, your attackers are gone" + (stolen > 0 ? " along with " + stolen + " coins." : ".");
     c.log = log;
     return;
   }
