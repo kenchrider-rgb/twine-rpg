@@ -104,263 +104,143 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 		<div id="init-lacking"><p>Browser lacks capabilities required to play.</p><p>Upgrade or switch to another browser.</p></div>
 		<div id="init-loading"><div>Loading&hellip;</div></div>
 	</div>
-	<!-- UUID://87D22B4D-8584-4F91-9223-6C08238274B5// --><tw-storydata name="Тест" startnode="6" creator="Tweego" creator-version="2.1.1+81d1d71" ifid="87D22B4D-8584-4F91-9223-6C08238274B5" zoom="0.6" format="SugarCube" format-version="2.37.3" options="" hidden><style role="stylesheet" id="twine-user-stylesheet" type="text/twine-css">/* --- Prologue Header Animation --- */
-.smoke-header {
-  font-size: 2.5em;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  margin-bottom: 1em;
-  opacity: 0;
-  
-  -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%);
-  mask-image: linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%);
-  -webkit-mask-size: 300% 100%;
-  mask-size: 300% 100%;
-  -webkit-mask-position: 100% 0;
-  mask-position: 100% 0;
-  
-  animation: revealLeftToRight 1.5s cubic-bezier(0.25, 1, 0.5, 1) 0.2s forwards;
-}
-
-/* --- Prologue Body Text Animation --- */
-.smoke-text {
-  opacity: 0;
-  margin-bottom: 1.2em;
-  line-height: 1.6;
-  -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%);
-  mask-image: linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%);
-  -webkit-mask-size: 300% 100%;
-  mask-size: 300% 100%;
-  -webkit-mask-position: 100% 0;
-  mask-position: 100% 0;
-  
-  animation: revealLeftToRight 1.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-}
-
-@keyframes revealLeftToRight {
-  0% {
-    opacity: 0;
-    -webkit-mask-position: 100% 0;
-    mask-position: 100% 0;
-  }
-  100% {
-    opacity: 1;
-    -webkit-mask-position: 0% 0;
-    mask-position: 0% 0;
-  }
-}
-
-.delay-1 { animation-delay: 1.2s; }
-.delay-2 { animation-delay: 2.8s; }
-.delay-3 { animation-delay: 4.4s; }
-.delay-4 { animation-delay: 6.0s; }
-.delay-5 { animation-delay: 7.6s; }
-.delay-6 { animation-delay: 9.2s; }
-.delay-button { animation-delay: 10.8s; }
-
-/* --- Narrative Need Alerts (PassageHeader) --- */
-.narrative-notice {
-  background: rgba(255, 255, 255, 0.05);
-  border-left: 3px solid #90caf9;
-  padding: 8px 12px;
-  margin-bottom: 1.2em;
-  color: #b0bec5;
-  font-style: italic;
+	<!-- UUID://87D22B4D-8584-4F91-9223-6C08238274B5// --><tw-storydata name="Тест" startnode="6" creator="Tweego" creator-version="2.1.1+81d1d71" ifid="87D22B4D-8584-4F91-9223-6C08238274B5" zoom="0.6" format="SugarCube" format-version="2.37.3" options="" hidden><style role="stylesheet" id="twine-user-stylesheet" type="text/twine-css">/* --- Compact Enemy Cards UI --- */
+.enemy-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+  margin-bottom: 8px;
 }
 
-/* --- Permanent Trait & Level-Up Notice (PassageHeader) --- */
-.perk-notice {
-  background: rgba(171, 71, 188, 0.14);
-  border-left: 3px solid #ce93d8;
-  padding: 8px 12px;
-  margin-bottom: 1.2em;
-  color: #f3e5f5;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-/* --- Hybrid Combat UI Styling --- */
-.combat-panel {
+.enemy-card {
+  position: relative;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid #444;
+  border: 1px solid #3c3c46;
   border-radius: 6px;
-  padding: 10px;
-  margin-bottom: 10px;
+  padding: 7px 10px;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.combat-log {
-  background: rgba(239, 83, 80, 0.06);
-  border-left: 3px solid #ef9a9a;
-  padding: 8px 10px;
-  margin-bottom: 10px;
-  font-size: 0.9em;
-  line-height: 1.45;
+.enemy-card.is-targeted {
+  border-color: #ffd54f;
+  background: rgba(255, 213, 79, 0.06);
 }
 
-.combat-grid {
+.enemy-card > a.link-internal {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+}
+
+.enemy-card-top {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.limb-box {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3px 8px;
   margin-bottom: 6px;
-  padding: 6px 10px;
-  border-color: #444;
-  border-radius: 6px;
-  font-size: 0.85em;
 }
 
-.limb-box button {
-  margin-right: 6px;
-  margin-bottom: 4px;
-  font-size: 0.9em;
-}
-
-.limb-box label {
-  display: inline-block;
-  margin-right: 12px;
-  margin-bottom: 4px;
-  cursor: pointer;
-}
-
-/* --- Disciplines & Dynamic Skill Tree UI (Mobile + Desktop) --- */
-.disc-tabs {
+.enemy-name-row {
   display: flex;
-  overflow-x: auto;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 5px;
-  padding-bottom: 4px;
 }
 
-.disc-tab-btn {
-  flex: 1 0 64px;
-  padding: 6px 4px;
+.enemy-name {
+  font-weight: 700;
+  font-size: 0.94em;
+  color: #ef9a9a;
+}
+
+.enemy-lv {
   font-size: 0.76em;
-  border: 1px solid #444;
-  background: rgba(255, 255, 255, 0.03);
-  color: #cfd8dc;
-  border-radius: 5px;
-  text-align: center;
-  cursor: pointer;
-  line-height: 1.25;
+  color: #ffd54f;
+  font-weight: 600;
 }
 
-.disc-tab-btn.active {
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-  font-weight: bold;
-  border-width: 2px;
-}
-
-.tree-wrapper {
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid #333;
-  border-radius: 6px;
-  padding: 8px;
-  margin-bottom: 10px;
-  overflow-x: auto;
-}
-
-.tree-headers {
-  display: grid;
-  gap: 6px;
-  text-align: center;
-  font-size: 0.74em;
-  font-weight: bold;
-  color: #90a4ae;
+.enemy-badge {
+  font-size: 0.66em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: 4px;
   text-transform: uppercase;
-  margin-bottom: 6px;
 }
 
-.tree-row {
+.badge-aggressive {
+  background: rgba(239, 83, 80, 0.2);
+  color: #ff8a80;
+  border: 1px solid rgba(239, 83, 80, 0.45);
+}
+
+.badge-guarded {
+  background: rgba(66, 165, 245, 0.2);
+  color: #90caf9;
+  border: 1px solid rgba(66, 165, 245, 0.45);
+}
+
+.badge-aroused {
+  background: rgba(240, 98, 146, 0.22);
+  color: #f48fb1;
+  border: 1px solid rgba(240, 98, 146, 0.5);
+}
+
+.badge-broken {
+  background: rgba(255, 213, 79, 0.2);
+  color: #ffe082;
+  border: 1px solid rgba(255, 213, 79, 0.45);
+}
+
+.badge-staggered {
+  background: rgba(255, 112, 67, 0.22);
+  color: #ffab91;
+  border: 1px solid rgba(255, 112, 67, 0.45);
+}
+
+.enemy-parens {
+  font-size: 0.74em;
+  color: #b0bec5;
+}
+
+.enemy-bars-grid {
   display: grid;
-  gap: 6px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }
 
-.tree-connectors {
-  display: grid;
-  gap: 6px;
-  text-align: center;
-  color: #555;
-  font-size: 0.85em;
-  line-height: 1;
-  margin: 2px 0;
-}
-
-.skill-node {
-  border: 1px solid #444;
-  border-radius: 6px;
-  padding: 6px 4px;
-  text-align: center;
-  cursor: pointer;
-  background: rgba(255, 255, 255, 0.03);
-  transition: transform 0.1s ease;
-}
-
-.skill-node.selected-node {
-  outline: 2px solid #90caf9;
-  outline-offset: 1px;
-}
-
-.skill-node.state-unlocked {
-  border-color: #66bb6a;
-  background: rgba(102, 187, 106, 0.16);
-}
-
-.skill-node.state-available {
-  border-color: #f06292;
-  background: rgba(240, 98, 146, 0.18);
-  box-shadow: 0 0 6px rgba(240, 98, 146, 0.4);
-}
-
-.skill-node.state-partial {
-  border-color: #ffb74d;
-  background: rgba(255, 183, 77, 0.10);
-}
-
-.skill-node.state-locked,
-.skill-node.state-secret_locked {
-  opacity: 0.52;
-}
-
-.node-icon {
-  font-size: 1.2em;
+.enemy-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72em;
+  color: #cfd8dc;
   margin-bottom: 2px;
 }
 
-.node-title {
-  font-size: 0.74em;
-  font-weight: bold;
-  line-height: 1.15;
-  margin-bottom: 3px;
+.enemy-bar-track {
+  height: 5px;
+  background: #26262e;
+  border-radius: 3px;
+  overflow: hidden;
 }
 
-.node-badge {
-  font-size: 0.65em;
-  color: #cfd8dc;
+.enemy-bar-fill {
+  height: 100%;
+  transition: width 0.2s ease;
 }
 
-.inspector-panel {
-  background: rgba(144, 202, 249, 0.06);
-  border: 1px solid #546e7a;
-  border-radius: 6px;
-  padding: 10px;
-}
+.fill-hp    { background: #ef5350; }
+.fill-guard { background: #42a5f5; }
+.fill-lust  { background: #f06292; }
 
-.skill-type-tag {
-  font-size: 0.7em;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #ce93d8;
-  font-weight: bold;
-}
-</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* twine-user-script #1: "disciplines_db.js" */
+.enemy-desc-line {
+  font-size: 0.76em;
+  color: #90a4ae;
+  font-style: italic;
+  margin-top: 5px;
+}</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* twine-user-script #1: "disciplines_db.js" */
 window.BranchDB = {
   might: {
     id: "might", pillar: "physique",
@@ -702,6 +582,7 @@ window.EnemyDB = {
     desc: "A flushed, heavy-breathing townsman cornering you with slurred promises.",
     gender: "male",
     orientation: "bi",
+    trait: "Weak to Charm",
     level: 1,
     baseXp: 35,
     zone: "town",
@@ -719,6 +600,7 @@ window.EnemyDB = {
     desc: "A wiry street thug with a dagger and a cold stare. Strictly interested in women.",
     gender: "male",
     orientation: "straight",
+    trait: "High Guard",
     level: 3,
     baseXp: 55,
     zone: "town",
@@ -736,6 +618,7 @@ window.EnemyDB = {
     desc: "A scarred outlaw scout wielding a curved hunting blade and eyeing men hungrily.",
     gender: "female",
     orientation: "straight",
+    trait: "Agile Striker",
     level: 4,
     baseXp: 70,
     zone: "forest",
@@ -748,11 +631,31 @@ window.EnemyDB = {
     lootCoins: 15,
     isBoss: false
   },
+  "goblin_pack": {
+    name: "Goblin Skirmishers",
+    desc: "A screeching pack of feral goblins darting in from the undergrowth together.",
+    gender: "male",
+    orientation: "predator",
+    trait: "Swarm • Low Guard",
+    packSize: 3,
+    level: 2,
+    baseXp: 60,
+    zone: "forest",
+    maxHp: 95,
+    maxGuard: 30,
+    anger: 50,
+    lustGain: 18,
+    roughness: 0.85,
+    difficulty: 5,
+    lootCoins: 16,
+    isBoss: false
+  },
   "orc_scout": {
     name: "Orc Raider Scout",
     desc: "A towering, scarred orc vanguard with iron-grip hands and brutal, relentless strength.",
     gender: "male",
     orientation: "predator",
+    trait: "Heavy Grappler",
     level: 6,
     baseXp: 105,
     zone: "forest",
@@ -770,6 +673,7 @@ window.EnemyDB = {
     desc: "A hulking warrior clad in cracked black plate, radiating dark corruption and predatory hunger.",
     gender: "male",
     orientation: "bi",
+    trait: "Armored Boss",
     level: 10,
     baseXp: 175,
     zone: "ruins",
@@ -898,9 +802,9 @@ Object.assign(window.ItemDB, {
 window.PerkDB = {
   "iron_muscle": {
     name: "Iron Muscle",
-    desc: "+5 to Strength.",
+    desc: "+2 to Might.",
     icon: "🏋️",
-    stats: { strength: 5 },
+    stats: { might: 2 },
     check: function() { return State.variables.stats.combat.hitsTaken >= 5; }
   },
   "iron_skin": {
@@ -924,11 +828,23 @@ window.PerkDB = {
     stats: { priceMult: 0.8 },
     check: function() { return State.variables.stats.social.itemsBought >= 3; }
   },
+  "carnal_intuition": {
+    name: "Carnal Intuition",
+    desc: "Read an opponent's gender, orientation, attraction, and combat weakness in battle.",
+    icon: "👁️",
+    stats: { influence: 1 },
+    check: function() {
+      var sv = State.variables;
+      var sedUsed = (sv.stats && sv.stats.adult) ? (sv.stats.adult.seductionsUsed || 0) : 0;
+      var inf = (sv.mind && sv.mind.influence) ? sv.mind.influence : 1;
+      return sedUsed >= 3 || inf >= 4;
+    }
+  },
   "abyssal_taint": {
     name: "Abyssal Taint",
-    desc: "Dark power sharpens your mind (+3 Intelligence), but mortals recoil (-3 Charisma) and Light Altars reject you.",
+    desc: "Dark power sharpens your Will (+2 Will), but mortals recoil (-2 Influence) and Light Altars reject you.",
     icon: "🩸",
-    stats: { intelligence: 3, charisma: -3 },
+    stats: { will: 2, influence: -2 },
     check: function() { return State.variables.stats.corruption.corruptionLevel >= 10; }
   }
 };
@@ -1484,6 +1400,55 @@ window.getCombatStat = function(branch) {
   return base + bonus;
 };
 
+/* Перевірка, чи бачить гравець орієнтацію, привабливість та особливість ворога в дужках */
+window.canAnalyzeEnemy = function() {
+  var sv = State.variables;
+  var passives = Array.isArray(sv.passives) ? sv.passives : [];
+  if (passives.includes("carnal_intuition")) return true;
+  if (window.isSkillUnlocked("lst_t1_sed")) return true;
+  if (window.getCombatStat("influence") >= 4 || window.getCombatStat("will") >= 4) return true;
+  return false;
+};
+
+/* Визначення кольорового бейджа стану ворога */
+window.getEnemyStatus = function(e) {
+  if (!e) return { key: "guarded", label: "GUARDED" };
+  if (e.staggered > 0) return { key: "staggered", label: "STAGGERED" };
+  if (e.guard <= 0) return { key: "broken", label: "BROKEN" };
+  if (e.arousal >= 50) return { key: "aroused", label: "AROUSED" };
+  if (e.anger >= 65) return { key: "aggressive", label: "AGGRESSIVE" };
+  return { key: "guarded", label: "GUARDED" };
+};
+
+window.isEnemyDefeated = function(e) {
+  return !e || e.hp <= 0 || e.arousal >= 100;
+};
+
+window.syncCombatTarget = function(c) {
+  if (!c || !Array.isArray(c.enemies) || c.enemies.length === 0) return;
+  if (typeof c.targetIndex !== "number" || !c.enemies[c.targetIndex] || window.isEnemyDefeated(c.enemies[c.targetIndex])) {
+    var nextIdx = -1;
+    for (var i = 0; i < c.enemies.length; i++) {
+      if (!window.isEnemyDefeated(c.enemies[i])) {
+        nextIdx = i;
+        break;
+      }
+    }
+    c.targetIndex = (nextIdx !== -1) ? nextIdx : 0;
+  }
+  c.enemy = c.enemies[c.targetIndex];
+  c.enemyId = c.enemy.id;
+  c.attraction = c.enemy.attraction;
+};
+
+window.selectCombatTarget = function(index) {
+  var c = State.variables.combat;
+  if (!c || !Array.isArray(c.enemies) || !c.enemies[index]) return;
+  if (window.isEnemyDefeated(c.enemies[index])) return;
+  c.targetIndex = index;
+  window.syncCombatTarget(c);
+};
+
 window.ensureCombatStats = function() {
   var sv = State.variables;
   if (!sv.stats) sv.stats = {};
@@ -1591,16 +1556,13 @@ window.syncDefaultActions = function(c) {
   }
 };
 
-window.startEncounter = function(enemyId, returnPassage, inTown, zoneOverride) {
-  var sv = State.variables;
-  window.ensureCombatStats();
-  if (!sv.clothes) window.restoreClothes();
-
+window.buildCombatEnemy = function(enemyId, tier, milestoneLootMult) {
   var tpl = (window.EnemyDB && (window.EnemyDB[enemyId] || window.EnemyDB["cutthroat"])) || {
     name: "Alley Cutthroat",
     desc: "A street thug with a dagger.",
     gender: "male",
     orientation: "straight",
+    trait: "Standard",
     level: 1,
     baseXp: 35,
     zone: "town",
@@ -1614,19 +1576,60 @@ window.startEncounter = function(enemyId, returnPassage, inTown, zoneOverride) {
     isBoss: false
   };
 
-  var att = window.calcAttraction(tpl);
-  var zone = zoneOverride || tpl.zone || (inTown ? "town" : "forest");
-  if (!sv.regionThreat) sv.regionThreat = { town: 0, forest: 0, ruins: 0 };
-  var threat = sv.regionThreat[zone] || 0;
-
-  /* Regional Threat Scaling: 0-30 Normal | 31-70 Veteran | 71-100 Elite */
-  var tier = (threat >= 71) ? 2 : (threat >= 31 ? 1 : 0);
   var prefix = (tier === 2) ? "Elite " : (tier === 1 ? "Veteran " : "");
   var hpMult = (tier === 2) ? 1.6 : (tier === 1 ? 1.25 : 1.0);
   var dmgMult = (tier === 2) ? 1.35 : (tier === 1 ? 1.15 : 1.0);
   var lvlBonus = (tier === 2) ? 4 : (tier === 1 ? 2 : 0);
   var xpMult = (tier === 2) ? 1.75 : (tier === 1 ? 1.3 : 1.0);
   var lootMult = (tier === 2) ? 2.0 : (tier === 1 ? 1.4 : 1.0);
+
+  var finalLevel = (tpl.level || 1) + lvlBonus;
+  var finalMaxHp = Math.round(tpl.maxHp * hpMult);
+  var finalXp = Math.round((tpl.baseXp || 40) * xpMult);
+  var finalCoins = Math.round(tpl.lootCoins * lootMult * milestoneLootMult);
+  var att = window.calcAttraction(tpl);
+
+  return {
+    id: enemyId,
+    name: prefix + tpl.name,
+    desc: tpl.desc,
+    gender: tpl.gender,
+    orientation: tpl.orientation,
+    trait: tpl.trait || "Standard",
+    packSize: tpl.packSize || 1,
+    attraction: att,
+    isBoss: !!tpl.isBoss,
+    level: finalLevel,
+    tier: tier,
+    baseXp: finalXp,
+    dmgMult: dmgMult,
+    hp: finalMaxHp,
+    maxHp: finalMaxHp,
+    guard: tpl.maxGuard,
+    maxGuard: tpl.maxGuard,
+    arousal: 5,
+    anger: tpl.anger,
+    lustGain: tpl.lustGain,
+    roughness: tpl.roughness,
+    difficulty: tpl.difficulty + tier,
+    lootCoins: finalCoins,
+    staggered: 0
+  };
+};
+
+/* Підтримує 1 ворога ("drunk_patron") або масив до 3 ворогів (["drunk_patron", "cutthroat"]) */
+window.startEncounter = function(enemyIds, returnPassage, inTown, zoneOverride) {
+  var sv = State.variables;
+  window.ensureCombatStats();
+  if (!sv.clothes) window.restoreClothes();
+
+  var idList = Array.isArray(enemyIds) ? enemyIds.slice(0, 3) : [enemyIds || "cutthroat"];
+  var firstTpl = (window.EnemyDB && window.EnemyDB[idList[0]]) || { zone: "town" };
+  var zone = zoneOverride || firstTpl.zone || (inTown ? "town" : "forest");
+
+  if (!sv.regionThreat) sv.regionThreat = { town: 0, forest: 0, ruins: 0 };
+  var threat = sv.regionThreat[zone] || 0;
+  var tier = (threat >= 71) ? 2 : (threat >= 31 ? 1 : 0);
 
   var heroLv = (typeof window.getHeroLevel === "function")
     ? window.getHeroLevel()
@@ -1636,17 +1639,20 @@ window.startEncounter = function(enemyId, returnPassage, inTown, zoneOverride) {
     : Math.floor(heroLv / 5);
   var milestoneLootMult = 1 + (milestoneTier * 0.10);
 
-  var finalLevel = (tpl.level || 1) + lvlBonus;
-  var finalMaxHp = Math.round(tpl.maxHp * hpMult);
-  var finalXp = Math.round((tpl.baseXp || 40) * xpMult);
-  var finalCoins = Math.round(tpl.lootCoins * lootMult * milestoneLootMult);
+  var enemies = [];
+  for (var i = 0; i < idList.length; i++) {
+    enemies.push(window.buildCombatEnemy(idList[i], tier, milestoneLootMult));
+  }
 
-  /* Правило контракту §3.3: Quick Dispatch доступний при heroLv - enemy.level >= 3 */
-  var canQuickDispatch = !tpl.isBoss && ((heroLv - finalLevel) >= 3);
+  var primary = enemies[0];
+  var canQuickDispatch = (enemies.length === 1) && !primary.isBoss && ((heroLv - primary.level) >= 3);
+  var introLine = (enemies.length === 1)
+    ? (primary.name + " (Lv." + primary.level + ") steps into your path, weapon ready and eyes sizing you up!")
+    : ("Hostiles block your path (" + enemies.map(function(x) { return x.name; }).join(", ") + ")!");
 
   sv.inCombat = true;
   sv.combat = {
-    enemyId: enemyId,
+    enemyId: primary.id,
     returnPassage: returnPassage || "Town_Square",
     inTown: !!inTown,
     zone: zone,
@@ -1654,32 +1660,14 @@ window.startEncounter = function(enemyId, returnPassage, inTown, zoneOverride) {
     turn: 1,
     outcome: null,
     outcomeText: "",
-    attraction: att,
+    enemies: enemies,
+    targetIndex: 0,
+    enemy: primary,
+    attraction: primary.attraction,
     canQuickDispatch: canQuickDispatch,
     submissiveActs: 0,
     dominantActs: 0,
     evading: false,
-    enemy: {
-      name: prefix + tpl.name,
-      desc: tpl.desc,
-      gender: tpl.gender,
-      orientation: tpl.orientation,
-      level: finalLevel,
-      tier: tier,
-      baseXp: finalXp,
-      dmgMult: dmgMult,
-      hp: finalMaxHp,
-      maxHp: finalMaxHp,
-      guard: tpl.maxGuard,
-      maxGuard: tpl.maxGuard,
-      arousal: 5,
-      anger: tpl.anger,
-      lustGain: tpl.lustGain,
-      roughness: tpl.roughness,
-      difficulty: tpl.difficulty + tier,
-      lootCoins: finalCoins,
-      staggered: 0
-    },
     player: {
       leftGrip: null,
       rightGrip: null,
@@ -1697,7 +1685,7 @@ window.startEncounter = function(enemyId, returnPassage, inTown, zoneOverride) {
       mouth: "soothe",
       body: "squirm"
     },
-    log: [prefix + tpl.name + " (Lv." + finalLevel + ") steps into your path, weapon ready and eyes sizing you up!"]
+    log: [introLine]
   };
 };
 
@@ -1708,6 +1696,7 @@ window.quickDispatchEncounter = function() {
   if (!c || c.outcome || !c.canQuickDispatch) return;
 
   window.ensureCombatStats();
+  window.syncCombatTarget(c);
   var e = c.enemy;
   var grit = window.getCombatStat("grit");
   var stamCost = (grit >= 6) ? 4 : 8;
@@ -1743,10 +1732,11 @@ window.endEncounter = function() {
 window.applyEnemyArousal = function(c, baseLust, isPhysicalContact) {
   var sv = State.variables;
   var e = c.enemy;
-  if (c.attraction <= 0 && !isPhysicalContact) {
+  var att = (typeof e.attraction === "number") ? e.attraction : c.attraction;
+  if (att <= 0 && !isPhysicalContact) {
     return 0;
   }
-  var attMult = (c.attraction > 0) ? c.attraction : 0.25;
+  var attMult = (att > 0) ? att : 0.25;
   var guardFactor = (e.guard > 60) ? 0.35 : (e.guard > 30 ? 0.70 : 1.15);
   var expBonus = 1.0;
   if (sv.clothes.upper !== "dressed") expBonus += 0.15;
@@ -1767,6 +1757,7 @@ window.processCombatTurn = function(command) {
 
   window.ensureCombatStats();
   if (!sv.clothes) window.restoreClothes();
+  window.syncCombatTarget(c);
 
   var p = c.player;
   var e = c.enemy;
@@ -1774,7 +1765,6 @@ window.processCombatTurn = function(command) {
   var log = [];
   c.evading = false;
 
-  /* 6 актуальних підгілок замість застарілих 4 статів */
   var might = window.getCombatStat("might");
   var grace = window.getCombatStat("grace");
   var grit = window.getCombatStat("grit");
@@ -1788,7 +1778,6 @@ window.processCombatTurn = function(command) {
     ? window.getHeroMilestoneTier()
     : Math.floor(heroLv / 5);
 
-  /* Віха героя (§3.2): +1 до фіз. захисту та опору збудженню за кожні 5 рівнів */
   var dmgReduce = Math.floor(grit / 3) + milestoneTier;
   var willArousalResist = Math.floor(will / 3) + milestoneTier;
 
@@ -1809,7 +1798,7 @@ window.processCombatTurn = function(command) {
   var isMagicFinish = ["arcane_bolt", "blood_lash", "dawn_smite", "point_blank_bolt"].includes(command);
 
   /* Passive Aura: Avatar of Temptation */
-  if (window.isSkillUnlocked("lst_t3_shameless") && c.attraction > 0 && (sv.clothes.upper !== "dressed" || sv.clothes.lower !== "dressed")) {
+  if (window.isSkillUnlocked("lst_t3_shameless") && e.attraction > 0 && (sv.clothes.upper !== "dressed" || sv.clothes.lower !== "dressed")) {
     e.guard = Math.max(0, e.guard - 12);
     log.push("👑 Your shameless aura erodes " + e.name + "'s composure (-12 Guard).");
   }
@@ -1822,7 +1811,6 @@ window.processCombatTurn = function(command) {
     log.push("Your body shudders uncontrollably from climax tremors, leaving you defenseless this turn.");
   }
   else if (c.range === "distant") {
-    /* --- DISTANT / CLASSIC RPG TURN --- */
     if (command === "heavy_strike") {
       var bonusDmg = window.isSkillUnlocked("bdy_t1_atk") ? 4 : 0;
       var crit = (window.isSkillUnlocked("bdy_t2_war") && Math.random() < 0.25);
@@ -1895,7 +1883,7 @@ window.processCombatTurn = function(command) {
       window.awardCombatPillarXP("mind", 4);
       var baseCharmLust = window.isSkillUnlocked("mnd_t1_glam") ? 18 : 10;
       var gainedLust = window.applyEnemyArousal(c, baseCharmLust, false);
-      if (c.attraction > 0) {
+      if (e.attraction > 0) {
         log.push("🌫️ Pink glamour mist clouds " + e.name + "'s senses (-" + gDrop + " Guard, +" + gainedLust + " Enemy Arousal).");
       } else {
         log.push("🌫️ Glamour mist clouds " + e.name + "'s focus (-" + gDrop + " Guard), though their orientation resists the lust.");
@@ -1914,7 +1902,7 @@ window.processCombatTurn = function(command) {
     }
     else if (command === "dawn_smite") {
       sv.mana = Math.max(0, sv.mana - 15);
-      var vsEvil = (c.enemyId === "orc_scout" || c.enemyId === "corrupted_knight") ? 12 : 0;
+      var vsEvil = (e.id === "orc_scout" || e.id === "corrupted_knight") ? 12 : 0;
       var sDmg = Math.max(8, might + will + 6 + vsEvil);
       e.hp = Math.max(0, e.hp - sDmg);
       e.guard = Math.max(0, e.guard - 25);
@@ -1940,21 +1928,21 @@ window.processCombatTurn = function(command) {
       sv.lewdness = Math.clamp(sv.lewdness + 2, 0, 100);
       window.awardCombatPillarXP("mind", 4);
 
-      if (c.attraction > 0) {
+      if (e.attraction > 0) {
         var gLoss = (window.isSkillUnlocked("lst_t1_exh") ? 28 : 18) + influence;
         e.guard = Math.max(0, e.guard - gLoss);
         var lust = window.applyEnemyArousal(c, 16, false);
         log.push("👁️ You deliberately pull your clothing aside, baring your skin! " + e.name + " stares hungrily (-" + gLoss + " Guard, +" + lust + " Arousal).");
       } else {
         e.anger = Math.clamp(e.anger + 15, 0, 100);
-        log.push("👁️ You bare your skin, but " + e.name + " (" + e.orientation + ") is completely unimpressed and takes it as an insult (+15 Anger)!");
+        log.push("👁️ You bare your skin, but " + e.name + " is completely unimpressed and takes it as an insult (+15 Anger)!");
       }
     }
     else if (command === "sultry_taunt") {
       sv.stats.adult.seductionsUsed += 1;
       sv.lewdness = Math.clamp(sv.lewdness + 2, 0, 100);
       window.awardCombatPillarXP("mind", 4);
-      if (c.attraction > 0) {
+      if (e.attraction > 0) {
         var tGuard = 16 + influence * 2;
         e.guard = Math.max(0, e.guard - tGuard);
         e.anger = Math.clamp(e.anger - 10, 0, 100);
@@ -1976,11 +1964,10 @@ window.processCombatTurn = function(command) {
     }
   }
   else {
-    /* --- TIER 2 & 3: CLINCH / GROUND MULTI-LIMB TURN --- */
+    /* --- CLINCH / GROUND MULTI-LIMB TURN --- */
     var didCover = false;
     var didSquirm = false;
 
-    /* 1. Hands / Arms / Point-blank Magic */
     if (!p.leftGrip || !p.rightGrip) {
       if (act.hands === "strike") {
         var cDmg = Math.max(3, might + Math.floor(Math.random() * 5) - painPenalty);
@@ -2063,7 +2050,6 @@ window.processCombatTurn = function(command) {
       }
     }
 
-    /* 2. Legs */
     if (!p.legsGrip) {
       if (act.legs === "kick") {
         var kDmg = Math.max(4, might + 3 + Math.floor(Math.random() * 5) - painPenalty);
@@ -2119,7 +2105,6 @@ window.processCombatTurn = function(command) {
       }
     }
 
-    /* 3. Mouth */
     if (p.mouthState === "free") {
       if (act.mouth === "scream") {
         e.anger = Math.clamp(e.anger + 12, 0, 100);
@@ -2192,7 +2177,6 @@ window.processCombatTurn = function(command) {
       }
     }
 
-    /* 4. Body / Hips */
     var isPen = (p.groinState === "penetrated" || p.rearState === "penetrated");
     if (!isPen) {
       if (act.body === "squirm") {
@@ -2236,40 +2220,81 @@ window.processCombatTurn = function(command) {
   }
 
   /* =====================================================================
-     2. CHECK IMMEDIATE VICTORY / GUARD RESCUE
+     2. CHECK TARGET DEFEAT / GUARD RESCUE / FULL ENCOUNTER VICTORY
      ===================================================================== */
-  if (e.hp <= 0) {
-    sv.stats.combat.combatsWon += 1;
-    sv.stats.combat.kills += 1;
+  if (e.hp <= 0 || e.arousal >= 100) {
+    var defeatedByLust = (e.arousal >= 100 && e.hp > 0);
     sv.money = (sv.money || 0) + e.lootCoins;
 
-    if (sv.regionThreat && sv.regionThreat[c.zone] !== undefined) {
-      sv.regionThreat[c.zone] = Math.clamp(sv.regionThreat[c.zone] + 5, 0, 100);
+    if (defeatedByLust) {
+      sv.stats.adult.sexCount += 1;
+      sv.lewdness = Math.clamp(sv.lewdness + 3, 0, 100);
+      if (c.submissiveActs >= c.dominantActs) {
+        sv.stats.adult.submissionCount += 1;
+      } else {
+        sv.stats.adult.dominationCount += 1;
+      }
+      if (e.gender !== "female" && (p.groinState === "penetrated" || p.rearState === "penetrated")) {
+        sv.stats.adult.creampiesReceived += 1;
+        log.push("💦 " + e.name + " shudders violently and climaxes deep inside you!");
+      } else {
+        log.push("💦 " + e.name + " groans loudly, reaches climax, and drops out of the fight!");
+      }
+    } else {
+      sv.stats.combat.kills += 1;
+      log.push("💀 " + e.name + " collapses onto the ground, defeated!");
     }
 
-    var winPillar = isMagicFinish ? "mind" : "physique";
-    var scaledWinXp = (typeof window.calcScaledCombatXP === "function")
-      ? window.calcScaledCombatXP(e.baseXp, e.level, winPillar)
-      : e.baseXp;
-    var gainedWinXp = window.awardCombatPillarXP(winPillar, scaledWinXp);
-    var pillarLabel = isMagicFinish ? "Mind XP" : "Physique XP";
+    var remaining = c.enemies.filter(function(foe) { return !window.isEnemyDefeated(foe); });
+    if (remaining.length > 0) {
+      c.range = "distant";
+      p.leftGrip = null;
+      p.rightGrip = null;
+      p.legsGrip = null;
+      window.syncCombatTarget(c);
+      log.push("⚔️ You shift your focus to " + c.enemy.name + "!");
+    } else {
+      sv.stats.combat.combatsWon += 1;
+      if (sv.regionThreat && sv.regionThreat[c.zone] !== undefined) {
+        sv.regionThreat[c.zone] = Math.clamp(sv.regionThreat[c.zone] + (defeatedByLust ? 3 : 5), 0, 100);
+      }
 
-    c.outcome = "victory";
-    c.outcomeText = e.name + " collapses groaning onto the ground, defeated! You recover " + e.lootCoins + " coins and +" + gainedWinXp + " " + pillarLabel + ".";
-    c.log = log;
-    return;
+      var totalCoins = 0;
+      var totalBaseXp = 0;
+      var maxEnemyLv = 1;
+      for (var j = 0; j < c.enemies.length; j++) {
+        totalCoins += c.enemies[j].lootCoins;
+        totalBaseXp += c.enemies[j].baseXp;
+        if (c.enemies[j].level > maxEnemyLv) maxEnemyLv = c.enemies[j].level;
+      }
+
+      var winPillar = (defeatedByLust || isMagicFinish) ? "mind" : "physique";
+      var scaledWinXp = (typeof window.calcScaledCombatXP === "function")
+        ? window.calcScaledCombatXP(totalBaseXp, maxEnemyLv, winPillar)
+        : totalBaseXp;
+      var gainedWinXp = window.awardCombatPillarXP(winPillar, scaledWinXp);
+      var pillarLabel = (winPillar === "mind") ? "Mind XP" : "Physique XP";
+
+      c.outcome = defeatedByLust ? "npc_climax" : "victory";
+      c.outcomeText = "All opponents are defeated! You recover " + totalCoins + " coins and +" + gainedWinXp + " " + pillarLabel + ".";
+      c.log = log;
+      return;
+    }
   }
 
   if (c.inTown && p.screamProgress >= 100) {
     c.outcome = "rescued";
-    c.outcomeText = "Watchman Marek rounds the corner with a raised halberd! " + e.name + " curses and flees into the shadows.";
+    c.outcomeText = "Watchman Marek rounds the corner with a raised halberd! Your attackers curse and flee into the shadows.";
     c.log = log;
     return;
   }
 
   /* =====================================================================
-     3. ENEMY AI TURN (Range Closing -> Grapple -> Undress -> Penetrate)
+     3. ENEMY AI TURN
      ===================================================================== */
+  window.syncCombatTarget(c);
+  e = c.enemy;
+
   if (e.staggered > 0) {
     e.staggered -= 1;
     log.push(e.name + " reels from your blow and recovers their footing.");
@@ -2278,7 +2303,7 @@ window.processCombatTurn = function(command) {
       sv.stats.combat.dodges += 1;
       window.awardCombatPillarXP("physique", 3);
       log.push("💨 You nimbly sidestep " + e.name + "'s lunge!");
-    } else if (e.anger >= 65 || (c.attraction <= 0 && e.arousal < 30)) {
+    } else if (e.anger >= 65 || (e.attraction <= 0 && e.arousal < 30)) {
       var rDmg = Math.max(1, Math.round((9 + Math.floor(Math.random() * 6)) * e.roughness * (e.dmgMult || 1)) - dmgReduce);
       sv.health = Math.max(0, sv.health - rDmg);
       sv.pain = Math.clamp(sv.pain + Math.round(10 * e.roughness), 0, 100);
@@ -2340,7 +2365,7 @@ window.processCombatTurn = function(command) {
         c.range = "pinned";
         log.push(e.name + " forces your thighs apart and pins your legs!");
       }
-      else if ((p.groinState === "exposed" || p.rearState === "exposed") && (p.legsGrip || c.range === "pinned") && p.groinState !== "penetrated" && c.attraction > 0) {
+      else if ((p.groinState === "exposed" || p.rearState === "exposed") && (p.legsGrip || c.range === "pinned") && p.groinState !== "penetrated" && e.attraction > 0) {
         p.groinState = "penetrated";
         var pSelfArousal = Math.max(3, (window.isSkillUnlocked("sol_t1_will") ? 10 : 14) - willArousalResist);
         sv.arousal = Math.clamp(sv.arousal + pSelfArousal, 0, sv.maxArousal);
@@ -2371,7 +2396,7 @@ window.processCombatTurn = function(command) {
         caressArousal = Math.max(2, caressArousal - willArousalResist);
         sv.arousal = Math.clamp(sv.arousal + caressArousal, 0, sv.maxArousal);
         var fEnemyLust = window.applyEnemyArousal(c, e.lustGain, true);
-        if (p.mouthState === "free" && c.attraction > 0 && Math.random() < 0.35) {
+        if (p.mouthState === "free" && e.attraction > 0 && Math.random() < 0.35) {
           p.mouthState = "kissed";
           log.push(e.name + " captures your lips in a forceful kiss while roaming hands over your body (+" + caressArousal + " Arousal, +" + fEnemyLust + " Enemy Arousal).");
         } else {
@@ -2402,36 +2427,6 @@ window.processCombatTurn = function(command) {
     }
   }
 
-  if (e.arousal >= 100) {
-    sv.stats.adult.sexCount += 1;
-    sv.lewdness = Math.clamp(sv.lewdness + 3, 0, 100);
-
-    if (sv.regionThreat && sv.regionThreat[c.zone] !== undefined) {
-      sv.regionThreat[c.zone] = Math.clamp(sv.regionThreat[c.zone] + 3, 0, 100);
-    }
-
-    var scaledLustXp = (typeof window.calcScaledCombatXP === "function")
-      ? window.calcScaledCombatXP(e.baseXp, e.level, "mind")
-      : e.baseXp;
-    var gainedLustXp = window.awardCombatPillarXP("mind", scaledLustXp);
-
-    if (c.submissiveActs >= c.dominantActs) {
-      sv.stats.adult.submissionCount += 1;
-    } else {
-      sv.stats.adult.dominationCount += 1;
-    }
-    if (e.gender !== "female" && (p.groinState === "penetrated" || p.rearState === "penetrated")) {
-      sv.stats.adult.creampiesReceived += 1;
-      log.push("💦 " + e.name + " shudders violently and climaxes deep inside you!");
-    } else {
-      log.push("💦 " + e.name + " groans loudly and reaches climax!");
-    }
-    c.outcome = "npc_climax";
-    c.outcomeText = "Spent and breathless after climaxing, " + e.name + " slumps back and retreats. You gain +" + gainedLustXp + " Mind XP.";
-    c.log = log;
-    return;
-  }
-
   if (sv.health <= 0 || (sv.stamina <= 0 && sv.pain >= 90)) {
     sv.health = Math.max(5, sv.health);
     sv.stats.trauma.nearDeathEvents += 1;
@@ -2439,7 +2434,7 @@ window.processCombatTurn = function(command) {
     var stolen = Math.min(sv.money || 0, 10);
     sv.money = (sv.money || 0) - stolen;
     c.outcome = "defeat";
-    c.outcomeText = "Exhausted and battered, you black out. When you come to, " + e.name + " is gone" + (stolen > 0 ? " along with " + stolen + " coins." : ".");
+    c.outcomeText = "Exhausted and battered, you black out. When you come to, your attackers are gone" + (stolen > 0 ? " along with " + stolen + " coins." : ".");
     c.log = log;
     return;
   }
@@ -3110,335 +3105,390 @@ window.processCombatTurn = function(command) {
 &lt;&lt;if !_c&gt;&gt;
   &lt;&lt;goto &quot;Town_Square&quot;&gt;&gt;
 &lt;&lt;else&gt;&gt;
+  &lt;&lt;run window.syncCombatTarget(_c)&gt;&gt;
+  &lt;&lt;set _enemies = _c.enemies || [_c.enemy]&gt;&gt;
+  &lt;&lt;set _canAnalyze = window.canAnalyzeEnemy()&gt;&gt;
+  &lt;&lt;set _threatPct = ($regionThreat ? ($regionThreat[_c.zone] || 0) : 0)&gt;&gt;
 
-&lt;!-- COMPACT HEADER --&gt;
-&lt;h2 style=&quot;margin: 0 0 2px 0; color: #ef9a9a; font-size: 1.25em;&quot;&gt;
-  ⚔️ &lt;&lt;= _c.enemy.name&gt;&gt; &lt;span style=&quot;font-size: 0.75em; color: #ffd54f;&quot;&gt;[Lv.&lt;&lt;= _c.enemy.level&gt;&gt;]&lt;/span&gt;
-&lt;/h2&gt;
-&lt;div style=&quot;font-size: 0.78em; color: #b0bec5; margin-bottom: 8px; line-height: 1.4;&quot;&gt;
-  &lt;b&gt;&lt;&lt;= (_c.enemy.gender || &quot;unknown&quot;).toUpperCase()&gt;&gt;&lt;/b&gt; (&lt;&lt;= (_c.enemy.orientation || &quot;bi&quot;).toUpperCase()&gt;&gt;)
-  &amp;nbsp;·&amp;nbsp; 💗 &lt;&lt;= Math.round((_c.attraction || 0) * 100)&gt;&gt;%
-  &amp;nbsp;·&amp;nbsp; ⚠️ Threat &lt;&lt;= ($regionThreat ? ($regionThreat[_c.zone] || 0) : 0)&gt;&gt;%
-  &lt;&lt;if _c.turn is 1&gt;&gt;
-    &lt;div style=&quot;color: #90a4ae; font-style: italic; margin-top: 3px;&quot;&gt;&lt;&lt;= _c.enemy.desc&gt;&gt;&lt;/div&gt;
-  &lt;&lt;/if&gt;&gt;
-&lt;/div&gt;
-
-&lt;!-- COMPACT METERS &amp; PLAYER STATUS --&gt;
-&lt;div class=&quot;combat-panel&quot; style=&quot;padding: 8px 10px; margin-bottom: 8px;&quot;&gt;
-  &lt;&lt;set _maxGuard = _c.enemy.maxGuard || 100&gt;&gt;
-  &lt;div style=&quot;display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 0.78em;&quot;&gt;
-    &lt;div&gt;
-      &lt;b&gt;HP:&lt;/b&gt; &lt;&lt;= _c.enemy.hp&gt;&gt; / &lt;&lt;= _c.enemy.maxHp&gt;&gt;
-      &lt;progress @max=&quot;_c.enemy.maxHp&quot; @value=&quot;_c.enemy.hp&quot; style=&quot;width: 100%; height: 5px; accent-color: #ef5350;&quot;&gt;&lt;/progress&gt;
-    &lt;/div&gt;
-    &lt;div&gt;
-      &lt;b&gt;Guard:&lt;/b&gt; &lt;&lt;= _c.enemy.guard&gt;&gt; / &lt;&lt;= _maxGuard&gt;&gt;
-      &lt;progress @max=&quot;_maxGuard&quot; @value=&quot;_c.enemy.guard&quot; style=&quot;width: 100%; height: 5px; accent-color: #42a5f5;&quot;&gt;&lt;/progress&gt;
-    &lt;/div&gt;
-    &lt;div&gt;
-      &lt;b&gt;Lust:&lt;/b&gt; &lt;&lt;= _c.enemy.arousal&gt;&gt; / 100
-      &lt;progress max=&quot;100&quot; @value=&quot;_c.enemy.arousal&quot; style=&quot;width: 100%; height: 5px; accent-color: #f06292;&quot;&gt;&lt;/progress&gt;
-    &lt;/div&gt;
-    &lt;div&gt;
-      &lt;b&gt;Anger:&lt;/b&gt; &lt;&lt;= _c.enemy.anger&gt;&gt; / 100
-      &lt;progress max=&quot;100&quot; @value=&quot;_c.enemy.anger&quot; style=&quot;width: 100%; height: 5px; accent-color: #ff7043;&quot;&gt;&lt;/progress&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
-
-  &lt;hr style=&quot;border-color: #333; margin: 6px 0;&quot;&gt;
-
-  &lt;!-- LINE 1: RANGE &amp; CORE COMBAT METERS --&gt;
-  &lt;div style=&quot;font-size: 0.78em; line-height: 1.45;&quot;&gt;
-    &lt;&lt;if _c.range is &quot;distant&quot;&gt;&gt;
-      &lt;span style=&quot;color: #66bb6a; font-weight: bold;&quot;&gt;DISTANT&lt;/span&gt;
-    &lt;&lt;elseif _c.range is &quot;grapple&quot;&gt;&gt;
-      &lt;span style=&quot;color: #ffb74d; font-weight: bold;&quot;&gt;CLINCH&lt;/span&gt;
-    &lt;&lt;else&gt;&gt;
-      &lt;span style=&quot;color: #ef5350; font-weight: bold;&quot;&gt;PINNED&lt;/span&gt;
-    &lt;&lt;/if&gt;&gt;
-    &amp;nbsp;|&amp;nbsp;
-    Arousal: &lt;b style=&quot;color: #f06292;&quot;&gt;$arousal%&lt;/b&gt; &amp;nbsp;·&amp;nbsp;
-    Pain: &lt;b style=&quot;color: #ff7043;&quot;&gt;$pain%&lt;/b&gt; &amp;nbsp;·&amp;nbsp;
-    Lewd: &lt;b style=&quot;color: #ce93d8;&quot;&gt;$lewdness%&lt;/b&gt;
-
-    &lt;!-- LINE 2: CLOTHES (ONLY SHOWN IF DISPLACED/STRIPPED) --&gt;
-    &lt;&lt;if $clothes &amp;&amp; ($clothes.upper isnot &quot;dressed&quot; || $clothes.lower isnot &quot;dressed&quot; || $clothes.under isnot &quot;dressed&quot;)&gt;&gt;
-      &lt;br&gt;&lt;b&gt;Clothes:&lt;/b&gt;
-      Top: &lt;span style=&quot;color: #ce93d8;&quot;&gt;$clothes.upper&lt;/span&gt; ·
-      Bottom: &lt;span style=&quot;color: #ce93d8;&quot;&gt;$clothes.lower&lt;/span&gt; ·
-      Under: &lt;span style=&quot;color: #ce93d8;&quot;&gt;$clothes.under&lt;/span&gt;
-    &lt;&lt;/if&gt;&gt;
-
-    &lt;!-- LINE 3: LIMB RESTRAINTS (ONLY SHOWN IN CLINCH / PINNED) --&gt;
-    &lt;&lt;if _c.range isnot &quot;distant&quot;&gt;&gt;
-      &lt;br&gt;&lt;b&gt;State:&lt;/b&gt;
-      L-Arm: &lt;i&gt;&lt;&lt;= (_c.player.leftGrip || &quot;free&quot;)&gt;&gt;&lt;/i&gt; ·
-      R-Arm: &lt;i&gt;&lt;&lt;= (_c.player.rightGrip || &quot;free&quot;)&gt;&gt;&lt;/i&gt; ·
-      Legs: &lt;i&gt;&lt;&lt;= (_c.player.legsGrip || &quot;free&quot;)&gt;&gt;&lt;/i&gt; ·
-      Mouth: &lt;i&gt;&lt;&lt;= _c.player.mouthState&gt;&gt;&lt;/i&gt; ·
-      Lower: &lt;i&gt;&lt;&lt;= _c.player.groinState&gt;&gt;&lt;/i&gt;
-      &lt;&lt;if _c.inTown &amp;&amp; _c.player.screamProgress &gt; 0&gt;&gt;
-        · &lt;b&gt;Alert:&lt;/b&gt; &lt;&lt;= _c.player.screamProgress&gt;&gt;%
+  &lt;!-- COMPACT ENEMY CARDS LIST (1 TO 3 CARDS) --&gt;
+  &lt;div id=&quot;combat-enemy-zone&quot; class=&quot;enemy-list&quot;&gt;
+    &lt;&lt;set _activeCount = 0&gt;&gt;
+    &lt;&lt;for _k = 0; _k &lt; _enemies.length; _k++&gt;&gt;
+      &lt;&lt;if !window.isEnemyDefeated(_enemies[_k])&gt;&gt;
+        &lt;&lt;set _activeCount += 1&gt;&gt;
       &lt;&lt;/if&gt;&gt;
-    &lt;&lt;/if&gt;&gt;
+    &lt;&lt;/for&gt;&gt;
+
+    &lt;&lt;for _i = 0; _i &lt; _enemies.length; _i++&gt;&gt;
+      &lt;&lt;set _foe = _enemies[_i]&gt;&gt;
+      &lt;&lt;if !window.isEnemyDefeated(_foe)&gt;&gt;
+        &lt;&lt;capture _i&gt;&gt;
+          &lt;&lt;set _isTarget = (_c.targetIndex === _i)&gt;&gt;
+          &lt;&lt;set _status = window.getEnemyStatus(_foe)&gt;&gt;
+          &lt;&lt;set _maxG = _foe.maxGuard || 100&gt;&gt;
+          &lt;&lt;set _hpPct = Math.clamp(Math.round((_foe.hp / _foe.maxHp) * 100), 0, 100)&gt;&gt;
+          &lt;&lt;set _grdPct = Math.clamp(Math.round((_foe.guard / _maxG) * 100), 0, 100)&gt;&gt;
+          &lt;&lt;set _lustPct = Math.clamp(Math.round(_foe.arousal), 0, 100)&gt;&gt;
+
+          &lt;div @class=&quot;&#39;enemy-card&#39; + (_isTarget &amp;&amp; _activeCount &gt; 1 ? &#39; is-targeted&#39; : &#39;&#39;)&quot;&gt;
+            &lt;&lt;if _activeCount &gt; 1&gt;&gt;
+              &lt;&lt;link &quot;&quot;&gt;&gt;
+                &lt;&lt;run window.selectCombatTarget(_i)&gt;&gt;
+                &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+              &lt;&lt;/link&gt;&gt;
+            &lt;&lt;/if&gt;&gt;
+
+            &lt;!-- ROW 1: NAME + LEVEL + COLORED STATE BADGE + PARENTHESES INFO --&gt;
+            &lt;div class=&quot;enemy-card-top&quot;&gt;
+              &lt;div class=&quot;enemy-name-row&quot;&gt;
+                &lt;span class=&quot;enemy-name&quot;&gt;
+                  &lt;&lt;if _activeCount &gt; 1 &amp;&amp; _isTarget&gt;&gt;🎯 &lt;&lt;/if&gt;&gt;&lt;&lt;= _foe.name&gt;&gt;
+                  &lt;&lt;if _foe.packSize &amp;&amp; _foe.packSize &gt; 1&gt;&gt; &lt;span style=&quot;color:#ffd54f;&quot;&gt;(x&lt;&lt;= _foe.packSize&gt;&gt;)&lt;/span&gt;&lt;&lt;/if&gt;&gt;
+                &lt;/span&gt;
+                &lt;span class=&quot;enemy-lv&quot;&gt;[Lv.&lt;&lt;= _foe.level&gt;&gt;]&lt;/span&gt;
+                &lt;span @class=&quot;&#39;enemy-badge badge-&#39; + _status.key&quot;&gt;&lt;&lt;= _status.label&gt;&gt;&lt;/span&gt;
+              &lt;/div&gt;
+
+              &lt;div class=&quot;enemy-parens&quot;&gt;
+                &lt;&lt;if _canAnalyze&gt;&gt;
+                  (&lt;&lt;= (_foe.gender || &quot;?&quot;).toUpperCase()&gt;&gt; · &lt;&lt;= (_foe.orientation || &quot;bi&quot;).toUpperCase()&gt;&gt; · 💗 &lt;&lt;= Math.round((_foe.attraction || 0) * 100)&gt;&gt;% · &lt;&lt;= _foe.trait&gt;&gt;)
+                &lt;&lt;else&gt;&gt;
+                  (???)
+                &lt;&lt;/if&gt;&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;!-- ROW 2: 3 COMPACT BARS IN A SINGLE LINE (HP / GUARD / LUST) --&gt;
+            &lt;div class=&quot;enemy-bars-grid&quot;&gt;
+              &lt;div class=&quot;enemy-bar-item&quot;&gt;
+                &lt;div class=&quot;enemy-bar-label&quot;&gt;
+                  &lt;span&gt;HP&lt;/span&gt;
+                  &lt;span&gt;&lt;&lt;= _foe.hp&gt;&gt;/&lt;&lt;= _foe.maxHp&gt;&gt;&lt;/span&gt;
+                &lt;/div&gt;
+                &lt;div class=&quot;enemy-bar-track&quot;&gt;
+                  &lt;div class=&quot;enemy-bar-fill fill-hp&quot; @style=&quot;&#39;width:&#39; + _hpPct + &#39;%&#39;&quot;&gt;&lt;/div&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+
+              &lt;div class=&quot;enemy-bar-item&quot;&gt;
+                &lt;div class=&quot;enemy-bar-label&quot;&gt;
+                  &lt;span&gt;GUARD&lt;/span&gt;
+                  &lt;span&gt;&lt;&lt;= _foe.guard&gt;&gt;/&lt;&lt;= _maxG&gt;&gt;&lt;/span&gt;
+                &lt;/div&gt;
+                &lt;div class=&quot;enemy-bar-track&quot;&gt;
+                  &lt;div class=&quot;enemy-bar-fill fill-guard&quot; @style=&quot;&#39;width:&#39; + _grdPct + &#39;%&#39;&quot;&gt;&lt;/div&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+
+              &lt;div class=&quot;enemy-bar-item&quot;&gt;
+                &lt;div class=&quot;enemy-bar-label&quot;&gt;
+                  &lt;span&gt;LUST&lt;/span&gt;
+                  &lt;span&gt;&lt;&lt;= _foe.arousal&gt;&gt;%&lt;/span&gt;
+                &lt;/div&gt;
+                &lt;div class=&quot;enemy-bar-track&quot;&gt;
+                  &lt;div class=&quot;enemy-bar-fill fill-lust&quot; @style=&quot;&#39;width:&#39; + _lustPct + &#39;%&#39;&quot;&gt;&lt;/div&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;&lt;if _c.turn is 1 &amp;&amp; _isTarget&gt;&gt;
+              &lt;div class=&quot;enemy-desc-line&quot;&gt;&lt;&lt;= _foe.desc&gt;&gt;&lt;/div&gt;
+            &lt;&lt;/if&gt;&gt;
+          &lt;/div&gt;
+        &lt;&lt;/capture&gt;&gt;
+      &lt;&lt;/if&gt;&gt;
+    &lt;&lt;/for&gt;&gt;
   &lt;/div&gt;
-&lt;/div&gt;
 
-&lt;!-- TURN NARRATIVE LOG --&gt;
-&lt;div class=&quot;combat-log&quot; style=&quot;padding: 8px 10px; margin-bottom: 8px; font-size: 0.84em;&quot;&gt;
-  &lt;&lt;for _i = 0; _i &lt; _c.log.length; _i++&gt;&gt;
-    &lt;div style=&quot;margin-bottom: 3px;&quot;&gt;• &lt;&lt;= _c.log[_i]&gt;&gt;&lt;/div&gt;
-  &lt;&lt;/for&gt;&gt;
-&lt;/div&gt;
+  &lt;!-- COMPACT PLAYER VITALS &amp; COMBAT STATE BAR --&gt;
+  &lt;div class=&quot;combat-panel&quot; style=&quot;padding: 7px 10px; margin-bottom: 8px; font-size: 0.78em; line-height: 1.45;&quot;&gt;
+    &lt;div style=&quot;display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px;&quot;&gt;
+      &lt;div&gt;
+        &lt;b&gt;YOU:&lt;/b&gt;
+        &lt;span style=&quot;color: #ef5350;&quot;&gt;HP $health/$maxHealth&lt;/span&gt; ·
+        &lt;span style=&quot;color: #66bb6a;&quot;&gt;STM $stamina/$maxStamina&lt;/span&gt; ·
+        &lt;span style=&quot;color: #42a5f5;&quot;&gt;MP $mana/$maxMana&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div style=&quot;color: #90a4ae;&quot;&gt;
+        ⚠️ Threat &lt;&lt;= _threatPct&gt;&gt;%
+      &lt;/div&gt;
+    &lt;/div&gt;
 
-&lt;!-- ENCOUNTER OUTCOME --&gt;
-&lt;&lt;if _c.outcome&gt;&gt;
-  &lt;div style=&quot;margin: 10px 0; padding: 10px; border-left: 4px solid #66bb6a; background: rgba(102,187,106,0.1); font-size: 0.88em;&quot;&gt;
-    &lt;b&gt;Encounter Concluded:&lt;/b&gt; &lt;&lt;= _c.outcomeText&gt;&gt;
+    &lt;div style=&quot;margin-top: 3px;&quot;&gt;
+      &lt;&lt;if _c.range is &quot;distant&quot;&gt;&gt;
+        &lt;span style=&quot;color: #66bb6a; font-weight: bold;&quot;&gt;DISTANT&lt;/span&gt;
+      &lt;&lt;elseif _c.range is &quot;grapple&quot;&gt;&gt;
+        &lt;span style=&quot;color: #ffb74d; font-weight: bold;&quot;&gt;CLINCH&lt;/span&gt;
+      &lt;&lt;else&gt;&gt;
+        &lt;span style=&quot;color: #ef5350; font-weight: bold;&quot;&gt;PINNED&lt;/span&gt;
+      &lt;&lt;/if&gt;&gt;
+      &amp;nbsp;|&amp;nbsp;
+      Arousal: &lt;b style=&quot;color: #f06292;&quot;&gt;$arousal%&lt;/b&gt; &amp;nbsp;·&amp;nbsp;
+      Pain: &lt;b style=&quot;color: #ff7043;&quot;&gt;$pain%&lt;/b&gt; &amp;nbsp;·&amp;nbsp;
+      Lewd: &lt;b style=&quot;color: #ce93d8;&quot;&gt;$lewdness%&lt;/b&gt;
+
+      &lt;&lt;if $clothes &amp;&amp; ($clothes.upper isnot &quot;dressed&quot; || $clothes.lower isnot &quot;dressed&quot; || $clothes.under isnot &quot;dressed&quot;)&gt;&gt;
+        &lt;br&gt;&lt;b&gt;Clothes:&lt;/b&gt;
+        Top: &lt;span style=&quot;color: #ce93d8;&quot;&gt;$clothes.upper&lt;/span&gt; ·
+        Bottom: &lt;span style=&quot;color: #ce93d8;&quot;&gt;$clothes.lower&lt;/span&gt; ·
+        Under: &lt;span style=&quot;color: #ce93d8;&quot;&gt;$clothes.under&lt;/span&gt;
+      &lt;&lt;/if&gt;&gt;
+
+      &lt;&lt;if _c.range isnot &quot;distant&quot;&gt;&gt;
+        &lt;br&gt;&lt;b&gt;State:&lt;/b&gt;
+        L-Arm: &lt;i&gt;&lt;&lt;= (_c.player.leftGrip || &quot;free&quot;)&gt;&gt;&lt;/i&gt; ·
+        R-Arm: &lt;i&gt;&lt;&lt;= (_c.player.rightGrip || &quot;free&quot;)&gt;&gt;&lt;/i&gt; ·
+        Legs: &lt;i&gt;&lt;&lt;= (_c.player.legsGrip || &quot;free&quot;)&gt;&gt;&lt;/i&gt; ·
+        Mouth: &lt;i&gt;&lt;&lt;= _c.player.mouthState&gt;&gt;&lt;/i&gt; ·
+        Lower: &lt;i&gt;&lt;&lt;= _c.player.groinState&gt;&gt;&lt;/i&gt;
+        &lt;&lt;if _c.inTown &amp;&amp; _c.player.screamProgress &gt; 0&gt;&gt;
+          · &lt;b&gt;Alert:&lt;/b&gt; &lt;&lt;= _c.player.screamProgress&gt;&gt;%
+        &lt;&lt;/if&gt;&gt;
+      &lt;&lt;/if&gt;&gt;
+    &lt;/div&gt;
   &lt;/div&gt;
-  &lt;&lt;button &quot;Continue&quot;&gt;&gt;
-    &lt;&lt;set _ret = _c.returnPassage || &quot;Town_Square&quot;&gt;&gt;
-    &lt;&lt;run window.endEncounter()&gt;&gt;
-    &lt;&lt;goto _ret&gt;&gt;
-  &lt;&lt;/button&gt;&gt;
 
-&lt;&lt;else&gt;&gt;
-  /* QUICK DISPATCH */
-  &lt;&lt;if _c.turn is 1 &amp;&amp; _c.canQuickDispatch&gt;&gt;
-    &lt;&lt;set _qdCost = (($physique &amp;&amp; $physique.grit &gt;= 6) ? 4 : 8)&gt;&gt;
-    &lt;div style=&quot;margin-bottom: 8px; padding: 6px 8px; border: 1px solid #ffd54f; border-radius: 6px; background: rgba(255,213,79,0.08); display: flex; justify-content: space-between; align-items: center; gap: 8px;&quot;&gt;
-      &lt;span style=&quot;font-size: 0.78em; color: #ffd54f;&quot;&gt;&lt;b&gt;⚡ Outmatched Foe&lt;/b&gt;&lt;/span&gt;
-      &lt;&lt;button `&quot;Quick Dispatch (-&quot; + _qdCost + &quot; Stam)&quot;`&gt;&gt;
-        &lt;&lt;advanceTime 5&gt;&gt;
-        &lt;&lt;run window.quickDispatchEncounter()&gt;&gt;
-        &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-      &lt;&lt;/button&gt;&gt;
-    &lt;/div&gt;
-  &lt;&lt;/if&gt;&gt;
+  &lt;!-- TURN NARRATIVE LOG --&gt;
+  &lt;div class=&quot;combat-log&quot; style=&quot;padding: 8px 10px; margin-bottom: 8px; font-size: 0.84em;&quot;&gt;
+    &lt;&lt;for _i = 0; _i &lt; _c.log.length; _i++&gt;&gt;
+      &lt;div style=&quot;margin-bottom: 3px;&quot;&gt;• &lt;&lt;= _c.log[_i]&gt;&gt;&lt;/div&gt;
+    &lt;&lt;/for&gt;&gt;
+  &lt;/div&gt;
 
-  &lt;&lt;if _c.player.stunned &gt; 0&gt;&gt;
-    &lt;div style=&quot;margin: 8px 0; padding: 8px; border-left: 3px solid #f06292; background: rgba(240,98,146,0.12); font-size: 0.85em;&quot;&gt;
-      &lt;i&gt;Climax tremors leave you defenseless this turn!&lt;/i&gt;
+  &lt;!-- ENCOUNTER OUTCOME --&gt;
+  &lt;&lt;if _c.outcome&gt;&gt;
+    &lt;div style=&quot;margin: 10px 0; padding: 10px; border-left: 4px solid #66bb6a; background: rgba(102,187,106,0.1); font-size: 0.88em;&quot;&gt;
+      &lt;b&gt;Encounter Concluded:&lt;/b&gt; &lt;&lt;= _c.outcomeText&gt;&gt;
     &lt;/div&gt;
-    &lt;&lt;button &quot;▶ Endure Turn (1 min)&quot;&gt;&gt;
-      &lt;&lt;advanceTime 1&gt;&gt;
-      &lt;&lt;run window.processCombatTurn(&quot;stunned&quot;)&gt;&gt;
-      &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+    &lt;&lt;button &quot;Continue&quot;&gt;&gt;
+      &lt;&lt;set _ret = _c.returnPassage || &quot;Town_Square&quot;&gt;&gt;
+      &lt;&lt;run window.endEncounter()&gt;&gt;
+      &lt;&lt;goto _ret&gt;&gt;
     &lt;&lt;/button&gt;&gt;
 
-  &lt;&lt;elseif _c.range is &quot;distant&quot;&gt;&gt;
-    &lt;!-- =====================================================================
-         UNIFIED 2-COLUMN ACTION GRID (DISTANT COMBAT)
-         ===================================================================== --&gt;
-    &lt;div class=&quot;combat-panel&quot; style=&quot;padding: 8px 10px;&quot;&gt;
-      &lt;div style=&quot;font-size: 0.76em; color: #90a4ae; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;&quot;&gt;
-        Tactical Actions (1 min)
-      &lt;/div&gt;
-
-      &lt;div style=&quot;display: grid; grid-template-columns: 1fr 1fr; gap: 6px;&quot;&gt;
-        &lt;!-- MARTIAL --&gt;
-        &lt;&lt;button &quot;⚔️ Heavy Strike&quot;&gt;&gt;
-          &lt;&lt;advanceTime 1&gt;&gt;
-          &lt;&lt;run window.processCombatTurn(&quot;heavy_strike&quot;)&gt;&gt;
-          &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-        &lt;&lt;/button&gt;&gt;
-
-        &lt;&lt;button &quot;🗡️ Feint (-Guard)&quot;&gt;&gt;
-          &lt;&lt;advanceTime 1&gt;&gt;
-          &lt;&lt;run window.processCombatTurn(&quot;feint_jab&quot;)&gt;&gt;
-          &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-        &lt;&lt;/button&gt;&gt;
-
-        &lt;&lt;button &quot;💨 Guard &amp; Evade&quot;&gt;&gt;
-          &lt;&lt;advanceTime 1&gt;&gt;
-          &lt;&lt;run window.processCombatTurn(&quot;evade&quot;)&gt;&gt;
-          &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-        &lt;&lt;/button&gt;&gt;
-
-        &lt;&lt;button &quot;🏃 Disengage / Flee&quot;&gt;&gt;
-          &lt;&lt;advanceTime 1&gt;&gt;
-          &lt;&lt;run window.processCombatTurn(&quot;flee&quot;)&gt;&gt;
-          &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-        &lt;&lt;/button&gt;&gt;
-
-        &lt;&lt;if $inventory &amp;&amp; ($inventory[&quot;spring_trap&quot;] || 0) &gt; 0&gt;&gt;
-          &lt;&lt;button `&quot;🪤 Trap (&quot; + $inventory[&quot;spring_trap&quot;] + &quot;)&quot;`&gt;&gt;
-            &lt;&lt;advanceTime 1&gt;&gt;
-            &lt;&lt;run window.processCombatTurn(&quot;deploy_trap&quot;)&gt;&gt;
-            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-          &lt;&lt;/button&gt;&gt;
-        &lt;&lt;/if&gt;&gt;
-
-        &lt;!-- MAGIC --&gt;
-        &lt;&lt;if $mana &gt;= 15&gt;&gt;
-          &lt;&lt;button &quot;🔮 Arcane Bolt (15 MP)&quot;&gt;&gt;
-            &lt;&lt;advanceTime 1&gt;&gt;
-            &lt;&lt;run window.processCombatTurn(&quot;arcane_bolt&quot;)&gt;&gt;
-            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-          &lt;&lt;/button&gt;&gt;
-        &lt;&lt;else&gt;&gt;
-          &lt;button disabled style=&quot;opacity: 0.45; cursor: not-allowed;&quot;&gt;🔮 Bolt (15 MP)&lt;/button&gt;
-        &lt;&lt;/if&gt;&gt;
-
-        &lt;&lt;if $mana &gt;= 20&gt;&gt;
-          &lt;&lt;button &quot;🌫️ Charm Mist (20 MP)&quot;&gt;&gt;
-            &lt;&lt;advanceTime 1&gt;&gt;
-            &lt;&lt;run window.processCombatTurn(&quot;charm_mist&quot;)&gt;&gt;
-            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-          &lt;&lt;/button&gt;&gt;
-        &lt;&lt;else&gt;&gt;
-          &lt;button disabled style=&quot;opacity: 0.45; cursor: not-allowed;&quot;&gt;🌫️ Mist (20 MP)&lt;/button&gt;
-        &lt;&lt;/if&gt;&gt;
-
-        &lt;&lt;if window.isSkillUnlocked(&quot;mnd_t2_blood&quot;) &amp;&amp; $health &gt; 12&gt;&gt;
-          &lt;&lt;button &quot;💉 Blood Lash (-10 HP)&quot;&gt;&gt;
-            &lt;&lt;advanceTime 1&gt;&gt;
-            &lt;&lt;run window.processCombatTurn(&quot;blood_lash&quot;)&gt;&gt;
-            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-          &lt;&lt;/button&gt;&gt;
-        &lt;&lt;/if&gt;&gt;
-
-        &lt;&lt;if window.isSkillUnlocked(&quot;sol_t2_smite&quot;) &amp;&amp; $mana &gt;= 15&gt;&gt;
-          &lt;&lt;button &quot;☀️ Dawn Smite (15 MP)&quot;&gt;&gt;
-            &lt;&lt;advanceTime 1&gt;&gt;
-            &lt;&lt;run window.processCombatTurn(&quot;dawn_smite&quot;)&gt;&gt;
-            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-          &lt;&lt;/button&gt;&gt;
-        &lt;&lt;/if&gt;&gt;
-
-        &lt;!-- LUST &amp; PSYCHOLOGICAL --&gt;
-        &lt;&lt;if $clothes &amp;&amp; ($clothes.upper is &quot;dressed&quot; || $clothes.lower is &quot;dressed&quot; || $clothes.under is &quot;dressed&quot;)&gt;&gt;
-          &lt;&lt;button &quot;👁️ Flash Skin&quot;&gt;&gt;
-            &lt;&lt;advanceTime 1&gt;&gt;
-            &lt;&lt;run window.processCombatTurn(&quot;flash_clothes&quot;)&gt;&gt;
-            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-          &lt;&lt;/button&gt;&gt;
-        &lt;&lt;/if&gt;&gt;
-
-        &lt;&lt;if $lewdness &gt;= 15 || window.isSkillUnlocked(&quot;lst_t1_sed&quot;)&gt;&gt;
-          &lt;&lt;button &quot;💋 Sultry Taunt&quot;&gt;&gt;
-            &lt;&lt;advanceTime 1&gt;&gt;
-            &lt;&lt;run window.processCombatTurn(&quot;sultry_taunt&quot;)&gt;&gt;
-            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-          &lt;&lt;/button&gt;&gt;
-        &lt;&lt;else&gt;&gt;
-          &lt;button disabled style=&quot;opacity: 0.45; cursor: not-allowed;&quot;&gt;💋 Taunt (Lewd 15%)&lt;/button&gt;
-        &lt;&lt;/if&gt;&gt;
-
-        &lt;&lt;if window.isSkillUnlocked(&quot;lst_t1_sub&quot;)&gt;&gt;
-          &lt;&lt;button &quot;⛓️ Invite Clinch&quot;&gt;&gt;
-            &lt;&lt;advanceTime 1&gt;&gt;
-            &lt;&lt;run window.processCombatTurn(&quot;invite_clinch&quot;)&gt;&gt;
-            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-          &lt;&lt;/button&gt;&gt;
-        &lt;&lt;/if&gt;&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-
   &lt;&lt;else&gt;&gt;
-    &lt;!-- =====================================================================
-         COMPACT SINGLE-PANEL CLINCH / GROUND CONTROLS
-         ===================================================================== --&gt;
-    &lt;div class=&quot;combat-panel&quot; style=&quot;padding: 8px 10px; font-size: 0.82em;&quot;&gt;
-      &lt;div style=&quot;font-size: 0.78em; color: #ffb74d; margin-bottom: 6px; font-weight: bold;&quot;&gt;
-        Clinch Control — Select Actions (1 min):
+    /* QUICK DISPATCH */
+    &lt;&lt;if _c.turn is 1 &amp;&amp; _c.canQuickDispatch&gt;&gt;
+      &lt;&lt;set _qdCost = (($physique &amp;&amp; $physique.grit &gt;= 6) ? 4 : 8)&gt;&gt;
+      &lt;div style=&quot;margin-bottom: 8px; padding: 6px 8px; border: 1px solid #ffd54f; border-radius: 6px; background: rgba(255,213,79,0.08); display: flex; justify-content: space-between; align-items: center; gap: 8px;&quot;&gt;
+        &lt;span style=&quot;font-size: 0.78em; color: #ffd54f;&quot;&gt;&lt;b&gt;⚡ Outmatched Foe&lt;/b&gt;&lt;/span&gt;
+        &lt;&lt;button `&quot;Quick Dispatch (-&quot; + _qdCost + &quot; Stam)&quot;`&gt;&gt;
+          &lt;&lt;advanceTime 5&gt;&gt;
+          &lt;&lt;run window.quickDispatchEncounter()&gt;&gt;
+          &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+        &lt;&lt;/button&gt;&gt;
       &lt;/div&gt;
+    &lt;&lt;/if&gt;&gt;
 
-      &lt;!-- 1. ARMS --&gt;
-      &lt;div style=&quot;margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid #2c2c2c;&quot;&gt;
-        &lt;div style=&quot;color: #90caf9; font-weight: bold; margin-bottom: 3px;&quot;&gt;
-          🤚 Arms (L: &lt;&lt;= (_c.player.leftGrip || &quot;Free&quot;)&gt;&gt; · R: &lt;&lt;= (_c.player.rightGrip || &quot;Free&quot;)&gt;&gt;)
-        &lt;/div&gt;
-        &lt;div style=&quot;display: flex; flex-wrap: wrap; gap: 6px 10px;&quot;&gt;
-          &lt;&lt;if !_c.player.leftGrip || !_c.player.rightGrip&gt;&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;strike&quot; autocheck&gt;&gt; Strike&lt;/label&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;caress&quot; autocheck&gt;&gt; Caress&lt;/label&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;fix_clothes&quot; autocheck&gt;&gt; Fix Clothes&lt;/label&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;cover&quot; autocheck&gt;&gt; Shield&lt;/label&gt;
-            &lt;&lt;if $mana &gt;= 15&gt;&gt;
-              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;point_blank_bolt&quot; autocheck&gt;&gt; Bolt (15 MP)&lt;/label&gt;
-            &lt;&lt;/if&gt;&gt;
-          &lt;&lt;else&gt;&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;struggle&quot; autocheck&gt;&gt; Wrench Free&lt;/label&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;submit&quot; autocheck&gt;&gt; Keep Still&lt;/label&gt;
-          &lt;&lt;/if&gt;&gt;
-        &lt;/div&gt;
+    &lt;&lt;if _c.player.stunned &gt; 0&gt;&gt;
+      &lt;div style=&quot;margin: 8px 0; padding: 8px; border-left: 3px solid #f06292; background: rgba(240,98,146,0.12); font-size: 0.85em;&quot;&gt;
+        &lt;i&gt;Climax tremors leave you defenseless this turn!&lt;/i&gt;
       &lt;/div&gt;
-
-      &lt;!-- 2. LEGS --&gt;
-      &lt;div style=&quot;margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid #2c2c2c;&quot;&gt;
-        &lt;div style=&quot;color: #81c784; font-weight: bold; margin-bottom: 3px;&quot;&gt;
-          🦵 Legs (&lt;&lt;= (_c.player.legsGrip ? &quot;Pinned&quot; : &quot;Free&quot;)&gt;&gt;)
-        &lt;/div&gt;
-        &lt;div style=&quot;display: flex; flex-wrap: wrap; gap: 6px 10px;&quot;&gt;
-          &lt;&lt;if !_c.player.legsGrip&gt;&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;kick&quot; autocheck&gt;&gt; Kick&lt;/label&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;tease&quot; autocheck&gt;&gt; Entwine&lt;/label&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;escape&quot; autocheck&gt;&gt; Break Clinch&lt;/label&gt;
-          &lt;&lt;else&gt;&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;struggle&quot; autocheck&gt;&gt; Thrash Free&lt;/label&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;spread&quot; autocheck&gt;&gt; Yield&lt;/label&gt;
-          &lt;&lt;/if&gt;&gt;
-        &lt;/div&gt;
-      &lt;/div&gt;
-
-      &lt;!-- 3. MOUTH --&gt;
-      &lt;div style=&quot;margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid #2c2c2c;&quot;&gt;
-        &lt;div style=&quot;color: #f48fb1; font-weight: bold; margin-bottom: 3px;&quot;&gt;
-          👄 Mouth (&lt;&lt;= _c.player.mouthState&gt;&gt;)
-        &lt;/div&gt;
-        &lt;div style=&quot;display: flex; flex-wrap: wrap; gap: 6px 10px;&quot;&gt;
-          &lt;&lt;if _c.player.mouthState is &quot;free&quot;&gt;&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;scream&quot; autocheck&gt;&gt; Scream&lt;/label&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;soothe&quot; autocheck&gt;&gt; Soothe&lt;/label&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;bite&quot; autocheck&gt;&gt; Bite&lt;/label&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;kiss&quot; autocheck&gt;&gt; Kiss&lt;/label&gt;
-            &lt;&lt;if window.isSkillUnlocked(&quot;lst_t2_siphon&quot;)&gt;&gt;
-              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;siphon_kiss&quot; autocheck&gt;&gt; 🔮 Essence Kiss&lt;/label&gt;
-            &lt;&lt;/if&gt;&gt;
-          &lt;&lt;elseif _c.player.mouthState is &quot;covered&quot;&gt;&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;struggle&quot; autocheck&gt;&gt; Pull Free&lt;/label&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;bite&quot; autocheck&gt;&gt; Bite Hand&lt;/label&gt;
-          &lt;&lt;else&gt;&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;pull_away&quot; autocheck&gt;&gt; Pull Away&lt;/label&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;service&quot; autocheck&gt;&gt; Respond&lt;/label&gt;
-            &lt;&lt;if window.isSkillUnlocked(&quot;lst_t2_siphon&quot;)&gt;&gt;
-              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;siphon_kiss&quot; autocheck&gt;&gt; 🔮 Drain (+MP)&lt;/label&gt;
-            &lt;&lt;/if&gt;&gt;
-          &lt;&lt;/if&gt;&gt;
-        &lt;/div&gt;
-      &lt;/div&gt;
-
-      &lt;!-- 4. BODY / HIPS --&gt;
-      &lt;div style=&quot;margin-bottom: 8px;&quot;&gt;
-        &lt;div style=&quot;color: #ffb74d; font-weight: bold; margin-bottom: 3px;&quot;&gt;
-          🔥 Body (&lt;&lt;= (_c.player.groinState is &quot;penetrated&quot; || _c.player.rearState is &quot;penetrated&quot; ? &quot;Locked&quot; : &quot;Unbound&quot;)&gt;&gt;)
-        &lt;/div&gt;
-        &lt;div style=&quot;display: flex; flex-wrap: wrap; gap: 6px 10px;&quot;&gt;
-          &lt;&lt;if _c.player.groinState isnot &quot;penetrated&quot; &amp;&amp; _c.player.rearState isnot &quot;penetrated&quot;&gt;&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;squirm&quot; autocheck&gt;&gt; Squirm&lt;/label&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;grind&quot; autocheck&gt;&gt; Grind&lt;/label&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;endure&quot; autocheck&gt;&gt; Hold Still&lt;/label&gt;
-          &lt;&lt;else&gt;&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;pull_off&quot; autocheck&gt;&gt; Pull Off&lt;/label&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;move_hips&quot; autocheck&gt;&gt; Move Hips&lt;/label&gt;
-            &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;take_it&quot; autocheck&gt;&gt; Endure&lt;/label&gt;
-            &lt;&lt;if window.isSkillUnlocked(&quot;lst_t3_rhythm&quot;)&gt;&gt;
-              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;serpent_rhythm&quot; autocheck&gt;&gt; 🐍 Serpent Rhythm&lt;/label&gt;
-            &lt;&lt;/if&gt;&gt;
-          &lt;&lt;/if&gt;&gt;
-        &lt;/div&gt;
-      &lt;/div&gt;
-
-      &lt;&lt;button &quot;▶ Execute Clinch Turn (1 min)&quot;&gt;&gt;
+      &lt;&lt;button &quot;▶ Endure Turn (1 min)&quot;&gt;&gt;
         &lt;&lt;advanceTime 1&gt;&gt;
-        &lt;&lt;run window.processCombatTurn(&quot;clinch_turn&quot;)&gt;&gt;
+        &lt;&lt;run window.processCombatTurn(&quot;stunned&quot;)&gt;&gt;
         &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
       &lt;&lt;/button&gt;&gt;
-    &lt;/div&gt;
+
+    &lt;&lt;elseif _c.range is &quot;distant&quot;&gt;&gt;
+      &lt;div class=&quot;combat-panel&quot; style=&quot;padding: 8px 10px;&quot;&gt;
+        &lt;div style=&quot;font-size: 0.76em; color: #90a4ae; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;&quot;&gt;
+          Tactical Actions (1 min)
+        &lt;/div&gt;
+
+        &lt;div style=&quot;display: grid; grid-template-columns: 1fr 1fr; gap: 6px;&quot;&gt;
+          &lt;&lt;button &quot;⚔️ Heavy Strike&quot;&gt;&gt;
+            &lt;&lt;advanceTime 1&gt;&gt;
+            &lt;&lt;run window.processCombatTurn(&quot;heavy_strike&quot;)&gt;&gt;
+            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+          &lt;&lt;/button&gt;&gt;
+
+          &lt;&lt;button &quot;🗡️ Feint (-Guard)&quot;&gt;&gt;
+            &lt;&lt;advanceTime 1&gt;&gt;
+            &lt;&lt;run window.processCombatTurn(&quot;feint_jab&quot;)&gt;&gt;
+            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+          &lt;&lt;/button&gt;&gt;
+
+          &lt;&lt;button &quot;💨 Guard &amp; Evade&quot;&gt;&gt;
+            &lt;&lt;advanceTime 1&gt;&gt;
+            &lt;&lt;run window.processCombatTurn(&quot;evade&quot;)&gt;&gt;
+            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+          &lt;&lt;/button&gt;&gt;
+
+          &lt;&lt;button &quot;🏃 Disengage / Flee&quot;&gt;&gt;
+            &lt;&lt;advanceTime 1&gt;&gt;
+            &lt;&lt;run window.processCombatTurn(&quot;flee&quot;)&gt;&gt;
+            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+          &lt;&lt;/button&gt;&gt;
+
+          &lt;&lt;if $inventory &amp;&amp; ($inventory[&quot;spring_trap&quot;] || 0) &gt; 0&gt;&gt;
+            &lt;&lt;button `&quot;🪤 Trap (&quot; + $inventory[&quot;spring_trap&quot;] + &quot;)&quot;`&gt;&gt;
+              &lt;&lt;advanceTime 1&gt;&gt;
+              &lt;&lt;run window.processCombatTurn(&quot;deploy_trap&quot;)&gt;&gt;
+              &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+            &lt;&lt;/button&gt;&gt;
+          &lt;&lt;/if&gt;&gt;
+
+          &lt;&lt;if $mana &gt;= 15&gt;&gt;
+            &lt;&lt;button &quot;🔮 Arcane Bolt (15 MP)&quot;&gt;&gt;
+              &lt;&lt;advanceTime 1&gt;&gt;
+              &lt;&lt;run window.processCombatTurn(&quot;arcane_bolt&quot;)&gt;&gt;
+              &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+            &lt;&lt;/button&gt;&gt;
+          &lt;&lt;else&gt;&gt;
+            &lt;button disabled style=&quot;opacity: 0.45; cursor: not-allowed;&quot;&gt;🔮 Bolt (15 MP)&lt;/button&gt;
+          &lt;&lt;/if&gt;&gt;
+
+          &lt;&lt;if $mana &gt;= 20&gt;&gt;
+            &lt;&lt;button &quot;🌫️ Charm Mist (20 MP)&quot;&gt;&gt;
+              &lt;&lt;advanceTime 1&gt;&gt;
+              &lt;&lt;run window.processCombatTurn(&quot;charm_mist&quot;)&gt;&gt;
+              &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+            &lt;&lt;/button&gt;&gt;
+          &lt;&lt;else&gt;&gt;
+            &lt;button disabled style=&quot;opacity: 0.45; cursor: not-allowed;&quot;&gt;🌫️ Mist (20 MP)&lt;/button&gt;
+          &lt;&lt;/if&gt;&gt;
+
+          &lt;&lt;if window.isSkillUnlocked(&quot;mnd_t2_blood&quot;) &amp;&amp; $health &gt; 12&gt;&gt;
+            &lt;&lt;button &quot;💉 Blood Lash (-10 HP)&quot;&gt;&gt;
+              &lt;&lt;advanceTime 1&gt;&gt;
+              &lt;&lt;run window.processCombatTurn(&quot;blood_lash&quot;)&gt;&gt;
+              &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+            &lt;&lt;/button&gt;&gt;
+          &lt;&lt;/if&gt;&gt;
+
+          &lt;&lt;if window.isSkillUnlocked(&quot;sol_t2_smite&quot;) &amp;&amp; $mana &gt;= 15&gt;&gt;
+            &lt;&lt;button &quot;☀️ Dawn Smite (15 MP)&quot;&gt;&gt;
+              &lt;&lt;advanceTime 1&gt;&gt;
+              &lt;&lt;run window.processCombatTurn(&quot;dawn_smite&quot;)&gt;&gt;
+              &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+            &lt;&lt;/button&gt;&gt;
+          &lt;&lt;/if&gt;&gt;
+
+          &lt;&lt;if $clothes &amp;&amp; ($clothes.upper is &quot;dressed&quot; || $clothes.lower is &quot;dressed&quot; || $clothes.under is &quot;dressed&quot;)&gt;&gt;
+            &lt;&lt;button &quot;👁️ Flash Skin&quot;&gt;&gt;
+              &lt;&lt;advanceTime 1&gt;&gt;
+              &lt;&lt;run window.processCombatTurn(&quot;flash_clothes&quot;)&gt;&gt;
+              &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+            &lt;&lt;/button&gt;&gt;
+          &lt;&lt;/if&gt;&gt;
+
+          &lt;&lt;if $lewdness &gt;= 15 || window.isSkillUnlocked(&quot;lst_t1_sed&quot;)&gt;&gt;
+            &lt;&lt;button &quot;💋 Sultry Taunt&quot;&gt;&gt;
+              &lt;&lt;advanceTime 1&gt;&gt;
+              &lt;&lt;run window.processCombatTurn(&quot;sultry_taunt&quot;)&gt;&gt;
+              &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+            &lt;&lt;/button&gt;&gt;
+          &lt;&lt;else&gt;&gt;
+            &lt;button disabled style=&quot;opacity: 0.45; cursor: not-allowed;&quot;&gt;💋 Taunt (Lewd 15%)&lt;/button&gt;
+          &lt;&lt;/if&gt;&gt;
+
+          &lt;&lt;if window.isSkillUnlocked(&quot;lst_t1_sub&quot;)&gt;&gt;
+            &lt;&lt;button &quot;⛓️ Invite Clinch&quot;&gt;&gt;
+              &lt;&lt;advanceTime 1&gt;&gt;
+              &lt;&lt;run window.processCombatTurn(&quot;invite_clinch&quot;)&gt;&gt;
+              &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+            &lt;&lt;/button&gt;&gt;
+          &lt;&lt;/if&gt;&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+    &lt;&lt;else&gt;&gt;
+      &lt;div class=&quot;combat-panel&quot; style=&quot;padding: 8px 10px; font-size: 0.82em;&quot;&gt;
+        &lt;div style=&quot;font-size: 0.78em; color: #ffb74d; margin-bottom: 6px; font-weight: bold;&quot;&gt;
+          Clinch Control — Select Actions (1 min):
+        &lt;/div&gt;
+
+        &lt;div style=&quot;margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid #2c2c2c;&quot;&gt;
+          &lt;div style=&quot;color: #90caf9; font-weight: bold; margin-bottom: 3px;&quot;&gt;
+            🤚 Arms (L: &lt;&lt;= (_c.player.leftGrip || &quot;Free&quot;)&gt;&gt; · R: &lt;&lt;= (_c.player.rightGrip || &quot;Free&quot;)&gt;&gt;)
+          &lt;/div&gt;
+          &lt;div style=&quot;display: flex; flex-wrap: wrap; gap: 6px 10px;&quot;&gt;
+            &lt;&lt;if !_c.player.leftGrip || !_c.player.rightGrip&gt;&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;strike&quot; autocheck&gt;&gt; Strike&lt;/label&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;caress&quot; autocheck&gt;&gt; Caress&lt;/label&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;fix_clothes&quot; autocheck&gt;&gt; Fix Clothes&lt;/label&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;cover&quot; autocheck&gt;&gt; Shield&lt;/label&gt;
+              &lt;&lt;if $mana &gt;= 15&gt;&gt;
+                &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;point_blank_bolt&quot; autocheck&gt;&gt; Bolt (15 MP)&lt;/label&gt;
+              &lt;&lt;/if&gt;&gt;
+            &lt;&lt;else&gt;&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;struggle&quot; autocheck&gt;&gt; Wrench Free&lt;/label&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.hands&quot; &quot;submit&quot; autocheck&gt;&gt; Keep Still&lt;/label&gt;
+            &lt;&lt;/if&gt;&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div style=&quot;margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid #2c2c2c;&quot;&gt;
+          &lt;div style=&quot;color: #81c784; font-weight: bold; margin-bottom: 3px;&quot;&gt;
+            🦵 Legs (&lt;&lt;= (_c.player.legsGrip ? &quot;Pinned&quot; : &quot;Free&quot;)&gt;&gt;)
+          &lt;/div&gt;
+          &lt;div style=&quot;display: flex; flex-wrap: wrap; gap: 6px 10px;&quot;&gt;
+            &lt;&lt;if !_c.player.legsGrip&gt;&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;kick&quot; autocheck&gt;&gt; Kick&lt;/label&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;tease&quot; autocheck&gt;&gt; Entwine&lt;/label&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;escape&quot; autocheck&gt;&gt; Break Clinch&lt;/label&gt;
+            &lt;&lt;else&gt;&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;struggle&quot; autocheck&gt;&gt; Thrash Free&lt;/label&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.legs&quot; &quot;spread&quot; autocheck&gt;&gt; Yield&lt;/label&gt;
+            &lt;&lt;/if&gt;&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div style=&quot;margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid #2c2c2c;&quot;&gt;
+          &lt;div style=&quot;color: #f48fb1; font-weight: bold; margin-bottom: 3px;&quot;&gt;
+            👄 Mouth (&lt;&lt;= _c.player.mouthState&gt;&gt;)
+          &lt;/div&gt;
+          &lt;div style=&quot;display: flex; flex-wrap: wrap; gap: 6px 10px;&quot;&gt;
+            &lt;&lt;if _c.player.mouthState is &quot;free&quot;&gt;&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;scream&quot; autocheck&gt;&gt; Scream&lt;/label&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;soothe&quot; autocheck&gt;&gt; Soothe&lt;/label&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;bite&quot; autocheck&gt;&gt; Bite&lt;/label&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;kiss&quot; autocheck&gt;&gt; Kiss&lt;/label&gt;
+              &lt;&lt;if window.isSkillUnlocked(&quot;lst_t2_siphon&quot;)&gt;&gt;
+                &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;siphon_kiss&quot; autocheck&gt;&gt; 🔮 Essence Kiss&lt;/label&gt;
+              &lt;&lt;/if&gt;&gt;
+            &lt;&lt;elseif _c.player.mouthState is &quot;covered&quot;&gt;&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;struggle&quot; autocheck&gt;&gt; Pull Free&lt;/label&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;bite&quot; autocheck&gt;&gt; Bite Hand&lt;/label&gt;
+            &lt;&lt;else&gt;&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;pull_away&quot; autocheck&gt;&gt; Pull Away&lt;/label&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;service&quot; autocheck&gt;&gt; Respond&lt;/label&gt;
+              &lt;&lt;if window.isSkillUnlocked(&quot;lst_t2_siphon&quot;)&gt;&gt;
+                &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.mouth&quot; &quot;siphon_kiss&quot; autocheck&gt;&gt; 🔮 Drain (+MP)&lt;/label&gt;
+              &lt;&lt;/if&gt;&gt;
+            &lt;&lt;/if&gt;&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div style=&quot;margin-bottom: 8px;&quot;&gt;
+          &lt;div style=&quot;color: #ffb74d; font-weight: bold; margin-bottom: 3px;&quot;&gt;
+            🔥 Body (&lt;&lt;= (_c.player.groinState is &quot;penetrated&quot; || _c.player.rearState is &quot;penetrated&quot; ? &quot;Locked&quot; : &quot;Unbound&quot;)&gt;&gt;)
+          &lt;/div&gt;
+          &lt;div style=&quot;display: flex; flex-wrap: wrap; gap: 6px 10px;&quot;&gt;
+            &lt;&lt;if _c.player.groinState isnot &quot;penetrated&quot; &amp;&amp; _c.player.rearState isnot &quot;penetrated&quot;&gt;&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;squirm&quot; autocheck&gt;&gt; Squirm&lt;/label&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;grind&quot; autocheck&gt;&gt; Grind&lt;/label&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;endure&quot; autocheck&gt;&gt; Hold Still&lt;/label&gt;
+            &lt;&lt;else&gt;&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;pull_off&quot; autocheck&gt;&gt; Pull Off&lt;/label&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;move_hips&quot; autocheck&gt;&gt; Move Hips&lt;/label&gt;
+              &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;take_it&quot; autocheck&gt;&gt; Endure&lt;/label&gt;
+              &lt;&lt;if window.isSkillUnlocked(&quot;lst_t3_rhythm&quot;)&gt;&gt;
+                &lt;label&gt;&lt;&lt;radiobutton &quot;$combat.actions.body&quot; &quot;serpent_rhythm&quot; autocheck&gt;&gt; 🐍 Serpent Rhythm&lt;/label&gt;
+              &lt;&lt;/if&gt;&gt;
+            &lt;&lt;/if&gt;&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;&lt;button &quot;▶ Execute Clinch Turn (1 min)&quot;&gt;&gt;
+          &lt;&lt;advanceTime 1&gt;&gt;
+          &lt;&lt;run window.processCombatTurn(&quot;clinch_turn&quot;)&gt;&gt;
+          &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+        &lt;&lt;/button&gt;&gt;
+      &lt;/div&gt;
+    &lt;&lt;/if&gt;&gt;
   &lt;&lt;/if&gt;&gt;
-&lt;&lt;/if&gt;&gt;
 
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="6" name="Prologue" tags="" position="350,200" size="100,100">&lt;&lt;nobr&gt;&gt;
