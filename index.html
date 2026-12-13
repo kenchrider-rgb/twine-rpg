@@ -4129,11 +4129,63 @@ Cracked stained-glass windows cast pale light over a stone altar dedicated to th
 &lt;br&gt;
 &lt;&lt;return &quot;Back&quot;&gt;&gt;
 &lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="14" name="Debug_Console" tags="" position="350,500" size="100,100">&lt;&lt;nobr&gt;&gt;
-&lt;h1&gt;🧪 Sandbox Debug &amp; Mechanics Tester&lt;/h1&gt;
-&lt;p&gt;&lt;i&gt;Test hybrid encounters, uncapped Physique/Mind leveling, threat escalation, and corruption.&lt;/i&gt;&lt;/p&gt;
+&lt;&lt;set _enemyKeys = Object.keys(window.EnemyDB || {})&gt;&gt;
+&lt;&lt;set _slot1 = _enemyKeys[0] || &quot;drunk_patron&quot;&gt;&gt;
+&lt;&lt;set _slot2 = &quot;&quot;&gt;&gt;
+&lt;&lt;set _slot3 = &quot;&quot;&gt;&gt;
+&lt;&lt;set _testZone = &quot;town&quot;&gt;&gt;
+&lt;&lt;set _canSeeMeta = (typeof window.canAnalyzeEnemy === &quot;function&quot;) ? window.canAnalyzeEnemy() : false&gt;&gt;
+&lt;&lt;set _heroLv = (typeof window.getHeroLevel === &quot;function&quot;) ? window.getHeroLevel() : 1&gt;&gt;
 
+&lt;h1&gt;🧪 Sandbox Debug &amp; Combat UI Tester&lt;/h1&gt;
+&lt;p&gt;&lt;i&gt;Test multi-enemy cards (1–3), enemy state badges, hidden metadata (???), threat scaling, and stats.&lt;/i&gt;&lt;/p&gt;
+
+&lt;!-- 1. QUICK MULTI-ENEMY &amp; UI PRESETS --&gt;
+&lt;fieldset style=&quot;margin-bottom: 12px; border-color: #90caf9;&quot;&gt;
+  &lt;legend&gt;&lt;b&gt;⚡ 1-Click Combat UI Presets (Returns here)&lt;/b&gt;&lt;/legend&gt;
+  &lt;div style=&quot;display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px;&quot;&gt;
+    &lt;&lt;button &quot;1v1: Drunk Patron (Lv.1)&quot;&gt;&gt;
+      &lt;&lt;run window.startEncounter([&quot;drunk_patron&quot;], &quot;Debug_Console&quot;, true, &quot;town&quot;)&gt;&gt;
+      &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+    &lt;&lt;/button&gt;&gt;
+
+    &lt;&lt;button &quot;1v3: Mixed Squad (3 Cards)&quot;&gt;&gt;
+      &lt;&lt;run window.startEncounter([&quot;drunk_patron&quot;, &quot;cutthroat&quot;, &quot;rogue_huntress&quot;], &quot;Debug_Console&quot;, true, &quot;town&quot;)&gt;&gt;
+      &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+    &lt;&lt;/button&gt;&gt;
+
+    &lt;&lt;button &quot;Swarm + Orc (2 Cards)&quot;&gt;&gt;
+      &lt;&lt;run window.startEncounter([&quot;goblin_pack&quot;, &quot;orc_scout&quot;], &quot;Debug_Console&quot;, false, &quot;forest&quot;)&gt;&gt;
+      &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+    &lt;&lt;/button&gt;&gt;
+
+    &lt;&lt;button &quot;🎨 All State Badges Test&quot;&gt;&gt;
+      &lt;&lt;run window.startEncounter([&quot;drunk_patron&quot;, &quot;cutthroat&quot;, &quot;orc_scout&quot;], &quot;Debug_Console&quot;, false, &quot;forest&quot;)&gt;&gt;
+      &lt;&lt;set $combat.enemies[0].arousal = 70&gt;&gt;
+      &lt;&lt;set $combat.enemies[1].guard = 0&gt;&gt;
+      &lt;&lt;set $combat.enemies[2].anger = 85&gt;&gt;
+      &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+    &lt;&lt;/button&gt;&gt;
+
+    &lt;&lt;button &quot;💀 Boss: Blight Sentinel (Lv.10)&quot;&gt;&gt;
+      &lt;&lt;run window.startEncounter([&quot;corrupted_knight&quot;], &quot;Debug_Console&quot;, false, &quot;ruins&quot;)&gt;&gt;
+      &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+    &lt;&lt;/button&gt;&gt;
+
+    &lt;&lt;button &quot;⚡ Test Quick Dispatch (Lv+5)&quot;&gt;&gt;
+      &lt;&lt;if $physique.level &lt; 5&gt;&gt;
+        &lt;&lt;set $physique.level = 5&gt;&gt;
+        &lt;&lt;run window.syncCoreStats()&gt;&gt;
+      &lt;&lt;/if&gt;&gt;
+      &lt;&lt;run window.startEncounter([&quot;drunk_patron&quot;], &quot;Debug_Console&quot;, true, &quot;town&quot;)&gt;&gt;
+      &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+    &lt;&lt;/button&gt;&gt;
+  &lt;/div&gt;
+&lt;/fieldset&gt;
+
+&lt;!-- 2. CUSTOM SQUAD SPAWNER (UP TO 3 ENEMIES) --&gt;
 &lt;fieldset style=&quot;margin-bottom: 12px; border-color: #ef9a9a;&quot;&gt;
-  &lt;legend&gt;&lt;b&gt;⚔️ Test Encounters &amp; Threat Scaling&lt;/b&gt;&lt;/legend&gt;
+  &lt;legend&gt;&lt;b&gt;⚔️ Custom Squad Builder (Max 3 Cards) &amp; Threat&lt;/b&gt;&lt;/legend&gt;
   • &lt;b&gt;Current Threat:&lt;/b&gt; Town $regionThreat.town% | Forest $regionThreat.forest% | Ruins $regionThreat.ruins%&lt;br&gt;
   • &lt;&lt;link &quot;Raise Threat in All Zones (+35%)&quot;&gt;&gt;
       &lt;&lt;set $regionThreat.town = Math.clamp($regionThreat.town + 35, 0, 100)&gt;&gt;
@@ -4145,30 +4197,100 @@ Cracked stained-glass windows cast pale light over a stone altar dedicated to th
       &lt;&lt;set $regionThreat = { town: 0, forest: 0, ruins: 0 }&gt;&gt;
       &lt;&lt;goto &quot;Debug_Console&quot;&gt;&gt;
     &lt;&lt;/link&gt;&gt;&lt;br&gt;&lt;br&gt;
-  • &lt;&lt;link &quot;Encounter: Drunken Patron (Lv.1, Male, BI)&quot;&gt;&gt;
-      &lt;&lt;run window.startEncounter(&quot;drunk_patron&quot;, &quot;Debug_Console&quot;, true, &quot;town&quot;)&gt;&gt;
-      &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-    &lt;&lt;/link&gt;&gt;&lt;br&gt;
-  • &lt;&lt;link &quot;Encounter: Alley Cutthroat (Lv.3, Male, STRAIGHT)&quot;&gt;&gt;
-      &lt;&lt;run window.startEncounter(&quot;cutthroat&quot;, &quot;Debug_Console&quot;, true, &quot;town&quot;)&gt;&gt;
-      &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-    &lt;&lt;/link&gt;&gt;&lt;br&gt;
-  • &lt;&lt;link &quot;Encounter: Rogue Huntress (Lv.4, Female, STRAIGHT)&quot;&gt;&gt;
-      &lt;&lt;run window.startEncounter(&quot;rogue_huntress&quot;, &quot;Debug_Console&quot;, false, &quot;forest&quot;)&gt;&gt;
-      &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-    &lt;&lt;/link&gt;&gt;&lt;br&gt;
-  • &lt;&lt;link &quot;Encounter: Orc Raider Scout (Lv.6, Male, PREDATOR)&quot;&gt;&gt;
-      &lt;&lt;run window.startEncounter(&quot;orc_scout&quot;, &quot;Debug_Console&quot;, false, &quot;forest&quot;)&gt;&gt;
-      &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-    &lt;&lt;/link&gt;&gt;&lt;br&gt;
-  • &lt;&lt;link &quot;Encounter: Blight-Sworn Sentinel (Lv.10, Male, BI — Ruins)&quot;&gt;&gt;
-      &lt;&lt;run window.startEncounter(&quot;corrupted_knight&quot;, &quot;Debug_Console&quot;, false, &quot;ruins&quot;)&gt;&gt;
-      &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+
+  &lt;div style=&quot;display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;&quot;&gt;
+    &lt;div&gt;
+      &lt;b&gt;Slot 1:&lt;/b&gt;
+      &lt;&lt;listbox &quot;_slot1&quot; autoselect&gt;&gt;
+        &lt;&lt;for _i = 0; _i &lt; _enemyKeys.length; _i++&gt;&gt;
+          &lt;&lt;set _id = _enemyKeys[_i]&gt;&gt;
+          &lt;&lt;set _tpl = window.EnemyDB[_id]&gt;&gt;
+          &lt;&lt;option `_tpl.name + &quot; [Lv.&quot; + _tpl.level + &quot; | &quot; + _tpl.orientation + &quot;]&quot;` _id&gt;&gt;
+        &lt;&lt;/for&gt;&gt;
+      &lt;&lt;/listbox&gt;&gt;
+    &lt;/div&gt;
+
+    &lt;div&gt;
+      &lt;b&gt;Slot 2:&lt;/b&gt;
+      &lt;&lt;listbox &quot;_slot2&quot; autoselect&gt;&gt;
+        &lt;&lt;option &quot;— Empty —&quot; &quot;&quot;&gt;&gt;
+        &lt;&lt;for _i = 0; _i &lt; _enemyKeys.length; _i++&gt;&gt;
+          &lt;&lt;set _id = _enemyKeys[_i]&gt;&gt;
+          &lt;&lt;set _tpl = window.EnemyDB[_id]&gt;&gt;
+          &lt;&lt;option `_tpl.name + &quot; [Lv.&quot; + _tpl.level + &quot; | &quot; + _tpl.orientation + &quot;]&quot;` _id&gt;&gt;
+        &lt;&lt;/for&gt;&gt;
+      &lt;&lt;/listbox&gt;&gt;
+    &lt;/div&gt;
+
+    &lt;div&gt;
+      &lt;b&gt;Slot 3:&lt;/b&gt;
+      &lt;&lt;listbox &quot;_slot3&quot; autoselect&gt;&gt;
+        &lt;&lt;option &quot;— Empty —&quot; &quot;&quot;&gt;&gt;
+        &lt;&lt;for _i = 0; _i &lt; _enemyKeys.length; _i++&gt;&gt;
+          &lt;&lt;set _id = _enemyKeys[_i]&gt;&gt;
+          &lt;&lt;set _tpl = window.EnemyDB[_id]&gt;&gt;
+          &lt;&lt;option `_tpl.name + &quot; [Lv.&quot; + _tpl.level + &quot; | &quot; + _tpl.orientation + &quot;]&quot;` _id&gt;&gt;
+        &lt;&lt;/for&gt;&gt;
+      &lt;&lt;/listbox&gt;&gt;
+    &lt;/div&gt;
+
+    &lt;div&gt;
+      &lt;b&gt;Zone:&lt;/b&gt;
+      &lt;&lt;listbox &quot;_testZone&quot; autoselect&gt;&gt;
+        &lt;&lt;option &quot;Town (Guard Alert enabled)&quot; &quot;town&quot;&gt;&gt;
+        &lt;&lt;option &quot;Forest&quot; &quot;forest&quot;&gt;&gt;
+        &lt;&lt;option &quot;Ruins&quot; &quot;ruins&quot;&gt;&gt;
+      &lt;&lt;/listbox&gt;&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;&lt;button &quot;▶ Launch Custom Squad&quot;&gt;&gt;
+    &lt;&lt;set _squad = []&gt;&gt;
+    &lt;&lt;if _slot1&gt;&gt;&lt;&lt;run _squad.push(_slot1)&gt;&gt;&lt;&lt;/if&gt;&gt;
+    &lt;&lt;if _slot2&gt;&gt;&lt;&lt;run _squad.push(_slot2)&gt;&gt;&lt;&lt;/if&gt;&gt;
+    &lt;&lt;if _slot3&gt;&gt;&lt;&lt;run _squad.push(_slot3)&gt;&gt;&lt;&lt;/if&gt;&gt;
+    &lt;&lt;if _squad.length === 0&gt;&gt;&lt;&lt;set _squad = [&quot;drunk_patron&quot;]&gt;&gt;&lt;&lt;/if&gt;&gt;
+    &lt;&lt;set _isTown = (_testZone === &quot;town&quot;)&gt;&gt;
+    &lt;&lt;run window.startEncounter(_squad, &quot;Debug_Console&quot;, _isTown, _testZone)&gt;&gt;
+    &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+  &lt;&lt;/button&gt;&gt;
+&lt;/fieldset&gt;
+
+&lt;!-- 3. ENEMY CARD INFO &amp; ORIENTATION CHECKS --&gt;
+&lt;fieldset style=&quot;margin-bottom: 12px; border-color: #ffd54f;&quot;&gt;
+  &lt;legend&gt;&lt;b&gt;👁️ Card Metadata (???) &amp; Orientation Tester&lt;/b&gt;&lt;/legend&gt;
+  • &lt;b&gt;Parentheses Info:&lt;/b&gt;
+    &lt;&lt;if _canSeeMeta&gt;&gt;
+      &lt;b style=&quot;color: #66bb6a;&quot;&gt;REVEALED&lt;/b&gt; (Gender · Orientation · 💗% · Trait)
+    &lt;&lt;else&gt;&gt;
+      &lt;b style=&quot;color: #ffb74d;&quot;&gt;HIDDEN (???)&lt;/b&gt;
+    &lt;&lt;/if&gt;&gt;
+    | &lt;b&gt;Body Gender:&lt;/b&gt; $gender&lt;br&gt;
+  • &lt;&lt;link &quot;Toggle Carnal Intuition Passive&quot;&gt;&gt;
+      &lt;&lt;if !Array.isArray($passives)&gt;&gt;&lt;&lt;set $passives = []&gt;&gt;&lt;&lt;/if&gt;&gt;
+      &lt;&lt;if $passives.includes(&quot;carnal_intuition&quot;)&gt;&gt;
+        &lt;&lt;set $passives = $passives.filter(function(p) { return p !== &quot;carnal_intuition&quot;; })&gt;&gt;
+      &lt;&lt;else&gt;&gt;
+        &lt;&lt;run $passives.push(&quot;carnal_intuition&quot;)&gt;&gt;
+      &lt;&lt;/if&gt;&gt;
+      &lt;&lt;goto &quot;Debug_Console&quot;&gt;&gt;
+    &lt;&lt;/link&gt;&gt;
+    &lt;span style=&quot;font-size: 0.8em; color: #90a4ae;&quot;&gt;(also auto-unlocks at Influence/Will 4+)&lt;/span&gt;&lt;br&gt;
+  • &lt;&lt;link &quot;Switch Anatomy: Female Body&quot;&gt;&gt;
+      &lt;&lt;run window.applyGenderAnatomy(&quot;Female&quot;)&gt;&gt;
+      &lt;&lt;set $gender = &quot;Female&quot;&gt;&gt;
+      &lt;&lt;goto &quot;Debug_Console&quot;&gt;&gt;
+    &lt;&lt;/link&gt;&gt; |
+    &lt;&lt;link &quot;Switch Anatomy: Male Body&quot;&gt;&gt;
+      &lt;&lt;run window.applyGenderAnatomy(&quot;Male&quot;)&gt;&gt;
+      &lt;&lt;set $gender = &quot;Male&quot;&gt;&gt;
+      &lt;&lt;goto &quot;Debug_Console&quot;&gt;&gt;
     &lt;&lt;/link&gt;&gt;
 &lt;/fieldset&gt;
 
+&lt;!-- 4. PHYSIQUE, MIND &amp; ITEMS BOOSTERS --&gt;
 &lt;fieldset style=&quot;margin-bottom: 12px; border-color: #ce93d8;&quot;&gt;
-  &lt;legend&gt;&lt;b&gt;🧬 Physique &amp; Mind + Branches Boosters&lt;/b&gt;&lt;/legend&gt;
+  &lt;legend&gt;&lt;b&gt;🧬 Physique &amp; Mind + Branches Boosters (Hero Lv._heroLv)&lt;/b&gt;&lt;/legend&gt;
   • &lt;&lt;link &quot;+250 Physique XP&quot;&gt;&gt;
       &lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 250)&gt;&gt;
       &lt;&lt;goto &quot;Debug_Console&quot;&gt;&gt;
@@ -4214,19 +4336,10 @@ Cracked stained-glass windows cast pale light over a stone altar dedicated to th
   • &lt;&lt;link &quot;Set Parasite Load to 100%&quot;&gt;&gt;
       &lt;&lt;set $parasiteLoad = 100&gt;&gt;
       &lt;&lt;goto &quot;Debug_Console&quot;&gt;&gt;
-    &lt;&lt;/link&gt;&gt;&lt;br&gt;
-  • &lt;&lt;link &quot;Switch Anatomy: Female Body&quot;&gt;&gt;
-      &lt;&lt;run window.applyGenderAnatomy(&quot;Female&quot;)&gt;&gt;
-      &lt;&lt;set $gender = &quot;Female&quot;&gt;&gt;
-      &lt;&lt;goto &quot;Debug_Console&quot;&gt;&gt;
-    &lt;&lt;/link&gt;&gt; |
-    &lt;&lt;link &quot;Switch Anatomy: Male Body&quot;&gt;&gt;
-      &lt;&lt;run window.applyGenderAnatomy(&quot;Male&quot;)&gt;&gt;
-      &lt;&lt;set $gender = &quot;Male&quot;&gt;&gt;
-      &lt;&lt;goto &quot;Debug_Console&quot;&gt;&gt;
     &lt;&lt;/link&gt;&gt;
 &lt;/fieldset&gt;
 
+&lt;!-- 5. HIDDEN NEEDS &amp; QUICK RESTORE --&gt;
 &lt;fieldset style=&quot;margin-bottom: 12px;&quot;&gt;
   &lt;legend&gt;&lt;b&gt;Hidden Need Values &amp; Quick Restore&lt;/b&gt;&lt;/legend&gt;
   • &lt;b&gt;Thirst:&lt;/b&gt; &lt;&lt;print Math.round($thirst)&gt;&gt;% | &lt;b&gt;Hunger:&lt;/b&gt; &lt;&lt;print Math.round($hunger)&gt;&gt;% | &lt;b&gt;Sleep:&lt;/b&gt; &lt;&lt;print Math.round($sleep)&gt;&gt;% | &lt;b&gt;Hygiene:&lt;/b&gt; &lt;&lt;print Math.round($hygiene)&gt;&gt;%&lt;br&gt;
