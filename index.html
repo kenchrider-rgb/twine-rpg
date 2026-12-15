@@ -141,8 +141,8 @@ button {
   color: #e8eaf6;
   border: 1px solid #454554;
   border-radius: 5px;
-  padding: 6px 11px;
-  font-size: 0.88em;
+  padding: 6px 10px;
+  font-size: 0.85em;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
@@ -370,7 +370,7 @@ select {
   background: rgba(16, 16, 22, 0.88);
   border: 1px solid #2e2e38;
   border-radius: 6px;
-  max-height: 175px;
+  max-height: 165px;
   overflow-y: auto;
   line-height: 1.42;
   color: #e0e0e0;
@@ -384,16 +384,19 @@ select {
 }
 
 .kp-tab-btn {
-  padding: 7px 6px;
-  border-radius: 6px;
+  padding: 6px 5px;
+  border-radius: 5px;
   border: 1px solid #333;
   background: #181818;
   color: #bbb;
   font-weight: bold;
-  font-size: 0.78em;
+  font-size: 0.76em;
   cursor: pointer;
   text-align: center;
   user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .kp-tab-btn.active-combat {
@@ -415,19 +418,19 @@ select {
 }
 
 /* ==========================================================================
-   PHASE 2: DEGREES OF LEWDITY (DoL) INLINE ACCORDION BODY-PART MENU
+   PHASE 2: DEGREES OF LEWDITY (DoL) SINGLE-LINE RADIO-DOT ACCORDION MENU
    ========================================================================== */
 .dol-part-list {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .dol-part-item {
-  border: 1px solid #2e2e38;
+  border: 1px solid #2d2d37;
   border-left: 3px solid #66bb6a;
-  border-radius: 5px;
-  background: #15151b;
+  border-radius: 4px;
+  background: #14141a;
   overflow: hidden;
 }
 
@@ -440,16 +443,13 @@ select {
   background: rgba(236, 64, 122, 0.06);
 }
 
-.dol-part-item.is-open {
-  border-color: #5c6bc0;
-}
-
 .dol-part-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 7px 9px;
-  font-size: 0.8em;
+  gap: 6px;
+  padding: 5px 8px;
+  font-size: 0.78em;
   cursor: pointer;
   user-select: none;
   background: rgba(255, 255, 255, 0.02);
@@ -459,11 +459,35 @@ select {
   background: rgba(255, 255, 255, 0.05);
 }
 
+.dol-part-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dol-part-status {
+  flex-shrink: 0;
+  font-size: 0.92em;
+}
+
+.dol-queued-tag {
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 3px;
+  font-size: 0.85em;
+  background: rgba(255, 213, 79, 0.16);
+  border: 1px solid rgba(255, 213, 79, 0.45);
+  color: #ffe082;
+}
+
 .dol-arrow {
   display: inline-block;
-  margin-right: 5px;
   color: #90a4ae;
-  transition: transform 0.15s ease;
+  transition: transform 0.12s ease;
 }
 
 .dol-part-item.is-open .dol-arrow {
@@ -473,9 +497,9 @@ select {
 
 .dol-part-body {
   display: none;
-  padding: 7px 8px 8px 8px;
-  border-top: 1px solid #262630;
-  background: #111116;
+  padding: 6px 7px;
+  border-top: 1px solid #24242e;
+  background: #101015;
 }
 
 .dol-part-item.is-open .dol-part-body {
@@ -488,42 +512,113 @@ select {
   gap: 5px;
 }
 
-.dol-act-grid button {
+/* Compact Single-Line Radio-Dot Choice (No Big Icons) */
+.dol-choice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: 4px;
+  border: 1px solid #383844;
+  background: #181820;
+  font-size: 0.75em;
+  line-height: 1.2;
+  cursor: pointer;
+  user-select: none;
+  min-width: 0;
+}
+
+.dol-txt {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dol-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  background: transparent;
+  box-sizing: border-box;
+}
+
+.dol-choice.is-selected .dol-dot {
+  background: currentColor;
+  box-shadow: 0 0 4px currentColor;
+}
+
+.dol-choice.is-disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  border-color: #2b2b34 !important;
+  color: #787885 !important;
+  background: #141419 !important;
+}
+
+.dol-c-red:not(.is-disabled) {
+  border-color: #b71c1c;
+  color: #ef9a9a;
+}
+.dol-c-red.is-selected {
+  background: rgba(229, 57, 53, 0.22);
+  border-color: #ef5350;
+}
+
+.dol-c-orange:not(.is-disabled) {
+  border-color: #e65100;
+  color: #ffcc80;
+}
+.dol-c-orange.is-selected {
+  background: rgba(251, 140, 0, 0.22);
+  border-color: #ffa726;
+}
+
+.dol-c-pink:not(.is-disabled) {
+  border-color: #ad1457;
+  color: #f48fb1;
+}
+.dol-c-pink.is-selected {
+  background: rgba(236, 64, 122, 0.24);
+  border-color: #f06292;
+}
+
+.dol-c-purple:not(.is-disabled) {
+  border-color: #6a1b9a;
+  color: #ce93d8;
+}
+.dol-c-purple.is-selected {
+  background: rgba(171, 71, 188, 0.22);
+  border-color: #ba68c8;
+}
+
+/* Continue & Utility Bar */
+.dol-continue-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.dol-continue-main {
+  flex: 1 1 100%;
+}
+
+.dol-continue-main button {
   width: 100%;
-  padding: 6px 8px;
-  font-size: 0.78em;
-  text-align: left;
+  font-weight: 700;
+  border-color: #66bb6a;
+  background: rgba(102, 187, 106, 0.16);
+  color: #c8e6c9;
+  padding: 7px 10px;
 }
 
-.dol-act-grid button:disabled {
-  opacity: 0.42;
-  border-color: #333 !important;
-  background: #18181e !important;
-  color: #777 !important;
-}
-
-.dol-btn-red button:not(:disabled) {
-  border-color: #e53935 !important;
-  background: rgba(229, 57, 53, 0.16) !important;
-  color: #ffcdd2 !important;
-}
-
-.dol-btn-orange button:not(:disabled) {
-  border-color: #fb8c00 !important;
-  background: rgba(251, 140, 0, 0.16) !important;
-  color: #ffe0b2 !important;
-}
-
-.dol-btn-pink button:not(:disabled) {
-  border-color: #ec407a !important;
-  background: rgba(236, 64, 122, 0.18) !important;
-  color: #f8bbd0 !important;
-}
-
-.dol-btn-purple button:not(:disabled) {
-  border-color: #ab47bc !important;
-  background: rgba(171, 71, 188, 0.16) !important;
-  color: #e1bee7 !important;
+.dol-continue-row > button {
+  flex: 1 1 auto;
+  font-size: 0.76em;
+  padding: 5px 8px;
+  white-space: nowrap;
 }
 
 /* ==========================================================================
@@ -537,12 +632,12 @@ select {
     font-size: 0.66em;
   }
   .kp-tab-btn {
-    padding: 6px 4px;
-    font-size: 0.72em;
+    padding: 5px 4px;
+    font-size: 0.71em;
   }
-  .dol-act-grid button {
-    font-size: 0.74em;
-    padding: 6px 6px;
+  .dol-choice {
+    font-size: 0.72em;
+    padding: 5px 6px;
   }
 }
 </style><script role="script" id="twine-user-script" type="text/twine-javascript">/* twine-user-script #1: "disciplines_db.js" */
@@ -1844,13 +1939,13 @@ window.canAnalyzeEnemy = function() {
 };
 
 window.getEnemyStatus = function(e) {
-  if (!e) return { key: "guarded", label: "GUARDED" };
+  if (!e) return { key: "guarded", label: "READY" };
   if (e.lustStunned || e.arousal >= 100) return { key: "aroused", label: "LUST-STUNNED" };
   if (e.staggered > 0) return { key: "staggered", label: "STAGGERED" };
-  if (e.guard <= 0) return { key: "broken", label: "BROKEN" };
+  if (e.guard <= 0) return { key: "broken", label: "WINDED" };
   if (e.arousal >= 55) return { key: "aroused", label: "HORNY" };
   if (e.anger >= 65) return { key: "aggressive", label: "AGGRESSIVE" };
-  return { key: "guarded", label: "GUARDED" };
+  return { key: "guarded", label: "READY" };
 };
 
 window.isEnemyDefeated = function(e) {
@@ -1966,7 +2061,7 @@ window.restoreClothes = function() {
 };
 
 /* =========================================================================
-   8-SLOT BODY CLINCH HELPERS (DoL-style Accordion — NO Page Reloads)
+   8-SLOT BODY CLINCH HELPERS (DoL Radio-Dot Multi-Part Queuing)
    ========================================================================= */
 window.BODY_SLOT_KEYS = ["left_arm", "right_arm", "legs", "chest", "mouth", "penis", "vagina", "anus"];
 
@@ -2050,6 +2145,8 @@ window.clearAllClinchSlots = function(c) {
       s.shielded = false;
     }
   });
+  c.queuedActions = {};
+  c.queuedLabels = {};
 };
 
 window.selectPhase1Tab = function(tabName) {
@@ -2061,30 +2158,70 @@ window.selectPhase1Tab = function(tabName) {
   scEngine.play("Combat_Encounter");
 };
 
-/* Pure-DOM DoL Accordion Toggle — NO Engine.play(), NO scroll jump! */
-window.toggleDolSlot = function(slotKey) {
+/* Pure-DOM Accordion Toggle — NO page reload */
+window.handleDolHeaderClick = function(headerEl) {
+  var itemEl = headerEl && headerEl.parentElement;
+  if (!itemEl) return;
+  var slotKey = itemEl.getAttribute("data-slot");
   var scState = (typeof State !== "undefined") ? State : SugarCube.State;
   var c = scState.variables.combat;
-  if (!c || !c.slots || !c.slots[slotKey] || !c.slots[slotKey].enabled) return;
+  if (c && slotKey) c.selectedSlot = slotKey;
+  itemEl.classList.toggle("is-open");
+};
 
-  c.selectedSlot = slotKey;
+/* Pure-DOM Radio-Dot Action Queuing — NO page reload */
+window.handleDolChoiceClick = function(btnEl) {
+  if (!btnEl || btnEl.classList.contains("is-disabled")) return;
+  var slotKey = btnEl.getAttribute("data-slot");
+  var actId = btnEl.getAttribute("data-act");
+  var actLabel = btnEl.getAttribute("data-label") || "";
+  if (!slotKey || !actId) return;
 
-  var items = document.querySelectorAll(".dol-part-item");
-  for (var i = 0; i < items.length; i++) {
-    var el = items[i];
-    if (el.getAttribute("data-slot") === slotKey) {
-      el.classList.toggle("is-open");
-    } else {
-      el.classList.remove("is-open");
+  var scState = (typeof State !== "undefined") ? State : SugarCube.State;
+  var c = scState.variables.combat;
+  if (!c) return;
+  if (!c.queuedActions) c.queuedActions = {};
+  if (!c.queuedLabels) c.queuedLabels = {};
+
+  var alreadySelected = (c.queuedActions[slotKey] === actId);
+  if (alreadySelected) {
+    delete c.queuedActions[slotKey];
+    delete c.queuedLabels[slotKey];
+  } else {
+    c.queuedActions[slotKey] = actId;
+    c.queuedLabels[slotKey] = actLabel;
+  }
+
+  /* Update radio dots inside this body part container */
+  var itemEl = document.querySelector('.dol-part-item[data-slot="' + slotKey + '"]');
+  if (itemEl) {
+    var choices = itemEl.querySelectorAll(".dol-choice");
+    for (var i = 0; i < choices.length; i++) {
+      var ch = choices[i];
+      if (!alreadySelected && ch.getAttribute("data-act") === actId) {
+        ch.classList.add("is-selected");
+      } else {
+        ch.classList.remove("is-selected");
+      }
+    }
+    var badgeEl = itemEl.querySelector(".dol-queued-tag");
+    if (badgeEl) {
+      if (alreadySelected) {
+        badgeEl.textContent = "";
+        badgeEl.style.display = "none";
+      } else {
+        badgeEl.textContent = actLabel;
+        badgeEl.style.display = "inline-block";
+      }
     }
   }
 };
 
-window.selectClinchSlot = window.toggleDolSlot;
-
 window.enterClinchPhase = function(c, initiatorIdx, initialSlotKey) {
   c.range = "clinch";
   c.phase1Tab = "combat";
+  if (!c.queuedActions) c.queuedActions = {};
+  if (!c.queuedLabels) c.queuedLabels = {};
   var slot = c.slots[initialSlotKey] || c.slots.left_arm;
   if (slot && slot.enabled && slot.grabbedBy === null) {
     slot.grabbedBy = initiatorIdx;
@@ -2214,6 +2351,8 @@ window.startEncounter = function(enemyIds, returnPassage, inTown, zoneOverride) 
     range: "distant",
     phase1Tab: "combat",
     selectedSlot: "left_arm",
+    queuedActions: {},
+    queuedLabels: {},
     turn: 1,
     outcome: null,
     outcomeText: "",
@@ -2277,7 +2416,7 @@ window.applyEnemyArousal = function(enemyObj, baseLust, isPhysicalContact) {
     return 0;
   }
   var attMult = (att > 0) ? att : 0.30;
-  var guardFactor = (enemyObj.guard > 60) ? 0.40 : (enemyObj.guard > 30 ? 0.75 : 1.20);
+  var staminaFactor = (enemyObj.guard > 60) ? 0.40 : (enemyObj.guard > 30 ? 0.75 : 1.20);
   var expBonus = 1.0;
   if (sv.clothes.upper !== "dressed") expBonus += 0.15;
   if (sv.clothes.lower !== "dressed") expBonus += 0.20;
@@ -2286,7 +2425,7 @@ window.applyEnemyArousal = function(enemyObj, baseLust, isPhysicalContact) {
     expBonus += 0.25;
   }
 
-  var finalGain = Math.max(1, Math.round(baseLust * attMult * guardFactor * expBonus));
+  var finalGain = Math.max(1, Math.round(baseLust * attMult * staminaFactor * expBonus));
   enemyObj.arousal = Math.clamp(Math.round(enemyObj.arousal + finalGain), 0, 100);
   return finalGain;
 };
@@ -2341,8 +2480,130 @@ window.resolveHardcoreDefeat = function(c, log, forcedDeath) {
   c.log = log;
 };
 
+/* Helper: Execute one body part's queued action during Phase 2 Continue */
+window.executeSinglePartAction = function(c, slotKey, command, ctx) {
+  var sv = State.variables;
+  var slot = c.slots[slotKey];
+  if (!slot || !slot.enabled) return;
+
+  var holderIdx = slot.grabbedBy;
+  var holder = (holderIdx !== null && c.enemies[holderIdx] && !window.isEnemyDefeated(c.enemies[holderIdx]))
+    ? c.enemies[holderIdx]
+    : c.enemy;
+  if (!holder || window.isEnemyDefeated(holder)) return;
+
+  var isExhausted = (sv.stamina <= 0);
+  var isMindBroken = (sv.mana <= 0);
+
+  if (command === "part_wrench" || command === "part_strike" || command === "part_bite" || command === "part_buck") {
+    if (isExhausted || isMindBroken) {
+      ctx.log.push("[" + slot.name + "] Too exhausted to resist.");
+      return;
+    }
+    sv.stamina = Math.max(0, Math.round(sv.stamina - Math.max(2, Math.round(3 * ctx.drainMult))));
+    c.dominantActs += 1;
+
+    if (slot.grabbedBy !== null && command !== "part_bite") {
+      var heldLimbs = 0;
+      if (c.slots.left_arm.grabbedBy !== null) heldLimbs++;
+      if (c.slots.right_arm.grabbedBy !== null) heldLimbs++;
+      if (c.slots.legs.grabbedBy !== null) heldLimbs++;
+
+      var limbPenalty = Math.max(0, heldLimbs - 1) * 2;
+      var breakRoll = ctx.might + ctx.grace + Math.floor(Math.random() * 7) - ctx.painPenalty - limbPenalty;
+      if (breakRoll >= holder.difficulty * 2 - 1) {
+        slot.grabbedBy = null;
+        slot.state = "free";
+        window.awardCombatPillarXP("physique", 3);
+        ctx.log.push("[" + slot.name + "] You wrench your " + slot.name.toLowerCase() + " free from " + holder.name + "!");
+      } else {
+        holder.anger = Math.clamp(Math.round(holder.anger + 5), 0, 100);
+        ctx.log.push("[" + slot.name + "] You strain against " + holder.name + "'s grip, but stay pinned.");
+      }
+    } else {
+      var isKickOrBite = (slot.key === "legs" || slot.key === "mouth");
+      var rDmg = Math.max(3, Math.round((ctx.might + (isKickOrBite ? 3 : 1) + Math.floor(Math.random() * 4) - ctx.painPenalty) * 0.75));
+      holder.hp = Math.max(0, Math.round(holder.hp - rDmg));
+      holder.anger = Math.clamp(Math.round(holder.anger + 10), 0, 100);
+      sv.stats.combat.attacksMade += 1;
+      window.awardCombatPillarXP("physique", 2);
+      if (slot.key === "mouth") {
+        holder.staggered = 1;
+        ctx.log.push("[Mouth] You bite down on " + holder.name + " (-" + rDmg + " HP, Staggered)!");
+      } else if (slot.key === "legs") {
+        ctx.log.push("[Legs] You kick " + holder.name + " (-" + rDmg + " HP)!");
+      } else {
+        ctx.log.push("[" + slot.name + "] You strike " + holder.name + " (-" + rDmg + " HP).");
+      }
+    }
+  }
+  else if (command === "part_endure" || command === "part_cover" || command === "part_clothes") {
+    slot.shielded = true;
+    sv.pain = Math.max(0, Math.round(sv.pain - 3));
+    window.awardCombatPillarXP("physique", 1);
+
+    if (command === "part_cover") {
+      c.slots.chest.shielded = true;
+      c.slots.vagina.shielded = true;
+      c.slots.penis.shielded = true;
+      c.slots.anus.shielded = true;
+      ctx.log.push("[" + slot.name + "] You shield your chest and groin.");
+    } else if (command === "part_clothes") {
+      var canFixLower = (c.slots.penis.state !== "penetrated" && c.slots.vagina.state !== "penetrated" && c.slots.anus.state !== "penetrated");
+      if (sv.clothes.under === "displaced" && canFixLower) {
+        sv.clothes.under = "dressed";
+        ctx.log.push("[" + slot.name + "] You pull your underwear back into place.");
+      } else if (sv.clothes.lower === "displaced" && canFixLower) {
+        sv.clothes.lower = "dressed";
+        ctx.log.push("[" + slot.name + "] You tug your lower clothes back up.");
+      } else if (sv.clothes.upper === "displaced") {
+        sv.clothes.upper = "dressed";
+        ctx.log.push("[" + slot.name + "] You fix your upper clothes.");
+      } else {
+        ctx.log.push("[" + slot.name + "] You brace tightly (-3% Pain).");
+      }
+    } else {
+      ctx.log.push("[" + slot.name + "] You clench and endure (-3% Pain, +Shielded).");
+    }
+  }
+  else if (command === "part_tease" || command === "part_kiss" || command === "part_grind") {
+    var reqTier = (slot.key === "left_arm" || slot.key === "right_arm" || slot.key === "mouth") ? 1 : 2;
+    if (ctx.lewdTier < reqTier) return;
+
+    sv.stats.adult.seductionsUsed += 1;
+    c.dominantActs += 1;
+    sv.lewdness = Math.clamp(Math.round(sv.lewdness + 1), 0, 100);
+    window.awardCombatPillarXP("mind", 2);
+
+    var lustPower = 11 + ctx.influence * 2;
+    if (slot.key === "mouth" && window.hasSkill("lst_t2_siphon")) {
+      var siph = window.applyEnemyArousal(holder, lustPower + 3, true);
+      sv.mana = Math.clamp(Math.round(sv.mana + 12), 0, sv.maxMana);
+      sv.stamina = Math.clamp(Math.round(sv.stamina + 6), 0, sv.maxStamina);
+      ctx.log.push("[Mouth] Essence Kiss drains " + holder.name + " (+12 Will, +" + siph + "% Lust).");
+    } else {
+      var gained = window.applyEnemyArousal(holder, lustPower, true);
+      holder.anger = Math.clamp(Math.round(holder.anger - 6), 0, 100);
+      sv.arousal = Math.clamp(Math.round(sv.arousal + Math.max(2, 7 - ctx.willArousalResist)), 0, ctx.maxArousal);
+      ctx.log.push("[" + slot.name + "] You actively tease " + holder.name + " (+" + gained + "% Enemy Lust).");
+    }
+  }
+  else if (command === "part_submit") {
+    c.submissiveActs += 1;
+    sv.lewdness = Math.clamp(Math.round(sv.lewdness + 1), 0, 100);
+    window.awardCombatPillarXP("mind", 2);
+    var subLust = window.applyEnemyArousal(holder, 10 + ctx.influence, true);
+    holder.anger = Math.clamp(Math.round(holder.anger - 8), 0, 100);
+    sv.pain = Math.max(0, Math.round(sv.pain - 4));
+    var selfRise = Math.max(3, 10 - ctx.willArousalResist);
+    if (isMindBroken) selfRise *= 2;
+    sv.arousal = Math.clamp(Math.round(sv.arousal + selfRise), 0, ctx.maxArousal);
+    ctx.log.push("[" + slot.name + "] You relax and yield to " + holder.name + " (+" + subLust + "% Enemy Lust, +" + selfRise + "% Arousal).");
+  }
+};
+
 /* =========================================================================
-   MAIN COMBAT TURN PROCESSOR (Phase 1 KP + Phase 2 DoL Body-Part Actions)
+   MAIN COMBAT TURN PROCESSOR (Phase 1 KP + Phase 2 DoL Multi-Part Queue)
    ========================================================================= */
 window.processCombatTurn = function(command, extraArg) {
   var sv = State.variables;
@@ -2395,7 +2656,7 @@ window.processCombatTurn = function(command, extraArg) {
   /* Passive Aura: Avatar of Temptation */
   if (window.hasSkill("lst_t3_shameless") && e.attraction > 0 && (sv.clothes.upper !== "dressed" || sv.clothes.lower !== "dressed")) {
     e.guard = Math.max(0, Math.round(e.guard - 12));
-    log.push("👑 Your shameless aura erodes " + e.name + "'s composure (-12 Guard).");
+    log.push("👑 Your shameless aura drains " + e.name + "'s composure (-12 Stamina).");
   }
 
   /* =====================================================================
@@ -2422,25 +2683,25 @@ window.processCombatTurn = function(command, extraArg) {
         dmg = Math.round(dmg * 1.5);
         sv.stats.combat.criticalHits += 1;
       }
-      var gBreak = isExhausted ? 5 : (14 + might);
+      var stamDrain = isExhausted ? 5 : (14 + might);
       e.hp = Math.max(0, Math.round(e.hp - dmg));
-      e.guard = Math.max(0, Math.round(e.guard - gBreak));
+      e.guard = Math.max(0, Math.round(e.guard - stamDrain));
       e.anger = Math.clamp(Math.round(e.anger + 10), 0, 100);
       sv.stamina = Math.max(0, Math.round(sv.stamina - (6 * drainMult)));
       sv.stats.combat.attacksMade += 1;
       window.awardCombatPillarXP("physique", 3);
-      log.push((crit ? "💥 CRITICAL! " : "⚔️ ") + "You strike " + e.name + " (-" + dmg + " HP, -" + gBreak + " Guard).");
+      log.push((crit ? "💥 CRITICAL! " : "⚔️ ") + "You strike " + e.name + " (-" + dmg + " HP, -" + stamDrain + " Stamina).");
     }
     else if (command === "feint_jab") {
       var jDmg = Math.max(2, might + Math.floor(Math.random() * 4) - (isExhausted ? 2 : 0));
-      var jGuard = isExhausted ? 10 : (22 + grace * 2);
+      var jStam = isExhausted ? 10 : (22 + grace * 2);
       e.hp = Math.max(0, Math.round(e.hp - jDmg));
-      e.guard = Math.max(0, Math.round(e.guard - jGuard));
+      e.guard = Math.max(0, Math.round(e.guard - jStam));
       if (!isExhausted) c.evading = true;
       sv.stamina = Math.max(0, Math.round(sv.stamina - (4 * drainMult)));
       sv.stats.combat.attacksMade += 1;
       window.awardCombatPillarXP("physique", 4);
-      log.push("🗡️ Quick feint against " + e.name + " (-" + jDmg + " HP, -" + jGuard + " Guard" + (!isExhausted ? ", +Evasion" : "") + ").");
+      log.push("🗡️ Quick feint against " + e.name + " (-" + jDmg + " HP, -" + jStam + " Stamina" + (!isExhausted ? ", +Evasion" : "") + ").");
     }
     else if (command === "evade") {
       if (!isExhausted) c.evading = true;
@@ -2494,7 +2755,7 @@ window.processCombatTurn = function(command, extraArg) {
           e.staggered = 1;
           log.push("⚡ Arcane Overload! Your bolt staggers " + e.name + " (-" + mDmg + " HP)!");
         } else {
-          log.push("🔮 You hurl a crackling Arcane Bolt into " + e.name + " (-" + mDmg + " HP, -15 Guard).");
+          log.push("🔮 You hurl a crackling Arcane Bolt into " + e.name + " (-" + mDmg + " HP, -15 Stamina).");
         }
       }
     }
@@ -2509,9 +2770,9 @@ window.processCombatTurn = function(command, extraArg) {
         var baseCharmLust = window.hasSkill("mnd_t1_glam") ? 20 : 12;
         var gainedLust = window.applyEnemyArousal(e, baseCharmLust, false);
         if (e.attraction > 0) {
-          log.push("🌫️ Pink glamour mist clouds " + e.name + "'s senses (-" + gDrop + " Guard, +" + gainedLust + "% Lust).");
+          log.push("🌫️ Pink glamour mist clouds " + e.name + "'s senses (-" + gDrop + " Stamina, +" + gainedLust + "% Lust).");
         } else {
-          log.push("🌫️ Glamour mist dulls " + e.name + "'s guard (-" + gDrop + " Guard), though their orientation resists the charm.");
+          log.push("🌫️ Glamour mist drains " + e.name + "'s stamina (-" + gDrop + " Stamina), though their orientation resists the charm.");
         }
       }
     }
@@ -2535,7 +2796,7 @@ window.processCombatTurn = function(command, extraArg) {
         e.hp = Math.max(0, Math.round(e.hp - sDmg));
         e.guard = Math.max(0, Math.round(e.guard - 25));
         window.awardCombatPillarXP("mind", 5);
-        log.push("☀️ Radiant light sears " + e.name + " (-" + sDmg + " HP, -25 Guard)!");
+        log.push("☀️ Radiant light sears " + e.name + " (-" + sDmg + " HP, -25 Stamina)!");
       }
     }
     else if (command === "flash_clothes") {
@@ -2554,7 +2815,7 @@ window.processCombatTurn = function(command, extraArg) {
         var gLoss = (window.hasSkill("lst_t1_exh") ? 28 : 18) + influence;
         e.guard = Math.max(0, Math.round(e.guard - gLoss));
         var lust = window.applyEnemyArousal(e, 18, false);
-        log.push("👁️ You pull your clothes aside, baring skin! " + e.name + " stares hungrily (-" + gLoss + " Guard, +" + lust + "% Lust).");
+        log.push("👁️ You pull your clothes aside, baring skin! " + e.name + " stares hungrily (-" + gLoss + " Stamina, +" + lust + "% Lust).");
       } else {
         e.anger = Math.clamp(Math.round(e.anger + 15), 0, 100);
         log.push("👁️ You bare your skin, but " + e.name + " scowls at the provocation (+15 Anger)!");
@@ -2565,11 +2826,11 @@ window.processCombatTurn = function(command, extraArg) {
       sv.lewdness = Math.clamp(Math.round(sv.lewdness + 2), 0, 100);
       window.awardCombatPillarXP("mind", 4);
       if (e.attraction > 0) {
-        var tGuard = 18 + influence * 2;
-        e.guard = Math.max(0, Math.round(e.guard - tGuard));
+        var tStam = 18 + influence * 2;
+        e.guard = Math.max(0, Math.round(e.guard - tStam));
         e.anger = Math.clamp(Math.round(e.anger - 10), 0, 100);
         var tLust = window.applyEnemyArousal(e, 16 + influence, false);
-        log.push("💋 You trace a hand down your body with an inviting smirk (-" + tGuard + " Guard, +" + tLust + "% Lust).");
+        log.push("💋 You trace a hand down your body with an inviting smirk (-" + tStam + " Stamina, +" + tLust + "% Lust).");
       } else {
         e.anger = Math.clamp(Math.round(e.anger + 12), 0, 100);
         log.push("💋 Your seductive taunt falls flat against " + e.name + "'s preferences (+12 Anger).");
@@ -2582,21 +2843,13 @@ window.processCombatTurn = function(command, extraArg) {
       c.submissiveActs += 1;
       sv.lewdness = Math.clamp(Math.round(sv.lewdness + 2), 0, 100);
       window.awardCombatPillarXP("mind", 4);
-      log.push("⛓️ You lower your guard and step straight into " + e.name + "'s reach, shifting the fight into a Clinch!");
+      log.push("⛓️ You lower your guard and step into " + e.name + "'s reach, shifting into a Clinch!");
     }
   }
   /* ---------------------------------------------------------------------
-     PHASE 2: DEGREES OF LEWDITY BODY-PART ACTIONS
+     PHASE 2: DEGREES OF LEWDITY MULTI-PART QUEUED EXECUTION
      --------------------------------------------------------------------- */
   else {
-    var slotKey = extraArg || c.selectedSlot || "left_arm";
-    c.selectedSlot = slotKey;
-    var slot = c.slots[slotKey] || c.slots.left_arm;
-    var holderIdx = slot.grabbedBy;
-    var holder = (holderIdx !== null && c.enemies[holderIdx] && !window.isEnemyDefeated(c.enemies[holderIdx]))
-      ? c.enemies[holderIdx]
-      : e;
-
     var heldLimbs = 0;
     if (c.slots.left_arm.grabbedBy !== null) heldLimbs++;
     if (c.slots.right_arm.grabbedBy !== null) heldLimbs++;
@@ -2613,14 +2866,14 @@ window.processCombatTurn = function(command, extraArg) {
       } else {
         var escRoll = grace + Math.floor(Math.random() * 6) - painPenalty;
         sv.stamina = Math.max(0, Math.round(sv.stamina - 6));
-        if (escRoll >= holder.difficulty) {
+        if (escRoll >= e.difficulty) {
           window.clearAllClinchSlots(c);
           c.range = "distant";
           sv.stats.combat.dodges += 1;
           window.awardCombatPillarXP("physique", 5);
           log.push("💨 You shove back and leap out of the clinch, restoring tactical distance!");
         } else {
-          log.push("You try to scramble back, but " + holder.name + " blocks your retreat!");
+          log.push("You try to scramble back, but " + e.name + " blocks your retreat!");
         }
       }
     }
@@ -2637,124 +2890,33 @@ window.processCombatTurn = function(command, extraArg) {
     }
     else if (command === "scream_help") {
       c.screamProgress = Math.clamp(Math.round((c.screamProgress || 0) + 35), 0, 100);
-      holder.anger = Math.clamp(Math.round(holder.anger + 10), 0, 100);
+      e.anger = Math.clamp(Math.round(e.anger + 10), 0, 100);
       log.push("🗣️ You cry out loudly for the Town Watch! (" + c.screamProgress + "% Guard Alert)");
     }
-    /* 🔴 RED ACTIONS: STRUGGLE / STRIKE / BITE / BUCK */
-    else if (command === "tactic_resist" || command === "part_strike" || command === "part_wrench" || command === "part_bite" || command === "part_buck") {
-      if (isExhausted || isMindBroken) {
-        log.push("⚠️ You lack the Stamina or Will to mount physical resistance!");
-      } else {
-        sv.stamina = Math.max(0, Math.round(sv.stamina - (5 * drainMult)));
-        c.dominantActs += 1;
-
-        if (slot.grabbedBy !== null && command !== "part_bite") {
-          var limbPenalty = Math.max(0, heldLimbs - 1) * 2;
-          var breakRoll = might + grace + Math.floor(Math.random() * 7) - painPenalty - limbPenalty;
-          if (breakRoll >= holder.difficulty * 2 - 1) {
-            slot.grabbedBy = null;
-            slot.state = "free";
-            window.awardCombatPillarXP("physique", 4);
-            log.push("🔴 [" + slot.name + "] You wrench your " + slot.name.toLowerCase() + " free from " + holder.name + "!");
-          } else {
-            holder.anger = Math.clamp(Math.round(holder.anger + 6), 0, 100);
-            log.push("🔴 [" + slot.name + "] You strain fiercely against " + holder.name + "'s hold, but remain pinned!");
-          }
-        } else {
-          var isKickOrBite = (slot.key === "legs" || slot.key === "mouth");
-          var rDmg = Math.max(4, might + (isKickOrBite ? 4 : 2) + Math.floor(Math.random() * 5) - painPenalty);
-          holder.hp = Math.max(0, Math.round(holder.hp - rDmg));
-          holder.anger = Math.clamp(Math.round(holder.anger + 12), 0, 100);
-          sv.stats.combat.attacksMade += 1;
-          window.awardCombatPillarXP("physique", 3);
-          if (slot.key === "mouth") {
-            holder.staggered = 1;
-            log.push("🔴 [Mouth] You sink your teeth into " + holder.name + "! (-" + rDmg + " HP, Staggered)");
-          } else if (slot.key === "legs") {
-            log.push("🔴 [Legs] You drive a heavy kick into " + holder.name + "'s ribs (-" + rDmg + " HP)!");
-          } else {
-            log.push("🔴 [" + slot.name + "] You strike " + holder.name + " with your free " + slot.name.toLowerCase() + " (-" + rDmg + " HP).");
-          }
+    else if (command === "execute_clinch") {
+      var q = c.queuedActions || {};
+      var execCtx = {
+        might: might,
+        grace: grace,
+        influence: influence,
+        willArousalResist: willArousalResist,
+        drainMult: drainMult,
+        painPenalty: painPenalty,
+        lewdTier: lewdTier,
+        maxArousal: maxArousal,
+        log: log
+      };
+      var actedAny = false;
+      for (var kIdx = 0; kIdx < window.BODY_SLOT_KEYS.length; kIdx++) {
+        var skKey = window.BODY_SLOT_KEYS[kIdx];
+        if (q[skKey] && c.slots[skKey] && c.slots[skKey].enabled) {
+          actedAny = true;
+          window.executeSinglePartAction(c, skKey, q[skKey], execCtx);
         }
       }
-    }
-    /* 🟠 ORANGE ACTIONS: COVER / FIX CLOTHES / ENDURE */
-    else if (command === "tactic_endure" || command === "part_endure" || command === "part_cover" || command === "part_clothes") {
-      slot.shielded = true;
-      sv.pain = Math.max(0, Math.round(sv.pain - 5));
-      window.awardCombatPillarXP("physique", 2);
-
-      if (command === "part_cover") {
-        c.slots.chest.shielded = true;
-        c.slots.vagina.shielded = true;
-        c.slots.penis.shielded = true;
-        c.slots.anus.shielded = true;
-        log.push("🟠 [" + slot.name + "] You cross your arms over your chest and groin, shielding them from groping and stripping.");
-      } else if (command === "part_clothes") {
-        var canFixLower = (c.slots.penis.state !== "penetrated" && c.slots.vagina.state !== "penetrated" && c.slots.anus.state !== "penetrated");
-        if (sv.clothes.under === "displaced" && canFixLower) {
-          sv.clothes.under = "dressed";
-          log.push("🟠 [" + slot.name + "] You hastily pull your underwear back into place.");
-        } else if (sv.clothes.lower === "displaced" && canFixLower) {
-          sv.clothes.lower = "dressed";
-          log.push("🟠 [" + slot.name + "] You tug your trousers back up over your hips.");
-        } else if (sv.clothes.upper === "displaced") {
-          sv.clothes.upper = "dressed";
-          log.push("🟠 [" + slot.name + "] You pull your tunic back over your chest.");
-        } else {
-          log.push("🟠 [" + slot.name + "] Your clothes are already in place; you brace your guard (-5% Pain).");
-        }
-      } else {
-        log.push("🟠 [" + slot.name + "] You clench and shield your " + slot.name.toLowerCase() + ", dulling pain and exposure (-5% Pain).");
+      if (!actedAny) {
+        log.push("You hold your breath and brace yourself as the struggle continues.");
       }
-    }
-    /* 🩷 PINK ACTIONS: PROACTIVE LEWD / CARESS / KISS / GRIND (GATED BY LEWDNESS/CORRUPTION!) */
-    else if (command === "tactic_caress" || command === "part_tease" || command === "part_kiss" || command === "part_grind") {
-      var reqTier = (slot.key === "left_arm" || slot.key === "right_arm" || slot.key === "mouth") ? 1 : 2;
-      if (lewdTier < reqTier) {
-        log.push("🔒 Your lingering modesty stops you from initiating something so lewd (Requires Lewdness " + (reqTier === 1 ? "15%" : "35%") + " or Corruption " + (reqTier === 1 ? "5" : "12") + ").");
-      } else {
-        sv.stats.adult.seductionsUsed += 1;
-        c.dominantActs += 1;
-        sv.lewdness = Math.clamp(Math.round(sv.lewdness + 1), 0, 100);
-        window.awardCombatPillarXP("mind", 4);
-
-        var lustPower = 15 + influence * 2;
-        if (slot.key === "mouth" && window.hasSkill("lst_t2_siphon")) {
-          var siph = window.applyEnemyArousal(holder, lustPower + 4, true);
-          sv.mana = Math.clamp(Math.round(sv.mana + 18), 0, sv.maxMana);
-          sv.stamina = Math.clamp(Math.round(sv.stamina + 10), 0, sv.maxStamina);
-          log.push("🩷🔮 [Mouth] Essence Kiss! You drain arcane warmth from " + holder.name + " (+18 Will, +10 Stamina, +" + siph + "% Lust).");
-        } else if ((slot.key === "penis" || slot.key === "vagina" || slot.key === "anus") && slot.state === "penetrated" && window.hasSkill("lst_t3_rhythm")) {
-          var serp = window.applyEnemyArousal(holder, lustPower + 10, true);
-          sv.arousal = Math.clamp(Math.round(sv.arousal + Math.max(2, 8 - willArousalResist)), 0, maxArousal);
-          log.push("🩷🐍 [" + slot.name + "] Serpent's Rhythm! You roll your hips with practiced control, pushing " + holder.name + " to the edge (+" + serp + "% Lust)!");
-        } else {
-          var gained = window.applyEnemyArousal(holder, lustPower, true);
-          holder.anger = Math.clamp(Math.round(holder.anger - 8), 0, 100);
-          sv.arousal = Math.clamp(Math.round(sv.arousal + Math.max(2, 9 - willArousalResist)), 0, maxArousal);
-          if (slot.key === "mouth") {
-            log.push("🩷 [Mouth] You kiss and tease " + holder.name + " boldly (+" + gained + "% Enemy Lust, -8 Anger).");
-          } else if (slot.key === "penis" || slot.key === "vagina" || slot.key === "anus") {
-            log.push("🩷 [" + slot.name + "] You roll your hips against " + holder.name + " (+" + gained + "% Enemy Lust, -8 Anger).");
-          } else {
-            log.push("🩷 [" + slot.name + "] You stroke and tease " + holder.name + "'s body (+" + gained + "% Enemy Lust, -8 Anger).");
-          }
-        }
-      }
-    }
-    /* 🟣 PURPLE ACTIONS: SUBMIT / YIELD */
-    else if (command === "tactic_submit" || command === "part_submit") {
-      c.submissiveActs += 1;
-      sv.lewdness = Math.clamp(Math.round(sv.lewdness + 1), 0, 100);
-      window.awardCombatPillarXP("mind", 3);
-      var subLust = window.applyEnemyArousal(holder, 14 + influence, true);
-      holder.anger = Math.clamp(Math.round(holder.anger - 10), 0, 100);
-      sv.pain = Math.max(0, Math.round(sv.pain - 6));
-      var selfRise = Math.max(4, 14 - willArousalResist);
-      if (isMindBroken) selfRise *= 2;
-      sv.arousal = Math.clamp(Math.round(sv.arousal + selfRise), 0, maxArousal);
-      log.push("🟣 [" + slot.name + "] You relax your muscles and yield to " + holder.name + " (+" + subLust + "% Enemy Lust, +" + selfRise + "% Your Arousal, -6% Pain).");
     }
   }
 
@@ -2856,10 +3018,14 @@ window.processCombatTurn = function(command, extraArg) {
         continue;
       }
 
-      var wantsGrapple = (aiFoe.intent !== "lethal" || aiFoe.arousal >= 35) &&
-                         (isExhausted || sv.arousal >= 55 || aiFoe.arousal >= 30 || (aiFoe.anger < 65 && aiFoe.attraction > 0));
+      /* Clinch ONLY happens when player is weakened/exhausted, heavily aroused, or enemy is aroused & closing in */
+      var playerWeakened = (sv.stamina <= 25 || sv.health <= Math.round(sv.maxHealth * 0.30));
+      var playerAroused = (sv.arousal >= 50);
+      var enemyHornyAndClose = (aiFoe.arousal >= 50 && (aiFoe.guard <= Math.round(aiFoe.maxGuard * 0.5) || aiFoe.anger < 40));
+      var wantsGrapple = (aiFoe.intent !== "lethal" || aiFoe.arousal >= 50) &&
+                         (playerWeakened || playerAroused || enemyHornyAndClose);
 
-      if (wantsGrapple && Math.random() < (isExhausted ? 0.85 : 0.45)) {
+      if (wantsGrapple && Math.random() < (playerWeakened ? 0.75 : 0.45)) {
         var entryLimb = !c.slots.left_arm.grabbedBy ? "left_arm" : (!c.slots.right_arm.grabbedBy ? "right_arm" : "legs");
         window.enterClinchPhase(c, aiIdx, entryLimb);
         log.push("⛓️ " + aiFoe.name + " lunges inside your guard, seizing your " + c.slots[entryLimb].name.toLowerCase() + " and dragging you into a Clinch!");
@@ -2909,7 +3075,6 @@ window.processCombatTurn = function(command, extraArg) {
           var pickLimb = freeControl[0];
           c.slots[pickLimb].grabbedBy = aiIdx;
           c.slots[pickLimb].state = "held";
-          c.selectedSlot = pickLimb;
           log.push("🔒 " + aiFoe.name + " pins your " + c.slots[pickLimb].name.toLowerCase() + " in an iron grip!");
           continue;
         }
@@ -2967,7 +3132,6 @@ window.processCombatTurn = function(command, extraArg) {
       }
 
       if (targetSlot) {
-        c.selectedSlot = targetSlot.key;
         var baseRise = targetSlot.shielded ? 7 : 13;
         if (window.hasSkill("sol_t1_will")) baseRise = Math.round(baseRise * 0.75);
         baseRise = Math.max(3, Math.round(baseRise - willArousalResist));
@@ -3796,7 +3960,7 @@ window.processCombatTurn = function(command, extraArg) {
   &lt;&lt;set _lewdTier = window.getLewdActionTier()&gt;&gt;
   &lt;&lt;set _threatPct = Math.round($regionThreat ? ($regionThreat[_c.zone] || 0) : 0)&gt;&gt;
 
-  &lt;!-- COMPACT ENEMY CARDS LIST (1 TO 3 CARDS) --&gt;
+  &lt;!-- COMPACT ENEMY CARDS LIST (HP / STAMINA / LUST) --&gt;
   &lt;div id=&quot;combat-enemy-zone&quot; class=&quot;enemy-list&quot;&gt;
     &lt;&lt;set _activeCount = 0&gt;&gt;
     &lt;&lt;for _k = 0; _k &lt; _enemies.length; _k++&gt;&gt;
@@ -3811,9 +3975,9 @@ window.processCombatTurn = function(command, extraArg) {
         &lt;&lt;capture _i&gt;&gt;
           &lt;&lt;set _isTarget = (_c.targetIndex === _i)&gt;&gt;
           &lt;&lt;set _status = window.getEnemyStatus(_foe)&gt;&gt;
-          &lt;&lt;set _maxG = Math.round(_foe.maxGuard || 100)&gt;&gt;
+          &lt;&lt;set _maxStam = Math.round(_foe.maxGuard || 100)&gt;&gt;
           &lt;&lt;set _hpPct = Math.clamp(Math.round((_foe.hp / _foe.maxHp) * 100), 0, 100)&gt;&gt;
-          &lt;&lt;set _grdPct = Math.clamp(Math.round((_foe.guard / _maxG) * 100), 0, 100)&gt;&gt;
+          &lt;&lt;set _stamPct = Math.clamp(Math.round((_foe.guard / _maxStam) * 100), 0, 100)&gt;&gt;
           &lt;&lt;set _lustPct = Math.clamp(Math.round(_foe.arousal), 0, 100)&gt;&gt;
 
           &lt;div @class=&quot;&#39;enemy-card&#39; + (_isTarget &amp;&amp; _activeCount &gt; 1 ? &#39; is-targeted&#39; : &#39;&#39;)&quot;&gt;
@@ -3856,11 +4020,11 @@ window.processCombatTurn = function(command, extraArg) {
 
               &lt;div class=&quot;enemy-bar-item&quot;&gt;
                 &lt;div class=&quot;enemy-bar-label&quot;&gt;
-                  &lt;span&gt;GUARD&lt;/span&gt;
-                  &lt;span&gt;&lt;&lt;= Math.round(_foe.guard)&gt;&gt;/&lt;&lt;= _maxG&gt;&gt;&lt;/span&gt;
+                  &lt;span&gt;STAMINA&lt;/span&gt;
+                  &lt;span&gt;&lt;&lt;= Math.round(_foe.guard)&gt;&gt;/&lt;&lt;= _maxStam&gt;&gt;&lt;/span&gt;
                 &lt;/div&gt;
                 &lt;div class=&quot;enemy-bar-track&quot;&gt;
-                  &lt;div class=&quot;enemy-bar-fill fill-guard&quot; @style=&quot;&#39;width:&#39; + _grdPct + &#39;%&#39;&quot;&gt;&lt;/div&gt;
+                  &lt;div class=&quot;enemy-bar-fill fill-guard&quot; @style=&quot;&#39;width:&#39; + _stamPct + &#39;%&#39;&quot;&gt;&lt;/div&gt;
                 &lt;/div&gt;
               &lt;/div&gt;
 
@@ -3888,7 +4052,7 @@ window.processCombatTurn = function(command, extraArg) {
     &lt;&lt;/for&gt;&gt;
   &lt;/div&gt;
 
-  &lt;!-- COMPACT PLAYER VITALS BAR (ALL INTEGERS) --&gt;
+  &lt;!-- COMPACT PLAYER VITALS BAR --&gt;
   &lt;div class=&quot;combat-panel&quot; style=&quot;padding: 7px 10px; margin-bottom: 8px; font-size: 0.78em; line-height: 1.45;&quot;&gt;
     &lt;div style=&quot;display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px;&quot;&gt;
       &lt;div&gt;
@@ -3993,7 +4157,7 @@ window.processCombatTurn = function(command, extraArg) {
       &lt;div style=&quot;margin: 8px 0; padding: 8px; border-left: 3px solid #f06292; background: rgba(240,98,146,0.12); font-size: 0.85em;&quot;&gt;
         &lt;i&gt;Climax tremors leave you defenseless this turn!&lt;/i&gt;
       &lt;/div&gt;
-      &lt;&lt;button &quot;▶ Endure Turn (1 min)&quot;&gt;&gt;
+      &lt;&lt;button &quot;▶ Continue (1 min)&quot;&gt;&gt;
         &lt;&lt;advanceTime 1&gt;&gt;
         &lt;&lt;run window.processCombatTurn(&quot;stunned&quot;)&gt;&gt;
         &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
@@ -4027,7 +4191,7 @@ window.processCombatTurn = function(command, extraArg) {
               &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
             &lt;&lt;/button&gt;&gt;
 
-            &lt;&lt;button &quot;🗡️ Feint (-Guard)&quot;&gt;&gt;
+            &lt;&lt;button &quot;🗡️ Feint (-Stamina)&quot;&gt;&gt;
               &lt;&lt;advanceTime 1&gt;&gt;
               &lt;&lt;run window.processCombatTurn(&quot;feint_jab&quot;)&gt;&gt;
               &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
@@ -4059,14 +4223,6 @@ window.processCombatTurn = function(command, extraArg) {
               &lt;&lt;/button&gt;&gt;
             &lt;&lt;/if&gt;&gt;
 
-            &lt;&lt;if $inventory &amp;&amp; ($inventory[&quot;spring_trap&quot;] || 0) &gt; 0&gt;&gt;
-              &lt;&lt;button `&quot;🪤 Deploy Spring-Trap (&quot; + $inventory[&quot;spring_trap&quot;] + &quot;)&quot;`&gt;&gt;
-                &lt;&lt;advanceTime 1&gt;&gt;
-                &lt;&lt;run window.processCombatTurn(&quot;deploy_trap&quot;)&gt;&gt;
-                &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-              &lt;&lt;/button&gt;&gt;
-            &lt;&lt;/if&gt;&gt;
-
           &lt;&lt;elseif _c.phase1Tab is &quot;seduce&quot;&gt;&gt;
             &lt;&lt;if $clothes &amp;&amp; ($clothes.upper is &quot;dressed&quot; || $clothes.lower is &quot;dressed&quot; || $clothes.under is &quot;dressed&quot;)&gt;&gt;
               &lt;&lt;button &quot;👁️ Flash Skin&quot;&gt;&gt;
@@ -4083,7 +4239,7 @@ window.processCombatTurn = function(command, extraArg) {
                 &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
               &lt;&lt;/button&gt;&gt;
             &lt;&lt;else&gt;&gt;
-              &lt;button disabled style=&quot;opacity: 0.45;&quot;&gt;🔒 Taunt (Lewd 15%)&lt;/button&gt;
+              &lt;button disabled style=&quot;opacity: 0.45;&quot;&gt;Taunt (Lewd 15%)&lt;/button&gt;
             &lt;&lt;/if&gt;&gt;
 
             &lt;&lt;if $mana &gt;= 20&gt;&gt;
@@ -4129,19 +4285,18 @@ window.processCombatTurn = function(command, extraArg) {
       &lt;/div&gt;
 
     /* ===================================================================
-       PHASE 2 UI: DEGREES OF LEWDITY INLINE ACCORDION BODY-PART MENU
-       (Tap a body part -&gt; expands actions inline WITHOUT page reload!)
+       PHASE 2 UI: DEGREES OF LEWDITY RADIO-DOT MULTI-PART QUEUE + CONTINUE
        =================================================================== */
     &lt;&lt;else&gt;&gt;
       &lt;&lt;set _activeSlots = window.getActiveBodySlots(_c)&gt;&gt;
-      &lt;&lt;if !_c.slots[_c.selectedSlot] || !_c.slots[_c.selectedSlot].enabled&gt;&gt;
-        &lt;&lt;set _c.selectedSlot = _activeSlots[0].key&gt;&gt;
-      &lt;&lt;/if&gt;&gt;
+      &lt;&lt;if !_c.queuedActions&gt;&gt;&lt;&lt;set _c.queuedActions = {}&gt;&gt;&lt;&lt;/if&gt;&gt;
+      &lt;&lt;if !_c.queuedLabels&gt;&gt;&lt;&lt;set _c.queuedLabels = {}&gt;&gt;&lt;&lt;/if&gt;&gt;
+      &lt;&lt;set _canAct = ($stamina &gt; 0 &amp;&amp; $mana &gt; 0)&gt;&gt;
 
       &lt;div class=&quot;combat-panel&quot; style=&quot;padding: 8px 10px;&quot;&gt;
-        &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.76em;&quot;&gt;
-          &lt;span style=&quot;color: #ffb74d; font-weight: bold;&quot;&gt;Tap Body Part to Expand Actions:&lt;/span&gt;
-          &lt;span style=&quot;color: #90a4ae;&quot;&gt;Lewd Tier: &lt;b style=&quot;color: #ce93d8;&quot;&gt;&lt;&lt;= (_lewdTier === 0 ? &quot;Innocent&quot; : (_lewdTier === 1 ? &quot;Teasing&quot; : &quot;Uninhibited&quot;))&gt;&gt;&lt;/b&gt;&lt;/span&gt;
+        &lt;div style=&quot;display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.74em;&quot;&gt;
+          &lt;span style=&quot;color: #ffb74d; font-weight: bold;&quot;&gt;Select Part Actions, then press Continue:&lt;/span&gt;
+          &lt;span style=&quot;color: #90a4ae;&quot;&gt;Lewd: &lt;b style=&quot;color: #ce93d8;&quot;&gt;&lt;&lt;= (_lewdTier === 0 ? &quot;Innocent&quot; : (_lewdTier === 1 ? &quot;Teasing&quot; : &quot;Uninhibited&quot;))&gt;&gt;&lt;/b&gt;&lt;/span&gt;
         &lt;/div&gt;
 
         &lt;div class=&quot;dol-part-list&quot;&gt;
@@ -4149,265 +4304,192 @@ window.processCombatTurn = function(command, extraArg) {
             &lt;&lt;set _sl = _activeSlots[_sIdx]&gt;&gt;
             &lt;&lt;set _sKey = _sl.key&gt;&gt;
             &lt;&lt;capture _sKey&gt;&gt;
-              &lt;&lt;set _isOpen = (_c.selectedSlot === _sKey)&gt;&gt;
               &lt;&lt;set _isHeld = (_sl.grabbedBy !== null)&gt;&gt;
               &lt;&lt;set _isPen = (_sl.state === &quot;penetrated&quot;)&gt;&gt;
               &lt;&lt;set _holderName = (_isHeld &amp;&amp; _c.enemies[_sl.grabbedBy]) ? _c.enemies[_sl.grabbedBy].name : _c.enemy.name&gt;&gt;
               &lt;&lt;set _clothTag = window.getSlotClothingLabel(_sKey)&gt;&gt;
 
-              &lt;div @data-slot=&quot;_sKey&quot;
-                   @class=&quot;&#39;dol-part-item&#39; + (_isOpen ? &#39; is-open&#39; : &#39;&#39;) + (_isPen ? &#39; is-penetrated&#39; : (_isHeld ? &#39; is-grabbed&#39; : &#39;&#39;))&quot;&gt;
+              /* Clear stale queued action if slot state changed between Held and Free */
+              &lt;&lt;set _qAct = _c.queuedActions[_sKey] || &quot;&quot;&gt;&gt;
+              &lt;&lt;if _isHeld &amp;&amp; (_qAct is &quot;part_strike&quot; || _qAct is &quot;part_cover&quot; || _qAct is &quot;part_clothes&quot;)&gt;&gt;
+                &lt;&lt;run delete _c.queuedActions[_sKey]; delete _c.queuedLabels[_sKey];&gt;&gt;
+                &lt;&lt;set _qAct = &quot;&quot;&gt;&gt;
+              &lt;&lt;elseif !_isHeld &amp;&amp; _qAct is &quot;part_wrench&quot;&gt;&gt;
+                &lt;&lt;run delete _c.queuedActions[_sKey]; delete _c.queuedLabels[_sKey];&gt;&gt;
+                &lt;&lt;set _qAct = &quot;&quot;&gt;&gt;
+              &lt;&lt;/if&gt;&gt;
+              &lt;&lt;set _qLbl = _c.queuedLabels[_sKey] || &quot;&quot;&gt;&gt;
 
-                &lt;!-- ACCORDION HEADER (PURE DOM TOGGLE — ZERO PAGE RELOAD) --&gt;
-                &lt;div class=&quot;dol-part-header&quot; @onclick=&quot;&#39;window.toggleDolSlot(\&#39;&#39; + _sKey + &#39;\&#39;)&#39;&quot;&gt;
-                  &lt;div&gt;
+              &lt;div @data-slot=&quot;_sKey&quot;
+                   @class=&quot;&#39;dol-part-item&#39; + (_isHeld ? &#39; is-open&#39; : &#39;&#39;) + (_isPen ? &#39; is-penetrated&#39; : (_isHeld ? &#39; is-grabbed&#39; : &#39;&#39;))&quot;&gt;
+
+                &lt;!-- ACCORDION HEADER --&gt;
+                &lt;div class=&quot;dol-part-header&quot; onclick=&quot;window.handleDolHeaderClick(this)&quot;&gt;
+                  &lt;div class=&quot;dol-part-title&quot;&gt;
                     &lt;span class=&quot;dol-arrow&quot;&gt;▸&lt;/span&gt;
                     &lt;b&gt;&lt;&lt;= _sl.name&gt;&gt;&lt;/b&gt;
                     &lt;&lt;if _clothTag isnot &quot;—&quot;&gt;&gt;
-                      &lt;span style=&quot;color: #90a4ae; font-size: 0.86em;&quot;&gt; [&lt;&lt;= _clothTag&gt;&gt;]&lt;/span&gt;
+                      &lt;span style=&quot;color: #90a4ae;&quot;&gt; [&lt;&lt;= _clothTag&gt;&gt;]&lt;/span&gt;
                     &lt;&lt;/if&gt;&gt;
+                    &lt;span class=&quot;dol-queued-tag&quot; @style=&quot;_qLbl ? &#39;display:inline-block;&#39; : &#39;display:none;&#39;&quot;&gt;&lt;&lt;= _qLbl&gt;&gt;&lt;/span&gt;
                   &lt;/div&gt;
-                  &lt;div&gt;
+                  &lt;div class=&quot;dol-part-status&quot;&gt;
                     &lt;&lt;if _isPen&gt;&gt;
-                      &lt;span style=&quot;color: #f48fb1; font-weight: bold;&quot;&gt;PENETRATED (&lt;&lt;= _holderName&gt;&gt;)&lt;/span&gt;
+                      &lt;span style=&quot;color: #f48fb1; font-weight: bold;&quot;&gt;PENETRATED&lt;/span&gt;
                     &lt;&lt;elseif _isHeld&gt;&gt;
-                      &lt;span style=&quot;color: #ef9a9a; font-weight: bold;&quot;&gt;&lt;&lt;= _sl.state.toUpperCase()&gt;&gt; (&lt;&lt;= _holderName&gt;&gt;)&lt;/span&gt;
+                      &lt;span style=&quot;color: #ef9a9a; font-weight: bold;&quot;&gt;&lt;&lt;= _sl.state.toUpperCase()&gt;&gt;&lt;/span&gt;
                     &lt;&lt;else&gt;&gt;
                       &lt;span style=&quot;color: #81c784;&quot;&gt;Free&lt;/span&gt;
                     &lt;&lt;/if&gt;&gt;
                   &lt;/div&gt;
                 &lt;/div&gt;
 
-                &lt;!-- BODY-PART SPECIFIC DoL ACTIONS --&gt;
+                &lt;!-- SINGLE-LINE RADIO-DOT OPTIONS (NO LARGE ICONS, NO PAGE RELOAD) --&gt;
                 &lt;div class=&quot;dol-part-body&quot;&gt;
                   &lt;div class=&quot;dol-act-grid&quot;&gt;
 
                     /* ---------------- HANDS (Left Arm / Right Arm) ---------------- */
                     &lt;&lt;if _sKey is &quot;left_arm&quot; || _sKey is &quot;right_arm&quot;&gt;&gt;
                       &lt;&lt;if _isHeld&gt;&gt;
-                        &lt;div class=&quot;dol-btn-red&quot;&gt;
-                          &lt;&lt;if $stamina &gt; 0 &amp;&amp; $mana &gt; 0&gt;&gt;
-                            &lt;&lt;button `&quot;🔴 Wrench &quot; + _sl.name + &quot; Free&quot;`&gt;&gt;
-                              &lt;&lt;advanceTime 1&gt;&gt;
-                              &lt;&lt;run window.processCombatTurn(&quot;part_wrench&quot;, _sKey)&gt;&gt;
-                              &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                            &lt;&lt;/button&gt;&gt;
-                          &lt;&lt;else&gt;&gt;
-                            &lt;button disabled&gt;🔴 Wrench Free (0 Stam/Will)&lt;/button&gt;
-                          &lt;&lt;/if&gt;&gt;
+                        &lt;div @class=&quot;&#39;dol-choice dol-c-red&#39; + (!_canAct ? &#39; is-disabled&#39; : &#39;&#39;) + (_qAct === &#39;part_wrench&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                             @data-slot=&quot;_sKey&quot; data-act=&quot;part_wrench&quot; data-label=&quot;Wrench Free&quot;
+                             onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                          &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;Wrench Free&lt;/span&gt;
                         &lt;/div&gt;
 
-                        &lt;div class=&quot;dol-btn-orange&quot;&gt;
-                          &lt;&lt;button &quot;🟠 Endure Grip (-Pain)&quot;&gt;&gt;
-                            &lt;&lt;advanceTime 1&gt;&gt;
-                            &lt;&lt;run window.processCombatTurn(&quot;part_endure&quot;, _sKey)&gt;&gt;
-                            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                          &lt;&lt;/button&gt;&gt;
+                        &lt;div @class=&quot;&#39;dol-choice dol-c-orange&#39; + (_qAct === &#39;part_endure&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                             @data-slot=&quot;_sKey&quot; data-act=&quot;part_endure&quot; data-label=&quot;Endure Grip&quot;
+                             onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                          &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;Endure Grip&lt;/span&gt;
                         &lt;/div&gt;
 
-                        &lt;div class=&quot;dol-btn-pink&quot;&gt;
-                          &lt;&lt;if _lewdTier &gt;= 1&gt;&gt;
-                            &lt;&lt;button `&quot;🩷 Caress &quot; + _holderName`&gt;&gt;
-                              &lt;&lt;advanceTime 1&gt;&gt;
-                              &lt;&lt;run window.processCombatTurn(&quot;part_tease&quot;, _sKey)&gt;&gt;
-                              &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                            &lt;&lt;/button&gt;&gt;
-                          &lt;&lt;else&gt;&gt;
-                            &lt;button disabled&gt;🔒 Caress (Lewd 15%)&lt;/button&gt;
-                          &lt;&lt;/if&gt;&gt;
+                        &lt;div @class=&quot;&#39;dol-choice dol-c-pink&#39; + (_lewdTier &lt; 1 ? &#39; is-disabled&#39; : &#39;&#39;) + (_qAct === &#39;part_tease&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                             @data-slot=&quot;_sKey&quot; data-act=&quot;part_tease&quot; data-label=&quot;Caress&quot;
+                             onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                          &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;&lt;&lt;= (_lewdTier &gt;= 1 ? &quot;Caress&quot; : &quot;Caress (Lewd 15%)&quot;)&gt;&gt;&lt;/span&gt;
                         &lt;/div&gt;
 
-                        &lt;div class=&quot;dol-btn-purple&quot;&gt;
-                          &lt;&lt;button &quot;🟣 Let Them Hold You&quot;&gt;&gt;
-                            &lt;&lt;advanceTime 1&gt;&gt;
-                            &lt;&lt;run window.processCombatTurn(&quot;part_submit&quot;, _sKey)&gt;&gt;
-                            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                          &lt;&lt;/button&gt;&gt;
+                        &lt;div @class=&quot;&#39;dol-choice dol-c-purple&#39; + (_qAct === &#39;part_submit&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                             @data-slot=&quot;_sKey&quot; data-act=&quot;part_submit&quot; data-label=&quot;Let Hold&quot;
+                             onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                          &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;Let Hold&lt;/span&gt;
                         &lt;/div&gt;
                       &lt;&lt;else&gt;&gt;
-                        &lt;div class=&quot;dol-btn-red&quot;&gt;
-                          &lt;&lt;if $stamina &gt; 0 &amp;&amp; $mana &gt; 0&gt;&gt;
-                            &lt;&lt;button `&quot;🔴 Strike &quot; + _c.enemy.name`&gt;&gt;
-                              &lt;&lt;advanceTime 1&gt;&gt;
-                              &lt;&lt;run window.processCombatTurn(&quot;part_strike&quot;, _sKey)&gt;&gt;
-                              &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                            &lt;&lt;/button&gt;&gt;
-                          &lt;&lt;else&gt;&gt;
-                            &lt;button disabled&gt;🔴 Strike (0 Stam/Will)&lt;/button&gt;
-                          &lt;&lt;/if&gt;&gt;
+                        &lt;div @class=&quot;&#39;dol-choice dol-c-red&#39; + (!_canAct ? &#39; is-disabled&#39; : &#39;&#39;) + (_qAct === &#39;part_strike&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                             @data-slot=&quot;_sKey&quot; data-act=&quot;part_strike&quot; data-label=&quot;Strike&quot;
+                             onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                          &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;Strike&lt;/span&gt;
                         &lt;/div&gt;
 
-                        &lt;div class=&quot;dol-btn-orange&quot;&gt;
-                          &lt;&lt;button &quot;🟠 Cover Chest &amp; Groin&quot;&gt;&gt;
-                            &lt;&lt;advanceTime 1&gt;&gt;
-                            &lt;&lt;run window.processCombatTurn(&quot;part_cover&quot;, _sKey)&gt;&gt;
-                            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                          &lt;&lt;/button&gt;&gt;
+                        &lt;div @class=&quot;&#39;dol-choice dol-c-orange&#39; + (_qAct === &#39;part_cover&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                             @data-slot=&quot;_sKey&quot; data-act=&quot;part_cover&quot; data-label=&quot;Cover Body&quot;
+                             onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                          &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;Cover Body&lt;/span&gt;
                         &lt;/div&gt;
 
-                        &lt;div class=&quot;dol-btn-orange&quot;&gt;
-                          &lt;&lt;button &quot;🟠 Fix Displaced Clothes&quot;&gt;&gt;
-                            &lt;&lt;advanceTime 1&gt;&gt;
-                            &lt;&lt;run window.processCombatTurn(&quot;part_clothes&quot;, _sKey)&gt;&gt;
-                            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                          &lt;&lt;/button&gt;&gt;
+                        &lt;div @class=&quot;&#39;dol-choice dol-c-orange&#39; + (_qAct === &#39;part_clothes&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                             @data-slot=&quot;_sKey&quot; data-act=&quot;part_clothes&quot; data-label=&quot;Fix Clothes&quot;
+                             onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                          &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;Fix Clothes&lt;/span&gt;
                         &lt;/div&gt;
 
-                        &lt;div class=&quot;dol-btn-pink&quot;&gt;
-                          &lt;&lt;if _lewdTier &gt;= 1&gt;&gt;
-                            &lt;&lt;button `&quot;🩷 Stroke &amp; Tease &quot; + _c.enemy.name`&gt;&gt;
-                              &lt;&lt;advanceTime 1&gt;&gt;
-                              &lt;&lt;run window.processCombatTurn(&quot;part_tease&quot;, _sKey)&gt;&gt;
-                              &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                            &lt;&lt;/button&gt;&gt;
-                          &lt;&lt;else&gt;&gt;
-                            &lt;button disabled&gt;🔒 Stroke/Tease (Lewd 15%)&lt;/button&gt;
-                          &lt;&lt;/if&gt;&gt;
+                        &lt;div @class=&quot;&#39;dol-choice dol-c-pink&#39; + (_lewdTier &lt; 1 ? &#39; is-disabled&#39; : &#39;&#39;) + (_qAct === &#39;part_tease&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                             @data-slot=&quot;_sKey&quot; data-act=&quot;part_tease&quot; data-label=&quot;Stroke / Tease&quot;
+                             onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                          &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;&lt;&lt;= (_lewdTier &gt;= 1 ? &quot;Stroke / Tease&quot; : &quot;Tease (Lewd 15%)&quot;)&gt;&gt;&lt;/span&gt;
                         &lt;/div&gt;
                       &lt;&lt;/if&gt;&gt;
 
                     /* ---------------- LEGS ---------------- */
                     &lt;&lt;elseif _sKey is &quot;legs&quot;&gt;&gt;
                       &lt;&lt;if _isHeld&gt;&gt;
-                        &lt;div class=&quot;dol-btn-red&quot;&gt;
-                          &lt;&lt;if $stamina &gt; 0 &amp;&amp; $mana &gt; 0&gt;&gt;
-                            &lt;&lt;button &quot;🔴 Kick Legs Free&quot;&gt;&gt;
-                              &lt;&lt;advanceTime 1&gt;&gt;
-                              &lt;&lt;run window.processCombatTurn(&quot;part_wrench&quot;, _sKey)&gt;&gt;
-                              &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                            &lt;&lt;/button&gt;&gt;
-                          &lt;&lt;else&gt;&gt;
-                            &lt;button disabled&gt;🔴 Kick Free (0 Stam/Will)&lt;/button&gt;
-                          &lt;&lt;/if&gt;&gt;
+                        &lt;div @class=&quot;&#39;dol-choice dol-c-red&#39; + (!_canAct ? &#39; is-disabled&#39; : &#39;&#39;) + (_qAct === &#39;part_wrench&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                             @data-slot=&quot;_sKey&quot; data-act=&quot;part_wrench&quot; data-label=&quot;Kick Free&quot;
+                             onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                          &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;Kick Free&lt;/span&gt;
                         &lt;/div&gt;
 
-                        &lt;div class=&quot;dol-btn-orange&quot;&gt;
-                          &lt;&lt;button &quot;🟠 Brace &amp; Endure&quot;&gt;&gt;
-                            &lt;&lt;advanceTime 1&gt;&gt;
-                            &lt;&lt;run window.processCombatTurn(&quot;part_endure&quot;, _sKey)&gt;&gt;
-                            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                          &lt;&lt;/button&gt;&gt;
+                        &lt;div @class=&quot;&#39;dol-choice dol-c-orange&#39; + (_qAct === &#39;part_endure&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                             @data-slot=&quot;_sKey&quot; data-act=&quot;part_endure&quot; data-label=&quot;Brace&quot;
+                             onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                          &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;Brace&lt;/span&gt;
                         &lt;/div&gt;
 
-                        &lt;div class=&quot;dol-btn-purple&quot;&gt;
-                          &lt;&lt;button &quot;🟣 Relax Legs (Yield)&quot;&gt;&gt;
-                            &lt;&lt;advanceTime 1&gt;&gt;
-                            &lt;&lt;run window.processCombatTurn(&quot;part_submit&quot;, _sKey)&gt;&gt;
-                            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                          &lt;&lt;/button&gt;&gt;
+                        &lt;div @class=&quot;&#39;dol-choice dol-c-purple&#39; + (_qAct === &#39;part_submit&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                             @data-slot=&quot;_sKey&quot; data-act=&quot;part_submit&quot; data-label=&quot;Relax Legs&quot;
+                             onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                          &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;Relax Legs&lt;/span&gt;
                         &lt;/div&gt;
                       &lt;&lt;else&gt;&gt;
-                        &lt;div class=&quot;dol-btn-red&quot;&gt;
-                          &lt;&lt;if $stamina &gt; 0 &amp;&amp; $mana &gt; 0&gt;&gt;
-                            &lt;&lt;button `&quot;🔴 Kick &quot; + _c.enemy.name`&gt;&gt;
-                              &lt;&lt;advanceTime 1&gt;&gt;
-                              &lt;&lt;run window.processCombatTurn(&quot;part_strike&quot;, _sKey)&gt;&gt;
-                              &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                            &lt;&lt;/button&gt;&gt;
-                          &lt;&lt;else&gt;&gt;
-                            &lt;button disabled&gt;🔴 Kick (0 Stam/Will)&lt;/button&gt;
-                          &lt;&lt;/if&gt;&gt;
+                        &lt;div @class=&quot;&#39;dol-choice dol-c-red&#39; + (!_canAct ? &#39; is-disabled&#39; : &#39;&#39;) + (_qAct === &#39;part_strike&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                             @data-slot=&quot;_sKey&quot; data-act=&quot;part_strike&quot; data-label=&quot;Kick&quot;
+                             onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                          &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;Kick&lt;/span&gt;
                         &lt;/div&gt;
 
-                        &lt;div class=&quot;dol-btn-orange&quot;&gt;
-                          &lt;&lt;button &quot;🟠 Clamp Knees Shut&quot;&gt;&gt;
-                            &lt;&lt;advanceTime 1&gt;&gt;
-                            &lt;&lt;run window.processCombatTurn(&quot;part_cover&quot;, _sKey)&gt;&gt;
-                            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                          &lt;&lt;/button&gt;&gt;
+                        &lt;div @class=&quot;&#39;dol-choice dol-c-orange&#39; + (_qAct === &#39;part_cover&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                             @data-slot=&quot;_sKey&quot; data-act=&quot;part_cover&quot; data-label=&quot;Clamp Knees&quot;
+                             onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                          &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;Clamp Knees&lt;/span&gt;
                         &lt;/div&gt;
 
-                        &lt;div class=&quot;dol-btn-purple&quot;&gt;
-                          &lt;&lt;button &quot;🟣 Part Legs (Yield)&quot;&gt;&gt;
-                            &lt;&lt;advanceTime 1&gt;&gt;
-                            &lt;&lt;run window.processCombatTurn(&quot;part_submit&quot;, _sKey)&gt;&gt;
-                            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                          &lt;&lt;/button&gt;&gt;
+                        &lt;div @class=&quot;&#39;dol-choice dol-c-purple&#39; + (_qAct === &#39;part_submit&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                             @data-slot=&quot;_sKey&quot; data-act=&quot;part_submit&quot; data-label=&quot;Part Legs&quot;
+                             onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                          &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;Part Legs&lt;/span&gt;
                         &lt;/div&gt;
                       &lt;&lt;/if&gt;&gt;
 
                     /* ---------------- MOUTH ---------------- */
                     &lt;&lt;elseif _sKey is &quot;mouth&quot;&gt;&gt;
-                      &lt;div class=&quot;dol-btn-red&quot;&gt;
-                        &lt;&lt;if $stamina &gt; 0 &amp;&amp; $mana &gt; 0&gt;&gt;
-                          &lt;&lt;button (_isHeld ? &quot;🔴 Bite Hard!&quot; : &quot;🔴 Snarl &amp; Snap&quot;)&gt;&gt;
-                            &lt;&lt;advanceTime 1&gt;&gt;
-                            &lt;&lt;run window.processCombatTurn(&quot;part_bite&quot;, _sKey)&gt;&gt;
-                            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                          &lt;&lt;/button&gt;&gt;
-                        &lt;&lt;else&gt;&gt;
-                          &lt;button disabled&gt;🔴 Bite (0 Stam/Will)&lt;/button&gt;
-                        &lt;&lt;/if&gt;&gt;
+                      &lt;div @class=&quot;&#39;dol-choice dol-c-red&#39; + (!_canAct ? &#39; is-disabled&#39; : &#39;&#39;) + (_qAct === &#39;part_bite&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                           @data-slot=&quot;_sKey&quot; data-act=&quot;part_bite&quot; data-label=&quot;Bite&quot;
+                           onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                        &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;&lt;&lt;= (_isHeld ? &quot;Bite&quot; : &quot;Snap&quot;)&gt;&gt;&lt;/span&gt;
                       &lt;/div&gt;
 
-                      &lt;div class=&quot;dol-btn-orange&quot;&gt;
-                        &lt;&lt;button &quot;🟠 Turn Head / Keep Shut&quot;&gt;&gt;
-                          &lt;&lt;advanceTime 1&gt;&gt;
-                          &lt;&lt;run window.processCombatTurn(&quot;part_endure&quot;, _sKey)&gt;&gt;
-                          &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                        &lt;&lt;/button&gt;&gt;
+                      &lt;div @class=&quot;&#39;dol-choice dol-c-orange&#39; + (_qAct === &#39;part_endure&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                           @data-slot=&quot;_sKey&quot; data-act=&quot;part_endure&quot; data-label=&quot;Keep Shut&quot;
+                           onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                        &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;Keep Shut&lt;/span&gt;
                       &lt;/div&gt;
 
-                      &lt;div class=&quot;dol-btn-pink&quot;&gt;
-                        &lt;&lt;if _lewdTier &gt;= 1&gt;&gt;
-                          &lt;&lt;button (_isHeld ? &quot;🩷 Kiss Back&quot; : &quot;🩷 Lean In &amp; Kiss&quot;)&gt;&gt;
-                            &lt;&lt;advanceTime 1&gt;&gt;
-                            &lt;&lt;run window.processCombatTurn(&quot;part_kiss&quot;, _sKey)&gt;&gt;
-                            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                          &lt;&lt;/button&gt;&gt;
-                        &lt;&lt;else&gt;&gt;
-                          &lt;button disabled&gt;🔒 Kiss (Lewd 15%)&lt;/button&gt;
-                        &lt;&lt;/if&gt;&gt;
+                      &lt;div @class=&quot;&#39;dol-choice dol-c-pink&#39; + (_lewdTier &lt; 1 ? &#39; is-disabled&#39; : &#39;&#39;) + (_qAct === &#39;part_kiss&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                           @data-slot=&quot;_sKey&quot; data-act=&quot;part_kiss&quot; data-label=&quot;Kiss&quot;
+                           onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                        &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;&lt;&lt;= (_lewdTier &gt;= 1 ? (_isHeld ? &quot;Kiss Back&quot; : &quot;Kiss&quot;) : &quot;Kiss (Lewd 15%)&quot;)&gt;&gt;&lt;/span&gt;
                       &lt;/div&gt;
 
-                      &lt;div class=&quot;dol-btn-purple&quot;&gt;
-                        &lt;&lt;button &quot;🟣 Part Lips (Yield)&quot;&gt;&gt;
-                          &lt;&lt;advanceTime 1&gt;&gt;
-                          &lt;&lt;run window.processCombatTurn(&quot;part_submit&quot;, _sKey)&gt;&gt;
-                          &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                        &lt;&lt;/button&gt;&gt;
+                      &lt;div @class=&quot;&#39;dol-choice dol-c-purple&#39; + (_qAct === &#39;part_submit&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                           @data-slot=&quot;_sKey&quot; data-act=&quot;part_submit&quot; data-label=&quot;Part Lips&quot;
+                           onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                        &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;Part Lips&lt;/span&gt;
                       &lt;/div&gt;
 
                     /* ---------------- CHEST / PENIS / VAGINA / ANUS ---------------- */
                     &lt;&lt;else&gt;&gt;
-                      &lt;div class=&quot;dol-btn-red&quot;&gt;
-                        &lt;&lt;if $stamina &gt; 0 &amp;&amp; $mana &gt; 0&gt;&gt;
-                          &lt;&lt;button (_isPen ? &quot;🔴 Buck &amp; Push Off&quot; : &quot;🔴 Thrash Away&quot;)&gt;&gt;
-                            &lt;&lt;advanceTime 1&gt;&gt;
-                            &lt;&lt;run window.processCombatTurn(&quot;part_buck&quot;, _sKey)&gt;&gt;
-                            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                          &lt;&lt;/button&gt;&gt;
-                        &lt;&lt;else&gt;&gt;
-                          &lt;button disabled&gt;🔴 Resist (0 Stam/Will)&lt;/button&gt;
-                        &lt;&lt;/if&gt;&gt;
+                      &lt;div @class=&quot;&#39;dol-choice dol-c-red&#39; + (!_canAct ? &#39; is-disabled&#39; : &#39;&#39;) + (_qAct === &#39;part_buck&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                           @data-slot=&quot;_sKey&quot; data-act=&quot;part_buck&quot; data-label=&quot;Buck Off&quot;
+                           onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                        &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;&lt;&lt;= (_isPen ? &quot;Buck Off&quot; : &quot;Thrash&quot;)&gt;&gt;&lt;/span&gt;
                       &lt;/div&gt;
 
-                      &lt;div class=&quot;dol-btn-orange&quot;&gt;
-                        &lt;&lt;button &quot;🟠 Clench &amp; Endure&quot;&gt;&gt;
-                          &lt;&lt;advanceTime 1&gt;&gt;
-                          &lt;&lt;run window.processCombatTurn(&quot;part_endure&quot;, _sKey)&gt;&gt;
-                          &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                        &lt;&lt;/button&gt;&gt;
+                      &lt;div @class=&quot;&#39;dol-choice dol-c-orange&#39; + (_qAct === &#39;part_endure&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                           @data-slot=&quot;_sKey&quot; data-act=&quot;part_endure&quot; data-label=&quot;Endure&quot;
+                           onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                        &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;Endure&lt;/span&gt;
                       &lt;/div&gt;
 
-                      &lt;div class=&quot;dol-btn-pink&quot;&gt;
-                        &lt;&lt;if _lewdTier &gt;= 2&gt;&gt;
-                          &lt;&lt;button (_isPen ? &quot;🩷 Move Hips / Ride&quot; : &quot;🩷 Grind &amp; Offer&quot;)&gt;&gt;
-                            &lt;&lt;advanceTime 1&gt;&gt;
-                            &lt;&lt;run window.processCombatTurn(&quot;part_grind&quot;, _sKey)&gt;&gt;
-                            &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                          &lt;&lt;/button&gt;&gt;
-                        &lt;&lt;else&gt;&gt;
-                          &lt;button disabled&gt;🔒 Grind/Offer (Lewd 35%)&lt;/button&gt;
-                        &lt;&lt;/if&gt;&gt;
+                      &lt;div @class=&quot;&#39;dol-choice dol-c-pink&#39; + (_lewdTier &lt; 2 ? &#39; is-disabled&#39; : &#39;&#39;) + (_qAct === &#39;part_grind&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                           @data-slot=&quot;_sKey&quot; data-act=&quot;part_grind&quot; data-label=&quot;Grind / Ride&quot;
+                           onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                        &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;&lt;&lt;= (_lewdTier &gt;= 2 ? (_isPen ? &quot;Ride / Move&quot; : &quot;Grind&quot;) : &quot;Grind (Lewd 35%)&quot;)&gt;&gt;&lt;/span&gt;
                       &lt;/div&gt;
 
-                      &lt;div class=&quot;dol-btn-purple&quot;&gt;
-                        &lt;&lt;button &quot;🟣 Submit Body (Yield)&quot;&gt;&gt;
-                          &lt;&lt;advanceTime 1&gt;&gt;
-                          &lt;&lt;run window.processCombatTurn(&quot;part_submit&quot;, _sKey)&gt;&gt;
-                          &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
-                        &lt;&lt;/button&gt;&gt;
+                      &lt;div @class=&quot;&#39;dol-choice dol-c-purple&#39; + (_qAct === &#39;part_submit&#39; ? &#39; is-selected&#39; : &#39;&#39;)&quot;
+                           @data-slot=&quot;_sKey&quot; data-act=&quot;part_submit&quot; data-label=&quot;Submit&quot;
+                           onclick=&quot;window.handleDolChoiceClick(this)&quot;&gt;
+                        &lt;span class=&quot;dol-dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dol-txt&quot;&gt;Submit&lt;/span&gt;
                       &lt;/div&gt;
                     &lt;&lt;/if&gt;&gt;
 
@@ -4419,8 +4501,16 @@ window.processCombatTurn = function(command, extraArg) {
           &lt;&lt;/for&gt;&gt;
         &lt;/div&gt;
 
-        &lt;!-- COMPACT UTILITY BAR --&gt;
-        &lt;div style=&quot;display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; margin-top: 8px;&quot;&gt;
+        &lt;!-- CONTINUE BUTTON (EXECUTES ALL SELECTED DOTS) + COMPACT UTILITIES --&gt;
+        &lt;div class=&quot;dol-continue-row&quot;&gt;
+          &lt;div class=&quot;dol-continue-main&quot;&gt;
+            &lt;&lt;button &quot;▶ Continue (1 min)&quot;&gt;&gt;
+              &lt;&lt;advanceTime 1&gt;&gt;
+              &lt;&lt;run window.processCombatTurn(&quot;execute_clinch&quot;)&gt;&gt;
+              &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+            &lt;&lt;/button&gt;&gt;
+          &lt;/div&gt;
+
           &lt;&lt;button &quot;💨 Break Free&quot;&gt;&gt;
             &lt;&lt;advanceTime 1&gt;&gt;
             &lt;&lt;run window.processCombatTurn(&quot;break_clinch&quot;)&gt;&gt;
@@ -4428,17 +4518,17 @@ window.processCombatTurn = function(command, extraArg) {
           &lt;&lt;/button&gt;&gt;
 
           &lt;&lt;if $mana &gt;= 12&gt;&gt;
-            &lt;&lt;button &quot;🧘 Calm Mind (12 Will)&quot;&gt;&gt;
+            &lt;&lt;button &quot;🧘 Calm (12 Will)&quot;&gt;&gt;
               &lt;&lt;advanceTime 1&gt;&gt;
               &lt;&lt;run window.processCombatTurn(&quot;clinch_calm&quot;)&gt;&gt;
               &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
             &lt;&lt;/button&gt;&gt;
           &lt;&lt;else&gt;&gt;
-            &lt;button disabled style=&quot;opacity: 0.45;&quot;&gt;🧘 Calm Mind (12 Will)&lt;/button&gt;
+            &lt;button disabled style=&quot;opacity: 0.45;&quot;&gt;🧘 Calm (12W)&lt;/button&gt;
           &lt;&lt;/if&gt;&gt;
 
           &lt;&lt;if _c.inTown&gt;&gt;
-            &lt;&lt;button &quot;🗣️ Scream for Help&quot;&gt;&gt;
+            &lt;&lt;button &quot;🗣️ Scream&quot;&gt;&gt;
               &lt;&lt;advanceTime 1&gt;&gt;
               &lt;&lt;run window.processCombatTurn(&quot;scream_help&quot;)&gt;&gt;
               &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
