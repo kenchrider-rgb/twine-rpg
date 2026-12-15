@@ -110,7 +110,7 @@ window.awardCombatPillarXP = function(pillar, amount) {
 
 window.calcAttraction = function(enemy) {
   var sv = State.variables;
-  var b = sv.body || { penis: true, vagina: false, breasts: "flat", anus: true };
+  var b = sv.body || { penis: false, vagina: true, breasts: "medium", anus: true };
   var hasBreasts = Boolean(b.breasts && b.breasts !== "flat" && b.breasts !== "none");
   var hasFemTraits = Boolean(b.vagina || hasBreasts || sv.gender === "Female" || sv.gender === "Futanari");
   var hasMascTraits = Boolean(b.penis || sv.gender === "Male" || sv.gender === "Futanari");
@@ -154,7 +154,7 @@ window.buildCombatSlots = function() {
   var slots = {};
 
   window.BODY_SLOT_KEYS.forEach(function(k) {
-    var p = parts[k] || { name: k, status: "ok", enabled: (k !== "vagina") };
+    var p = parts[k] || { name: k, status: "ok", enabled: (k !== "penis") };
     slots[k] = {
       key: k,
       name: p.name,
@@ -253,6 +253,7 @@ window.buildCombatEnemy = function(enemyId, tier, milestoneLootMult) {
     orientation: "straight",
     trait: "Standard",
     intent: "slaver",
+    tags: ["human"],
     level: 1,
     baseXp: 35,
     zone: "town",
@@ -281,12 +282,15 @@ window.buildCombatEnemy = function(enemyId, tier, milestoneLootMult) {
 
   return {
     id: enemyId,
+    rawName: prefix + tpl.name,
     name: prefix + tpl.name,
     desc: tpl.desc,
     gender: tpl.gender,
     orientation: tpl.orientation,
     trait: tpl.trait || "Standard",
     intent: tpl.intent || "predatory",
+    tags: Array.isArray(tpl.tags) ? tpl.tags.slice() : ["human"],
+    preferredSlots: Array.isArray(tpl.preferredSlots) ? tpl.preferredSlots.slice() : null,
     packSize: tpl.packSize || 1,
     attraction: att,
     isBoss: !!tpl.isBoss,
@@ -309,7 +313,7 @@ window.buildCombatEnemy = function(enemyId, tier, milestoneLootMult) {
   };
 };
 
-/* Підтримує 1 ворога ("drunk_patron") або масив до 3 ворогів (["drunk_patron", "cutthroat", "rogue_huntress"]) */
+/* Supports 1 enemy ("drunk_patron") or array up to 3 enemies (["drunk_patron", "cutthroat"]) */
 window.startEncounter = function(enemyIds, returnPassage, inTown, zoneOverride) {
   var sv = State.variables;
   window.ensureCombatStats();
@@ -333,9 +337,20 @@ window.startEncounter = function(enemyIds, returnPassage, inTown, zoneOverride) 
   var milestoneLootMult = 1 + (milestoneTier * 0.10);
 
   var enemies = [];
+  var nameCounts = {};
   for (var i = 0; i < idList.length; i++) {
-    enemies.push(window.buildCombatEnemy(idList[i], tier, milestoneLootMult));
+    var built = window.buildCombatEnemy(idList[i], tier, milestoneLootMult);
+    nameCounts[built.rawName] = (nameCounts[built.rawName] || 0) + 1;
+    enemies.push(built);
   }
+
+  var seenNames = {};
+  enemies.forEach(function(en) {
+    if (nameCounts[en.rawName] > 1) {
+      seenNames[en.rawName] = (seenNames[en.rawName] || 0) + 1;
+      en.name = en.rawName + " #" + seenNames[en.rawName];
+    }
+  });
 
   var primary = enemies[0];
   var canQuickDispatch = (enemies.length === 1) && !primary.isBoss && ((heroLv - primary.level) >= 3);
@@ -445,7 +460,6 @@ window.resolveHardcoreDefeat = function(c, log, forcedDeath) {
     return;
   }
 
-  /* Determine dominant captor intent */
   var activeFoes = c.enemies.filter(function(foe) { return foe.hp > 0; });
   var mainFoe = activeFoes[0] || c.enemy;
   var intent = mainFoe ? (mainFoe.intent || "predatory") : "predatory";
@@ -464,7 +478,6 @@ window.resolveHardcoreDefeat = function(c, log, forcedDeath) {
     c.outcome = "enslaved";
     c.outcomeText = "Broken and helpless, heavy iron shackles and a cold slave collar are locked around your neck by " + mainFoe.name + ". All " + stolenAll + " coins and your dignity are stripped away as you are dragged into captivity.";
   } else if (intent === "lethal") {
-    /* Survived with >0 HP against monsters/corrupted, left infected & scarred */
     sv.parasiteLoad = Math.clamp((sv.parasiteLoad || 0) + 35, 0, 100);
     sv.worldFleshCorruption = Math.clamp((sv.worldFleshCorruption || 5) + 4, 0, 100);
     sv.stats.trauma.scarsAcquired += 1;
@@ -508,12 +521,21 @@ window.processCombatTurn = function(command, extraArg) {
   var influence = window.getCombatStat("influence");
   var will = window.getCombatStat("will");
 
-  var heroLv = (typeof window.getHeroLevel === "function") ? window.getHeroLevel() : 1;
   var milestoneTier = (typeof window.getHeroMilestoneTier === "function") ? window.getHeroMilestoneTier() : 0;
 
   var dmgReduce = Math.floor(grit / 3) + milestoneTier;
-  var willArousalResist = Math.floor(will / 3) + milestoneTier;
+  var passives = Array.isArray(sv.passives) ? sv.passives : [];
+  for (var pkIdx = 0; pkIdx < passives.length; pkIdx++) {
+    var pk = window.PerkDB && window.PerkDB[passives[pkIdx]];
+    if (pk && pk.stats && pk.stats.damageReduce) dmgReduce += pk.stats.damageReduce;
+  }
+  var unlocked = Array.isArray(sv.unlockedSkills) ? sv.unlockedSkills : [];
+  for (var skIdx = 0; skIdx < unlocked.length; skIdx++) {
+    var sk = window.SkillDB && window.SkillDB[unlocked[skIdx]];
+    if (sk && sk.stats && sk.stats.damageReduce) dmgReduce += sk.stats.damageReduce;
+  }
 
+  var willArousalResist = Math.floor(will / 3) + milestoneTier;
   var isExhausted = (sv.stamina <= 0);
   var isMindBroken = (sv.mana <= 0);
 
@@ -658,7 +680,8 @@ window.processCombatTurn = function(command, extraArg) {
     else if (command === "dawn_smite") {
       if (sv.mana >= 15) {
         sv.mana = Math.max(0, sv.mana - 15);
-        var vsEvil = (e.id === "orc_scout" || e.id === "corrupted_knight") ? 14 : 0;
+        var hasEvilTag = Array.isArray(e.tags) && (e.tags.includes("orc") || e.tags.includes("flesh") || e.tags.includes("corrupted"));
+        var vsEvil = (hasEvilTag || e.id === "orc_scout" || e.id === "corrupted_knight") ? 14 : 0;
         var sDmg = Math.max(9, might + will + 6 + vsEvil);
         e.hp = Math.max(0, e.hp - sDmg);
         e.guard = Math.max(0, e.guard - 25);
@@ -710,7 +733,7 @@ window.processCombatTurn = function(command, extraArg) {
       c.submissiveActs += 1;
       sv.lewdness = Math.clamp(sv.lewdness + 2, 0, 100);
       window.awardCombatPillarXP("mind", 4);
-      log.push("⛓️ You lower your guard and step straight into " + e.name + "'s reach, shifting the fight into a 8-slot Clinch!");
+      log.push("⛓️ You lower your guard and step straight into " + e.name + "'s reach, shifting the fight into an 8-slot Clinch!");
     }
   }
   /* ---------------------------------------------------------------------
@@ -724,7 +747,6 @@ window.processCombatTurn = function(command, extraArg) {
       ? c.enemies[holderIdx]
       : e;
 
-    /* Count held control limbs (left_arm, right_arm, legs) */
     var heldLimbs = 0;
     if (c.slots.left_arm.grabbedBy !== null) heldLimbs++;
     if (c.slots.right_arm.grabbedBy !== null) heldLimbs++;
@@ -784,7 +806,6 @@ window.processCombatTurn = function(command, extraArg) {
             log.push("🔴 [" + slot.name + "] You strain fiercely against " + holder.name + "'s hold, but remain pinned!");
           }
         } else {
-          /* Free body part strikes/bites/kicks current target */
           var rDmg = Math.max(4, might + 2 + Math.floor(Math.random() * 5) - painPenalty);
           e.hp = Math.max(0, e.hp - rDmg);
           e.anger = Math.clamp(e.anger + 12, 0, 100);
@@ -806,7 +827,6 @@ window.processCombatTurn = function(command, extraArg) {
       window.awardCombatPillarXP("physique", 2);
 
       if ((slot.key === "left_arm" || slot.key === "right_arm") && slot.grabbedBy === null) {
-        /* Free hand can fix displaced clothes */
         var canFixLower = (c.slots.penis.state !== "penetrated" && c.slots.vagina.state !== "penetrated" && c.slots.anus.state !== "penetrated");
         if (sv.clothes.under === "displaced" && canFixLower) {
           sv.clothes.under = "dressed";
@@ -960,7 +980,6 @@ window.processCombatTurn = function(command, extraArg) {
         continue;
       }
 
-      /* Decide between Lethal Strike vs Clinch Grapple */
       var wantsGrapple = (aiFoe.intent !== "lethal" || aiFoe.arousal >= 35) &&
                          (isExhausted || sv.arousal >= 55 || aiFoe.arousal >= 30 || (aiFoe.anger < 65 && aiFoe.attraction > 0));
 
@@ -969,7 +988,6 @@ window.processCombatTurn = function(command, extraArg) {
         window.enterClinchPhase(c, aiIdx, entryLimb);
         log.push("⛓️ " + aiFoe.name + " lunges inside your guard, seizing your " + c.slots[entryLimb].name.toLowerCase() + " and dragging you into a Clinch!");
       } else {
-        /* Non-lethal restraint blow if player HP < 25% and enemy is predatory/slaver */
         var nonLethalCap = (aiFoe.intent !== "lethal" && sv.health <= Math.round(sv.maxHealth * 0.25));
         var rDmg = Math.max(1, Math.round((8 + Math.floor(Math.random() * 6)) * aiFoe.roughness * (aiFoe.dmgMult || 1)) - dmgReduce);
         if (nonLethalCap) {
@@ -991,12 +1009,15 @@ window.processCombatTurn = function(command, extraArg) {
     }
     /* --- PHASE 2 AI (8-SLOT GROUP CLINCH) --- */
     else {
-      /* Enraged lethal enemy may still strike harshly */
       if (aiFoe.intent === "lethal" && aiFoe.anger >= 75 && Math.random() < 0.45) {
         var cRaw = Math.round((7 + Math.floor(Math.random() * 5)) * aiFoe.roughness * (aiFoe.dmgMult || 1));
         var cFinal = Math.max(1, cRaw - dmgReduce);
         sv.health = Math.max(0, sv.health - cFinal);
         sv.pain = Math.clamp(sv.pain + 10, 0, 100);
+        if (window.hasSkill("lst_t2_maso")) {
+          sv.stamina = Math.clamp(sv.stamina + 6, 0, sv.maxStamina);
+          sv.arousal = Math.clamp(sv.arousal + 10, 0, sv.maxArousal);
+        }
         log.push("⚔️ Enraged, " + aiFoe.name + " batters you brutally (-" + cFinal + " HP, +Pain)!");
         continue;
       }
@@ -1037,16 +1058,25 @@ window.processCombatTurn = function(command, extraArg) {
 
       /* Priority 3: Engage Vulnerable Slots (chest, mouth, penis, vagina, anus) */
       var targetSlot = null;
-      /* Check if this enemy already holds a vulnerable slot */
-      ["penis", "vagina", "anus", "mouth", "chest"].forEach(function(vk) {
+      var slotOrder = ["vagina", "penis", "anus", "chest", "mouth"];
+      if (Array.isArray(aiFoe.preferredSlots)) {
+        var mapped = aiFoe.preferredSlots.map(function(pk) {
+          if (pk === "breasts") return "chest";
+          if (pk === "anal") return "anus";
+          return pk;
+        }).filter(function(pk) { return slotOrder.includes(pk); });
+        slotOrder.forEach(function(sk) { if (!mapped.includes(sk)) mapped.push(sk); });
+        slotOrder = mapped;
+      }
+
+      slotOrder.forEach(function(vk) {
         if (!targetSlot && c.slots[vk] && c.slots[vk].enabled && c.slots[vk].grabbedBy === aiIdx) {
           targetSlot = c.slots[vk];
         }
       });
 
-      /* Otherwise claim a free vulnerable slot if under 2-slot cap */
       if (!targetSlot && occupiedCount < 2) {
-        var candidates = ["vagina", "penis", "anus", "chest", "mouth"].filter(function(vk) {
+        var candidates = slotOrder.filter(function(vk) {
           var s = c.slots[vk];
           if (!s || !s.enabled || s.grabbedBy !== null) return false;
           if (window.isSlotCoveredByClothes(vk)) return false;
@@ -1075,7 +1105,6 @@ window.processCombatTurn = function(command, extraArg) {
           targetSlot.state = "groped";
           log.push("🤲 " + aiFoe.name + " kneads and teases your bare chest (+" + baseRise + "% Arousal, +" + eLust + "% Enemy Lust).");
         } else {
-          /* Penis, Vagina, or Anus */
           if (targetSlot.state !== "penetrated" && aiFoe.arousal >= 35 && !targetSlot.shielded) {
             targetSlot.state = "penetrated";
             var entryPain = (aiFoe.gender !== "female" && targetSlot.key !== "penis") ? Math.round(9 * aiFoe.roughness) : 0;
@@ -1095,7 +1124,6 @@ window.processCombatTurn = function(command, extraArg) {
           }
         }
       } else {
-        /* Fallback pressure if all slots are occupied */
         var crowdArousal = Math.max(2, 6 - willArousalResist);
         sv.arousal = Math.clamp(sv.arousal + crowdArousal, 0, sv.maxArousal);
         log.push("👥 " + aiFoe.name + " presses in close, keeping you surrounded (+" + crowdArousal + "% Arousal).");
@@ -1130,14 +1158,12 @@ window.processCombatTurn = function(command, extraArg) {
     }
   }
 
-  /* 1) Lethal Death Check */
   if (sv.health <= 0) {
     window.clearAllClinchSlots(c);
     window.resolveHardcoreDefeat(c, log, true);
     return;
   }
 
-  /* 2) Clinch / Exhaustion Surrender Check (Stamina & Will depleted, or Stamina 0 + Pain >= 85) */
   if ((sv.stamina <= 0 && sv.mana <= 0) || (sv.stamina <= 0 && sv.pain >= 85)) {
     window.clearAllClinchSlots(c);
     window.resolveHardcoreDefeat(c, log, false);

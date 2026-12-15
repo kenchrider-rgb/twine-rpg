@@ -19,11 +19,7 @@ A low hearth crackles against the far wall, filling the room with the smell of r
 
 • <<link "Buy a Hot Meal & Water at the Counter — 6 coins (15 min)">>
     <<if $money >= 6>>
-      <<set $money -= 6>>
-      <<set $hunger = Math.clamp($hunger + 55, 0, 100)>>
-      <<set $thirst = Math.clamp($thirst + 50, 0, 100)>>
-      <<set $bladder = Math.clamp($bladder + 20, 0, 100)>>
-      <<set $stamina = Math.clamp($stamina + 15, 0, $maxStamina)>>
+      <<set $money -= 6>> <<set$hunger = Math.clamp($hunger + 55, 0, 100)>> <<set$thirst = Math.clamp($thirst + 50, 0, 100)>> <<set$bladder = Math.clamp($bladder + 20, 0, 100)>> <<set$stamina = Math.clamp($stamina + 15, 0,$maxStamina)>>
       <<set $stats.social.itemsBought += 1>>
       <<run window.gainPillarXP("mind", 2)>>
       <<advanceTime 15>>
@@ -85,9 +81,8 @@ Marta leans her elbows on the counter, sizing you up with sharp, tired eyes.
     <<if $hasInnRoom>>
       <<set _martaReply = '"You already have the key to Room 3 until tomorrow morning."'>>
     <<elseif $money >= 15>>
-      <<set $money -= 15>>
-      <<set $hasInnRoom = true>>
-      <<set $innRoomPaidDay = $gameDay>>
+      <<set $money -= 15>> <<set$hasInnRoom = true>>
+      <<set $innRoomPaidDay =$gameDay>>
       <<set $stats.social.itemsBought += 1>>
       <<run window.gainPillarXP("mind", 2)>>
       <<run window.checkPassives()>>
@@ -100,13 +95,11 @@ Marta leans her elbows on the counter, sizing you up with sharp, tired eyes.
 
 • <<if !$hasInnRoom>>
     <<link "[Influence 7] Haggle for a cheaper room (10 coins)">>
-      <<if window.rollCheck("influence", 7)>>
+      <<if window.rollCheck("mind", "influence", 7).success>>
         <<if $money >= 10>>
-          <<set $money -= 10>>
-          <<set $hasInnRoom = true>>
-          <<set $innRoomPaidDay = $gameDay>>
-          <<set $stats.social.successfulHaggles += 1>>
-          <<set $stats.social.persuasions += 1>>
+          <<set $money -= 10>> <<set$hasInnRoom = true>>
+          <<set $innRoomPaidDay =$gameDay>>
+          <<set $stats.social.successfulHaggles += 1>> <<set$stats.social.persuasions += 1>>
           <<run window.gainPillarXP("mind", 5)>>
           <<set _martaReply = 'Marta sighs and waves a hand. "Fine, ten coins. Don\'t tell the other lodgers."'>>
         <<else>>
@@ -167,8 +160,7 @@ A small, drafty chamber with a straw-stuffed mattress, a shuttered window, and a
 
 • <<if $arousal >= 30>>
     <<link "Relieve your pent-up arousal privately (15 min)">>
-      <<set $arousal = 0>>
-      <<set $stats.adult.orgasmCount += 1>>
+      <<set $arousal = 0>> <<set$stats.adult.orgasmCount += 1>>
       <<set $lewdness = Math.clamp($lewdness + 2, 0, 100)>>
       <<run window.gainPillarXP("mind", 4)>>
       <<advanceTime 15>>
@@ -199,8 +191,8 @@ A small, drafty chamber with a straw-stuffed mattress, a shuttered window, and a
 
 <div style="margin-bottom: 10px; padding: 8px; border: 1px solid #37474f; border-radius: 6px; font-size: 0.85em;">
   <b>Equipped Gear:</b>
-  Weapon: <span style="color: #90caf9;"><<= ($gear && $gear.weapon && window.ItemDB[$gear.weapon] ? window.ItemDB[$gear.weapon].name : "None")>></span> |
-  Armor: <span style="color: #90caf9;"><<= ($gear && $gear.armor && window.ItemDB[$gear.armor] ? window.ItemDB[$gear.armor].name : "None")>></span>
+  Weapon: <span style="color: #90caf9;"><<= ($gear &&$gear.weapon && window.ItemDB[$gear.weapon] ? window.ItemDB[$gear.weapon].name : "None")>></span> |
+  Armor: <span style="color: #90caf9;"><<= ($gear &&$gear.armor && window.ItemDB[$gear.armor] ? window.ItemDB[$gear.armor].name : "None")>></span>
 </div>
 
 <<set _recKeys = Object.keys(window.RecipeDB)>>

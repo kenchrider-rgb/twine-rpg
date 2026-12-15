@@ -293,6 +293,14 @@
               <</button>>
             <</if>>
 
+            <<if $inventory && ($inventory["spring_trap"] || 0) > 0>>
+              <<button `"🪤 Deploy Spring-Trap (" + $inventory["spring_trap"] + ")"`>>
+                <<advanceTime 1>>
+                <<run window.processCombatTurn("deploy_trap")>>
+                <<goto "Combat_Encounter">>
+              <</button>>
+            <</if>>
+
           <<elseif _c.phase1Tab is "seduce">>
             <<if $clothes && ($clothes.upper is "dressed" || $clothes.lower is "dressed" || $clothes.under is "dressed")>>
               <<button "👁️ Flash Skin">>

@@ -32,7 +32,6 @@ window.getFirstSkillInDiscipline = window.getFirstSkillInBranch;
 window.getStatByPath = function(path) {
   if (!path) return 0;
   var sv = State.variables;
-  if (path === "corruption.corruptionLevel") return sv.corruption || 0;
   var parts = path.split(".");
   var cur = sv.stats;
   for (var i = 0; i < parts.length; i++) {
@@ -51,7 +50,7 @@ window.canUnlockSkill = function(sId) {
   var sk = window.SkillDB[sId];
   if (!sk || window.isSkillUnlocked(sId)) return false;
 
-  if (sk.secretParasite && (State.variables.parasites || 0) < 100 && !window.isSkillUnlocked(sk.parent)) {
+  if (sk.secretParasite && (State.variables.parasiteLoad || 0) < 100 && !window.isSkillUnlocked(sk.parent)) {
     return false;
   }
 

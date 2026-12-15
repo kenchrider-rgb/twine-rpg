@@ -33,7 +33,9 @@ window.useItem = function(id) {
     sv.health = Math.clamp(sv.health + 25, 0, sv.maxHealth);
     sv.pain = Math.clamp((sv.pain || 0) - 20, 0, 100);
     sv.stats.survival.injuriesTreated += 1;
-    window.gainDisciplineXP("body", 12);
+    if (typeof window.gainPillarXP === "function") {
+      window.gainPillarXP("physique", 12, "grit");
+    }
     window.checkPassives();
     return "You bind your wounds tightly with clean linen. (+25 HP, -20 Pain)";
   }
@@ -56,7 +58,9 @@ window.useItem = function(id) {
     sv.mana = Math.clamp(sv.mana + 40, 0, sv.maxMana);
     sv.arousal = Math.clamp(sv.arousal + 15, 0, sv.maxArousal);
     sv.stats.corruption.corruptionLevel += 2;
-    window.gainDisciplineXP("mind", 15);
+    if (typeof window.gainPillarXP === "function") {
+      window.gainPillarXP("mind", 15, "will");
+    }
     window.checkPassives();
     return "The thick crimson liquid burns like fire, flooding your veins with dark mana and heat.";
   }

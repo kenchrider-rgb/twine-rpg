@@ -27,10 +27,12 @@ window.craftRecipe = function(recipeId) {
   if (rec.statKey && sv.stats.craft[rec.statKey] !== undefined) {
     sv.stats.craft[rec.statKey] += 1;
   }
-  if (rec.xp) {
+  if (rec.xp && typeof window.gainPillarXP === "function") {
     var xpKeys = Object.keys(rec.xp);
     for (var j = 0; j < xpKeys.length; j++) {
-      window.gainDisciplineXP(xpKeys[j], rec.xp[xpKeys[j]]);
+      var tag = xpKeys[j];
+      var pillar = (tag === "craft" || tag === "mind") ? "mind" : "physique";
+      window.gainPillarXP(pillar, rec.xp[tag], tag);
     }
   }
 
@@ -102,49 +104,97 @@ window.useItem = function(id) {
 
 /* Extend combat engine for Spring-Traps and Gear bonuses */
 var _origProcessCombatTurn = window.processCombatTurn;
-window.processCombatTurn = function(command) {
+window.processCombatTurn = function(command, extraArg) {
   var sv = State.variables;
   if (!sv.gear) sv.gear = { weapon: null, armor: null };
   var c = sv.combat;
   if (!c || c.outcome) return;
 
+  if (typeof window.syncCombatTarget === "function") {
+    window.syncCombatTarget(c);
+  }
+
   if (command === "deploy_trap" && c.range === "distant" && (sv.inventory["spring_trap"] || 0) > 0) {
     sv.inventory["spring_trap"] -= 1;
-    var agi = window.getStat("agility");
-    var trapDmg = 14 + (agi * 2);
+    var grace = (typeof window.getCombatStat === "function") ? window.getCombatStat("grace") : 1;
+    var trapDmg = 14 + (grace * 3);
     var guardBreak = window.hasSkill("crf_t2_ambush") ? 60 : 30;
-    c.enemy.hp = Math.max(0, c.enemy.hp - trapDmg);
-    c.enemy.guard = Math.max(0, c.enemy.guard - guardBreak);
-    c.enemy.staggered = 1;
+    var target = c.enemy;
+
+    target.hp = Math.max(0, target.hp - trapDmg);
+    target.guard = Math.max(0, target.guard - guardBreak);
+    target.staggered = 1;
     sv.stats.survival.trapsSet += 1;
-    window.gainDisciplineXP("craft", 14);
-    window.gainDisciplineXP("survival", 16);
-    c.log = ["🪤 SNAP! " + c.enemy.name + " steps straight into your spring-trap (-" + trapDmg + " HP, -" + guardBreak + " Guard, Staggered)!"];
-    if (c.enemy.hp <= 0) {
-      c.outcome = "victory";
-      c.outcomeText = c.enemy.name + " collapses in the bloodied jaws of your trap!";
-      sv.stats.combat.combatsWon += 1;
+
+    if (typeof window.gainPillarXP === "function") {
+      window.gainPillarXP("mind", 8, "craft");
+      window.gainPillarXP("physique", 6, "grace");
     }
+
+    var trapLog = ["🪤 SNAP! " + target.name + " steps straight into your spring-trap (-" + trapDmg + " HP, -" + guardBreak + " Guard, Staggered)!"];
+
+    if (target.hp <= 0 && !target._countedDefeat) {
+      target._countedDefeat = true;
+      sv.money = (sv.money || 0) + target.lootCoins;
+      sv.stats.combat.kills += 1;
+      if (typeof window.releaseEnemySlots === "function") {
+        window.releaseEnemySlots(c, c.targetIndex);
+      }
+      trapLog.push("💀 " + target.name + " collapses in the bloodied jaws of your trap!");
+    }
+
+    var remaining = Array.isArray(c.enemies)
+      ? c.enemies.filter(function(foe) { return !(typeof window.isEnemyDefeated === "function" ? window.isEnemyDefeated(foe) : foe.hp <= 0); })
+      : (target.hp > 0 ? [target] : []);
+
+    if (remaining.length === 0) {
+      sv.stats.combat.combatsWon += 1;
+      if (sv.regionThreat && sv.regionThreat[c.zone] !== undefined) {
+        sv.regionThreat[c.zone] = Math.clamp(sv.regionThreat[c.zone] + 4, 0, 100);
+      }
+      c.outcome = "victory";
+      c.outcomeText = "Your spring-trap finishes off the last threat!";
+    } else if (typeof window.syncCombatTarget === "function") {
+      window.syncCombatTarget(c);
+    }
+
+    c.turn += 1;
+    c.log = trapLog;
     return;
   }
 
-  var prevHp = c.enemy.hp;
+  var struckEnemy = c.enemy;
+  var prevHp = struckEnemy ? struckEnemy.hp : 0;
   var prevPlayerHp = sv.health;
-  _origProcessCombatTurn(command);
+  _origProcessCombatTurn(command, extraArg);
 
   /* Apply Forged Scrap Shiv (+4 melee damage) */
-  if (sv.gear.weapon === "iron_shiv" && (command === "heavy_strike" || command === "feint_jab") && c.enemy.hp < prevHp) {
-    c.enemy.hp = Math.max(0, c.enemy.hp - 4);
+  if (sv.gear.weapon === "iron_shiv" && (command === "heavy_strike" || command === "feint_jab") && struckEnemy && struckEnemy.hp < prevHp) {
+    struckEnemy.hp = Math.max(0, struckEnemy.hp - 4);
     c.log.push("🗡️ Your Forged Scrap Shiv bites deeper (-4 bonus HP).");
-    if (c.enemy.hp <= 0 && !c.outcome) {
-      c.outcome = "victory";
-      c.outcomeText = "Your blade finishes off " + c.enemy.name + ", forcing them to collapse!";
+
+    if (struckEnemy.hp <= 0 && !struckEnemy._countedDefeat) {
+      struckEnemy._countedDefeat = true;
+      sv.money = (sv.money || 0) + struckEnemy.lootCoins;
+      sv.stats.combat.kills += 1;
+      c.log.push("💀 " + struckEnemy.name + " collapses from the deep blade wound!");
+    }
+
+    var stillAlive = Array.isArray(c.enemies)
+      ? c.enemies.filter(function(foe) { return !(typeof window.isEnemyDefeated === "function" ? window.isEnemyDefeated(foe) : foe.hp <= 0); })
+      : (struckEnemy.hp > 0 ? [struckEnemy] : []);
+
+    if (stillAlive.length === 0 && !c.outcome) {
       sv.stats.combat.combatsWon += 1;
+      c.outcome = "victory";
+      c.outcomeText = "Your blade finishes off " + struckEnemy.name + ", forcing the last foe to collapse!";
+    } else if (typeof window.syncCombatTarget === "function") {
+      window.syncCombatTarget(c);
     }
   }
 
   /* Apply Scrap-Plated Jerkin (+2 damage reduction) */
-  if (sv.gear.armor === "scrap_jerkin" && sv.health < prevPlayerHp) {
+  if (sv.gear.armor === "scrap_jerkin" && sv.health < prevPlayerHp && sv.health > 0) {
     var mitigated = Math.min(2, prevPlayerHp - sv.health);
     sv.health = Math.min(sv.maxHealth, sv.health + mitigated);
     c.log.push("🛡️ Your Scrap-Plated Jerkin deflects " + mitigated + " physical damage.");

@@ -37,9 +37,11 @@ One thing was certain — you could never return to the village you once called 
 /* Fallback defaults if variables are empty */
 <<set $playerName = $playerName || "Traveler">>
 <<set $age = $age || 20>>
-<<set $gender = $gender || "Male">>
+<<set $gender = $gender || "Female">>
 <<if !$body>>
   <<run window.applyGenderAnatomy($gender)>>
+<<else>>
+  <<run window.ensureBodyParts()>>
 <</if>>
 
 <h1>Character Creation</h1>
@@ -54,9 +56,9 @@ One thing was certain — you could never return to the village you once called 
 
   <b>Gender Identity:</b><br>
   <<listbox "$gender">>
-    <<option "Male">>
     <<option "Female">>
-    <<option "Other">>
+    <<option "Futanari">>
+    <<option "Male">>
   <</listbox>>
   <span style="margin-left: 8px;">
     <<link "[Apply Default Anatomy for Gender]">>
@@ -67,7 +69,7 @@ One thing was certain — you could never return to the village you once called 
 </fieldset>
 
 <fieldset>
-  <legend><b>Anatomy & Physical Traits (Affects NPC Attraction & Combat)</b></legend>
+  <legend><b>Anatomy & Physical Traits (Affects NPC Attraction & 8-Slot Clinch)</b></legend>
   <label><<checkbox "$body.penis" false true autocheck>> Has Penis</label> &nbsp;|&nbsp;
   <label><<checkbox "$body.vagina" false true autocheck>> Has Vagina</label><br><br>
 
@@ -101,6 +103,7 @@ One thing was certain — you could never return to the village you once called 
   <<if $playerName.trim() is "">>
     <<set $playerName = "Traveler">>
   <</if>>
+  <<run window.ensureBodyParts()>>
   <<goto "Town_Square">>
 <</button>>
 <</nobr>>

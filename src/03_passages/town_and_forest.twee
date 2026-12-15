@@ -158,7 +158,11 @@ Gnarled pines and thick undergrowth press against the weathered boundary stones 
 • <<link "⚔️ Track Prey & Patrol the Dark Brush (15 min — Combat)">>
     <<set _forestMsg = "">>
     <<advanceTime 15>>
-    <<set _fEnemy = ($dayPhase is "Night") ? "orc_scout" : "rogue_huntress">>
+    <<if $dayPhase is "Night">>
+      <<set _fEnemy = "orc_scout">>
+    <<else>>
+      <<set _fEnemy = (Math.random() < 0.45) ? "goblin_pack" : "rogue_huntress">>
+    <</if>>
     <<run window.startEncounter(_fEnemy, "Forest_Edge", false)>>
     <<goto "Combat_Encounter">>
   <</link>><br>
