@@ -7,7 +7,8 @@
   <<run window.syncCombatTarget(_c)>>
   <<set _enemies = _c.enemies || [_c.enemy]>>
   <<set _canAnalyze = window.canAnalyzeEnemy()>>
-  <<set _threatPct = ($regionThreat ? ($regionThreat[_c.zone] || 0) : 0)>>
+  <<set _lewdTier = window.getLewdActionTier()>>
+  <<set _threatPct = Math.round($regionThreat ? ($regionThreat[_c.zone] || 0) : 0)>>
 
   <!-- COMPACT ENEMY CARDS LIST (1 TO 3 CARDS) -->
   <div id="combat-enemy-zone" class="enemy-list">
@@ -24,7 +25,7 @@
         <<capture _i>>
           <<set _isTarget = (_c.targetIndex === _i)>>
           <<set _status = window.getEnemyStatus(_foe)>>
-          <<set _maxG = _foe.maxGuard || 100>>
+          <<set _maxG = Math.round(_foe.maxGuard || 100)>>
           <<set _hpPct = Math.clamp(Math.round((_foe.hp / _foe.maxHp) * 100), 0, 100)>>
           <<set _grdPct = Math.clamp(Math.round((_foe.guard / _maxG) * 100), 0, 100)>>
           <<set _lustPct = Math.clamp(Math.round(_foe.arousal), 0, 100)>>
@@ -60,7 +61,7 @@
               <div class="enemy-bar-item">
                 <div class="enemy-bar-label">
                   <span>HP</span>
-                  <span><<= _foe.hp>>/<<= _foe.maxHp>></span>
+                  <span><<= Math.round(_foe.hp)>>/<<= Math.round(_foe.maxHp)>></span>
                 </div>
                 <div class="enemy-bar-track">
                   <div class="enemy-bar-fill fill-hp" @style="'width:' + _hpPct + '%'"></div>
@@ -70,7 +71,7 @@
               <div class="enemy-bar-item">
                 <div class="enemy-bar-label">
                   <span>GUARD</span>
-                  <span><<= _foe.guard>>/<<= _maxG>></span>
+                  <span><<= Math.round(_foe.guard)>>/<<= _maxG>></span>
                 </div>
                 <div class="enemy-bar-track">
                   <div class="enemy-bar-fill fill-guard" @style="'width:' + _grdPct + '%'"></div>
@@ -80,7 +81,7 @@
               <div class="enemy-bar-item">
                 <div class="enemy-bar-label">
                   <span>LUST</span>
-                  <span><<= _foe.arousal>>%</span>
+                  <span><<= _lustPct>>%</span>
                 </div>
                 <div class="enemy-bar-track">
                   <div class="enemy-bar-fill fill-lust" @style="'width:' + _lustPct + '%'"></div>
@@ -101,15 +102,15 @@
     <</for>>
   </div>
 
-  <!-- COMPACT PLAYER VITALS BAR (HP / STAMINA / WILL / AROUSAL / PAIN / CLOTHES) -->
+  <!-- COMPACT PLAYER VITALS BAR (ALL INTEGERS) -->
   <div class="combat-panel" style="padding: 7px 10px; margin-bottom: 8px; font-size: 0.78em; line-height: 1.45;">
     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px;">
       <div>
         <b>YOU:</b>
-        <span style="color: #ef5350;">HP $health/$maxHealth</span> ·
-        <span style="color: #66bb6a;">Stamina $stamina/$maxStamina</span>
+        <span style="color: #ef5350;">HP <<= Math.round($health)>>/<<= Math.round($maxHealth)>></span> ·
+        <span style="color: #66bb6a;">Stamina <<= Math.round($stamina)>>/<<= Math.round($maxStamina)>></span>
         <<if $stamina <= 0>><span style="color: #ff7043; font-weight: bold;"> [EXHAUSTED]</span><</if>> ·
-        <span style="color: #42a5f5;">Will $mana/$maxMana</span>
+        <span style="color: #42a5f5;">Will <<= Math.round($mana)>>/<<= Math.round($maxMana)>></span>
         <<if $mana <= 0>><span style="color: #ce93d8; font-weight: bold;"> [MIND BROKEN]</span><</if>>
       </div>
       <div style="color: #90a4ae;">
@@ -121,12 +122,12 @@
       <<if _c.range is "distant">>
         <span style="color: #66bb6a; font-weight: bold;">PHASE 1: STANCE</span>
       <<else>>
-        <span style="color: #ffb74d; font-weight: bold;">PHASE 2: 8-SLOT CLINCH</span>
+        <span style="color: #ffb74d; font-weight: bold;">PHASE 2: CLINCH (DoL)</span>
       <</if>>
       &nbsp;|&nbsp;
-      Arousal: <b style="color: #f06292;">$arousal%</b> &nbsp;·&nbsp;
-      Pain: <b style="color: #ff7043;">$pain%</b> &nbsp;·&nbsp;
-      Lewd: <b style="color: #ce93d8;">$lewdness%</b>
+      Arousal: <b style="color: #f06292;"><<= Math.round($arousal)>>%</b> &nbsp;·&nbsp;
+      Pain: <b style="color: #ff7043;"><<= Math.round($pain)>>%</b> &nbsp;·&nbsp;
+      Lewd: <b style="color: #ce93d8;"><<= Math.round($lewdness)>>%</b>
       &nbsp;|&nbsp;
       <b>Clothes:</b>
       Top: <span style="color: #ce93d8;">$clothes.upper</span> ·
@@ -143,7 +144,7 @@
   </div>
 
   <!-- =====================================================================
-       ENCOUNTER OUTCOME (VICTORY / ENSLAVED / ROBBED / CORRUPTED / DEATH)
+       ENCOUNTER OUTCOME
        ===================================================================== -->
   <<if _c.outcome>>
     <<if _c.outcome is "death">>
@@ -289,14 +290,14 @@
               <</button>>
             <</if>>
 
-            <<if $lewdness >= 15 || window.hasSkill("lst_t1_sed")>>
+            <<if _lewdTier >= 1>>
               <<button "💋 Sultry Taunt">>
                 <<advanceTime 1>>
                 <<run window.processCombatTurn("sultry_taunt")>>
                 <<goto "Combat_Encounter">>
               <</button>>
             <<else>>
-              <button disabled style="opacity: 0.45;">💋 Taunt (Lewd 15%)</button>
+              <button disabled style="opacity: 0.45;">🔒 Taunt (Lewd 15%)</button>
             <</if>>
 
             <<if $mana >= 20>>
@@ -342,107 +343,320 @@
       </div>
 
     /* ===================================================================
-       PHASE 2 UI: DEGREES OF LEWDITY 8-SLOT BODY INSPECTOR + 4 COLOR TACTICS
+       PHASE 2 UI: DEGREES OF LEWDITY INLINE ACCORDION BODY-PART MENU
+       (Tap a body part -> expands actions inline WITHOUT page reload!)
        =================================================================== */
     <<else>>
       <<set _activeSlots = window.getActiveBodySlots(_c)>>
       <<if !_c.slots[_c.selectedSlot] || !_c.slots[_c.selectedSlot].enabled>>
         <<set _c.selectedSlot = _activeSlots[0].key>>
       <</if>>
-      <<set _selSlot = _c.slots[_c.selectedSlot]>>
 
       <div class="combat-panel" style="padding: 8px 10px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.76em;">
-          <span style="color: #ffb74d; font-weight: bold;">Select Body Part &amp; Choose Tactic (1 min):</span>
-          <span style="color: #90a4ae;">Active: <b style="color: #fff;"><<= _selSlot.name>></b></span>
+          <span style="color: #ffb74d; font-weight: bold;">Tap Body Part to Expand Actions:</span>
+          <span style="color: #90a4ae;">Lewd Tier: <b style="color: #ce93d8;"><<= (_lewdTier === 0 ? "Innocent" : (_lewdTier === 1 ? "Teasing" : "Uninhibited"))>></b></span>
         </div>
 
-        <!-- 8-SLOT BODY STATUS GRID -->
-        <div class="dol-slot-grid">
+        <div class="dol-part-list">
           <<for _sIdx = 0; _sIdx < _activeSlots.length; _sIdx++>>
             <<set _sl = _activeSlots[_sIdx]>>
             <<set _sKey = _sl.key>>
             <<capture _sKey>>
-              <<set _isSel = (_c.selectedSlot === _sKey)>>
-              <<set _holderName = (_sl.grabbedBy !== null && _c.enemies[_sl.grabbedBy]) ? _c.enemies[_sl.grabbedBy].name : "">>
+              <<set _isOpen = (_c.selectedSlot === _sKey)>>
+              <<set _isHeld = (_sl.grabbedBy !== null)>>
+              <<set _isPen = (_sl.state === "penetrated")>>
+              <<set _holderName = (_isHeld && _c.enemies[_sl.grabbedBy]) ? _c.enemies[_sl.grabbedBy].name : _c.enemy.name>>
               <<set _clothTag = window.getSlotClothingLabel(_sKey)>>
-              <div @class="'dol-slot-card' + (_isSel ? ' is-selected' : '') + (_sl.grabbedBy !== null ? ' is-grabbed' : '') + (_sl.state === 'penetrated' ? ' is-penetrated' : '')"
-                   @onclick="'window.selectClinchSlot(\'' + _sKey + '\')'">
-                <div>
-                  <b><<= _sl.name>></b>
-                  <<if _clothTag isnot "—">>
-                    <span style="color: #90a4ae; font-size: 0.88em;"> [<<= _clothTag>>]</span>
-                  <</if>>
+
+              <div @data-slot="_sKey"
+                   @class="'dol-part-item' + (_isOpen ? ' is-open' : '') + (_isPen ? ' is-penetrated' : (_isHeld ? ' is-grabbed' : ''))">
+
+                <!-- ACCORDION HEADER (PURE DOM TOGGLE — ZERO PAGE RELOAD) -->
+                <div class="dol-part-header" @onclick="'window.toggleDolSlot(\'' + _sKey + '\')'">
+                  <div>
+                    <span class="dol-arrow">▸</span>
+                    <b><<= _sl.name>></b>
+                    <<if _clothTag isnot "—">>
+                      <span style="color: #90a4ae; font-size: 0.86em;"> [<<= _clothTag>>]</span>
+                    <</if>>
+                  </div>
+                  <div>
+                    <<if _isPen>>
+                      <span style="color: #f48fb1; font-weight: bold;">PENETRATED (<<= _holderName>>)</span>
+                    <<elseif _isHeld>>
+                      <span style="color: #ef9a9a; font-weight: bold;"><<= _sl.state.toUpperCase()>> (<<= _holderName>>)</span>
+                    <<else>>
+                      <span style="color: #81c784;">Free</span>
+                    <</if>>
+                  </div>
                 </div>
-                <div style="text-align: right;">
-                  <<if _sl.state is "penetrated">>
-                    <span style="color: #f48fb1; font-weight: bold;">PENETRATED (<<= _holderName>>)</span>
-                  <<elseif _sl.grabbedBy !== null>>
-                    <span style="color: #ef9a9a; font-weight: bold;"><<= _sl.state.toUpperCase()>> (<<= _holderName>>)</span>
-                  <<else>>
-                    <span style="color: #81c784;">Free</span>
-                  <</if>>
+
+                <!-- BODY-PART SPECIFIC DoL ACTIONS -->
+                <div class="dol-part-body">
+                  <div class="dol-act-grid">
+
+                    /* ---------------- HANDS (Left Arm / Right Arm) ---------------- */
+                    <<if _sKey is "left_arm" || _sKey is "right_arm">>
+                      <<if _isHeld>>
+                        <div class="dol-btn-red">
+                          <<if $stamina > 0 && $mana > 0>>
+                            <<button `"🔴 Wrench " + _sl.name + " Free"`>>
+                              <<advanceTime 1>>
+                              <<run window.processCombatTurn("part_wrench", _sKey)>>
+                              <<goto "Combat_Encounter">>
+                            <</button>>
+                          <<else>>
+                            <button disabled>🔴 Wrench Free (0 Stam/Will)</button>
+                          <</if>>
+                        </div>
+
+                        <div class="dol-btn-orange">
+                          <<button "🟠 Endure Grip (-Pain)">>
+                            <<advanceTime 1>>
+                            <<run window.processCombatTurn("part_endure", _sKey)>>
+                            <<goto "Combat_Encounter">>
+                          <</button>>
+                        </div>
+
+                        <div class="dol-btn-pink">
+                          <<if _lewdTier >= 1>>
+                            <<button `"🩷 Caress " + _holderName`>>
+                              <<advanceTime 1>>
+                              <<run window.processCombatTurn("part_tease", _sKey)>>
+                              <<goto "Combat_Encounter">>
+                            <</button>>
+                          <<else>>
+                            <button disabled>🔒 Caress (Lewd 15%)</button>
+                          <</if>>
+                        </div>
+
+                        <div class="dol-btn-purple">
+                          <<button "🟣 Let Them Hold You">>
+                            <<advanceTime 1>>
+                            <<run window.processCombatTurn("part_submit", _sKey)>>
+                            <<goto "Combat_Encounter">>
+                          <</button>>
+                        </div>
+                      <<else>>
+                        <div class="dol-btn-red">
+                          <<if $stamina > 0 && $mana > 0>>
+                            <<button `"🔴 Strike " + _c.enemy.name`>>
+                              <<advanceTime 1>>
+                              <<run window.processCombatTurn("part_strike", _sKey)>>
+                              <<goto "Combat_Encounter">>
+                            <</button>>
+                          <<else>>
+                            <button disabled>🔴 Strike (0 Stam/Will)</button>
+                          <</if>>
+                        </div>
+
+                        <div class="dol-btn-orange">
+                          <<button "🟠 Cover Chest & Groin">>
+                            <<advanceTime 1>>
+                            <<run window.processCombatTurn("part_cover", _sKey)>>
+                            <<goto "Combat_Encounter">>
+                          <</button>>
+                        </div>
+
+                        <div class="dol-btn-orange">
+                          <<button "🟠 Fix Displaced Clothes">>
+                            <<advanceTime 1>>
+                            <<run window.processCombatTurn("part_clothes", _sKey)>>
+                            <<goto "Combat_Encounter">>
+                          <</button>>
+                        </div>
+
+                        <div class="dol-btn-pink">
+                          <<if _lewdTier >= 1>>
+                            <<button `"🩷 Stroke & Tease " + _c.enemy.name`>>
+                              <<advanceTime 1>>
+                              <<run window.processCombatTurn("part_tease", _sKey)>>
+                              <<goto "Combat_Encounter">>
+                            <</button>>
+                          <<else>>
+                            <button disabled>🔒 Stroke/Tease (Lewd 15%)</button>
+                          <</if>>
+                        </div>
+                      <</if>>
+
+                    /* ---------------- LEGS ---------------- */
+                    <<elseif _sKey is "legs">>
+                      <<if _isHeld>>
+                        <div class="dol-btn-red">
+                          <<if $stamina > 0 && $mana > 0>>
+                            <<button "🔴 Kick Legs Free">>
+                              <<advanceTime 1>>
+                              <<run window.processCombatTurn("part_wrench", _sKey)>>
+                              <<goto "Combat_Encounter">>
+                            <</button>>
+                          <<else>>
+                            <button disabled>🔴 Kick Free (0 Stam/Will)</button>
+                          <</if>>
+                        </div>
+
+                        <div class="dol-btn-orange">
+                          <<button "🟠 Brace & Endure">>
+                            <<advanceTime 1>>
+                            <<run window.processCombatTurn("part_endure", _sKey)>>
+                            <<goto "Combat_Encounter">>
+                          <</button>>
+                        </div>
+
+                        <div class="dol-btn-purple">
+                          <<button "🟣 Relax Legs (Yield)">>
+                            <<advanceTime 1>>
+                            <<run window.processCombatTurn("part_submit", _sKey)>>
+                            <<goto "Combat_Encounter">>
+                          <</button>>
+                        </div>
+                      <<else>>
+                        <div class="dol-btn-red">
+                          <<if $stamina > 0 && $mana > 0>>
+                            <<button `"🔴 Kick " + _c.enemy.name`>>
+                              <<advanceTime 1>>
+                              <<run window.processCombatTurn("part_strike", _sKey)>>
+                              <<goto "Combat_Encounter">>
+                            <</button>>
+                          <<else>>
+                            <button disabled>🔴 Kick (0 Stam/Will)</button>
+                          <</if>>
+                        </div>
+
+                        <div class="dol-btn-orange">
+                          <<button "🟠 Clamp Knees Shut">>
+                            <<advanceTime 1>>
+                            <<run window.processCombatTurn("part_cover", _sKey)>>
+                            <<goto "Combat_Encounter">>
+                          <</button>>
+                        </div>
+
+                        <div class="dol-btn-purple">
+                          <<button "🟣 Part Legs (Yield)">>
+                            <<advanceTime 1>>
+                            <<run window.processCombatTurn("part_submit", _sKey)>>
+                            <<goto "Combat_Encounter">>
+                          <</button>>
+                        </div>
+                      <</if>>
+
+                    /* ---------------- MOUTH ---------------- */
+                    <<elseif _sKey is "mouth">>
+                      <div class="dol-btn-red">
+                        <<if $stamina > 0 && $mana > 0>>
+                          <<button (_isHeld ? "🔴 Bite Hard!" : "🔴 Snarl & Snap")>>
+                            <<advanceTime 1>>
+                            <<run window.processCombatTurn("part_bite", _sKey)>>
+                            <<goto "Combat_Encounter">>
+                          <</button>>
+                        <<else>>
+                          <button disabled>🔴 Bite (0 Stam/Will)</button>
+                        <</if>>
+                      </div>
+
+                      <div class="dol-btn-orange">
+                        <<button "🟠 Turn Head / Keep Shut">>
+                          <<advanceTime 1>>
+                          <<run window.processCombatTurn("part_endure", _sKey)>>
+                          <<goto "Combat_Encounter">>
+                        <</button>>
+                      </div>
+
+                      <div class="dol-btn-pink">
+                        <<if _lewdTier >= 1>>
+                          <<button (_isHeld ? "🩷 Kiss Back" : "🩷 Lean In & Kiss")>>
+                            <<advanceTime 1>>
+                            <<run window.processCombatTurn("part_kiss", _sKey)>>
+                            <<goto "Combat_Encounter">>
+                          <</button>>
+                        <<else>>
+                          <button disabled>🔒 Kiss (Lewd 15%)</button>
+                        <</if>>
+                      </div>
+
+                      <div class="dol-btn-purple">
+                        <<button "🟣 Part Lips (Yield)">>
+                          <<advanceTime 1>>
+                          <<run window.processCombatTurn("part_submit", _sKey)>>
+                          <<goto "Combat_Encounter">>
+                        <</button>>
+                      </div>
+
+                    /* ---------------- CHEST / PENIS / VAGINA / ANUS ---------------- */
+                    <<else>>
+                      <div class="dol-btn-red">
+                        <<if $stamina > 0 && $mana > 0>>
+                          <<button (_isPen ? "🔴 Buck & Push Off" : "🔴 Thrash Away")>>
+                            <<advanceTime 1>>
+                            <<run window.processCombatTurn("part_buck", _sKey)>>
+                            <<goto "Combat_Encounter">>
+                          <</button>>
+                        <<else>>
+                          <button disabled>🔴 Resist (0 Stam/Will)</button>
+                        <</if>>
+                      </div>
+
+                      <div class="dol-btn-orange">
+                        <<button "🟠 Clench & Endure">>
+                          <<advanceTime 1>>
+                          <<run window.processCombatTurn("part_endure", _sKey)>>
+                          <<goto "Combat_Encounter">>
+                        <</button>>
+                      </div>
+
+                      <div class="dol-btn-pink">
+                        <<if _lewdTier >= 2>>
+                          <<button (_isPen ? "🩷 Move Hips / Ride" : "🩷 Grind & Offer")>>
+                            <<advanceTime 1>>
+                            <<run window.processCombatTurn("part_grind", _sKey)>>
+                            <<goto "Combat_Encounter">>
+                          <</button>>
+                        <<else>>
+                          <button disabled>🔒 Grind/Offer (Lewd 35%)</button>
+                        <</if>>
+                      </div>
+
+                      <div class="dol-btn-purple">
+                        <<button "🟣 Submit Body (Yield)">>
+                          <<advanceTime 1>>
+                          <<run window.processCombatTurn("part_submit", _sKey)>>
+                          <<goto "Combat_Encounter">>
+                        <</button>>
+                      </div>
+                    <</if>>
+
+                  </div>
                 </div>
+
               </div>
             <</capture>>
           <</for>>
         </div>
 
-        <!-- 4 COLOR-CODED DoL TACTICS FOR SELECTED PART -->
-        <div class="dol-tactics-grid">
-          <div class="tactic-red">
-            <<if $stamina > 0 && $mana > 0>>
-              <<button `"🔴 Resist / Strike (" + _selSlot.name + ")"`>>
-                <<advanceTime 1>>
-                <<run window.processCombatTurn("tactic_resist", _selSlot.key)>>
-                <<goto "Combat_Encounter">>
-              <</button>>
-            <<else>>
-              <button disabled style="opacity: 0.45;">🔴 Resist (Locked: 0 Stam/Will)</button>
-            <</if>>
-          </div>
-
-          <div class="tactic-orange">
-            <<button `"🟠 Endure / Shield (" + _selSlot.name + ")"`>>
-              <<advanceTime 1>>
-              <<run window.processCombatTurn("tactic_endure", _selSlot.key)>>
-              <<goto "Combat_Encounter">>
-            <</button>>
-          </div>
-
-          <div class="tactic-pink">
-            <<button `"🩷 Caress / Dominate (" + _selSlot.name + ")"`>>
-              <<advanceTime 1>>
-              <<run window.processCombatTurn("tactic_caress", _selSlot.key)>>
-              <<goto "Combat_Encounter">>
-            <</button>>
-          </div>
-
-          <div class="tactic-purple">
-            <<button `"🟣 Submit / Yield (" + _selSlot.name + ")"`>>
-              <<advanceTime 1>>
-              <<run window.processCombatTurn("tactic_submit", _selSlot.key)>>
-              <<goto "Combat_Encounter">>
-            <</button>>
-          </div>
-        </div>
-
-        <!-- UTILITY CLINCH ACTIONS (BREAK FREE / CALM MIND) -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px;">
-          <<button "💨 Break Free from Clinch">>
+        <!-- COMPACT UTILITY BAR -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; margin-top: 8px;">
+          <<button "💨 Break Free">>
             <<advanceTime 1>>
             <<run window.processCombatTurn("break_clinch")>>
             <<goto "Combat_Encounter">>
           <</button>>
 
           <<if $mana >= 12>>
-            <<button "🧘 Calm Mind (-Arousal, 12 Will)">>
+            <<button "🧘 Calm Mind (12 Will)">>
               <<advanceTime 1>>
               <<run window.processCombatTurn("clinch_calm")>>
               <<goto "Combat_Encounter">>
             <</button>>
           <<else>>
             <button disabled style="opacity: 0.45;">🧘 Calm Mind (12 Will)</button>
+          <</if>>
+
+          <<if _c.inTown>>
+            <<button "🗣️ Scream for Help">>
+              <<advanceTime 1>>
+              <<run window.processCombatTurn("scream_help")>>
+              <<goto "Combat_Encounter">>
+            <</button>>
           <</if>>
         </div>
       </div>

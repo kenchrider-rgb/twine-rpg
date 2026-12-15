@@ -1,7 +1,7 @@
 :: Widgets [widget] {"position":"100,500","size":"100,100"}
 <<widget "advanceTime">><<nobr>>
-  <<set _mins = $args[0] || 0>>
-  <<set _isSleeping = $args[1] || false>>
+  <<set _mins = Math.max(0, Math.round($args[0] || 0))>>
+  <<set _isSleeping = Boolean($args[1])>>
   <<set _prevDay = $gameDay>>
   <<set $timeInMinutes += _mins>>
 
@@ -13,7 +13,7 @@
   /* New day resets daily scavenging spots, inn room expiry & ticks world flesh corruption */
   <<if $gameDay > _prevDay>>
     <<set $scavengedToday = {}>>
-    <<set $worldFleshCorruption = Math.clamp($worldFleshCorruption + 2, 0, 100)>>
+    <<set $worldFleshCorruption = Math.clamp(Math.round($worldFleshCorruption + 2), 0, 100)>>
     <<if $hasInnRoom && $gameDay > $innRoomPaidDay>>
       <<set $hasInnRoom = false>>
     <</if>>
@@ -28,24 +28,24 @@
     <<set $dayPhase = "Night">>
   <</if>>
 
-  /* Physiological progression: sleeping restores energy/sleep; waking decays needs */
+  /* Physiological progression (always rounded to clean integers) */
   <<if _isSleeping>>
-    <<set $sleep = Math.clamp($sleep + (_mins * 0.25), 0, 100)>>
-    <<set $health = Math.clamp($health + (_mins * 0.05), 0, $maxHealth)>>
-    <<set $mana = Math.clamp($mana + (_mins * 0.08), 0, $maxMana)>>
-    <<set $stamina = Math.clamp($stamina + (_mins * 0.15), 0, $maxStamina)>>
-    <<set $thirst = Math.clamp($thirst - (_mins * 0.05), 0, 100)>>
-    <<set $hunger = Math.clamp($hunger - (_mins * 0.04), 0, 100)>>
-    <<set $hygiene = Math.clamp($hygiene - (_mins * 0.01), 0, 100)>>
-    <<set $bladder = Math.clamp($bladder + (_mins * 0.06), 0, 100)>>
-    <<set $pain = Math.clamp($pain - (_mins * 0.20), 0, 100)>>
+    <<set $sleep = Math.clamp(Math.round($sleep + (_mins * 0.25)), 0, 100)>>
+    <<set $health = Math.clamp(Math.round($health + (_mins * 0.05)), 0, $maxHealth)>>
+    <<set $mana = Math.clamp(Math.round($mana + (_mins * 0.08)), 0, $maxMana)>>
+    <<set $stamina = Math.clamp(Math.round($stamina + (_mins * 0.15)), 0, $maxStamina)>>
+    <<set $thirst = Math.clamp(Math.round($thirst - (_mins * 0.05)), 0, 100)>>
+    <<set $hunger = Math.clamp(Math.round($hunger - (_mins * 0.04)), 0, 100)>>
+    <<set $hygiene = Math.clamp(Math.round($hygiene - (_mins * 0.01)), 0, 100)>>
+    <<set $bladder = Math.clamp(Math.round($bladder + (_mins * 0.06)), 0, 100)>>
+    <<set $pain = Math.clamp(Math.round($pain - (_mins * 0.20)), 0, 100)>>
   <<else>>
-    <<set $thirst = Math.clamp($thirst - (_mins * 0.11), 0, 100)>>
-    <<set $hunger = Math.clamp($hunger - (_mins * 0.08), 0, 100)>>
-    <<set $sleep = Math.clamp($sleep - (_mins * 0.08), 0, 100)>>
-    <<set $hygiene = Math.clamp($hygiene - (_mins * 0.02), 0, 100)>>
-    <<set $bladder = Math.clamp($bladder + (_mins * 0.12), 0, 100)>>
-    <<set $pain = Math.clamp($pain - (_mins * 0.15), 0, 100)>>
+    <<set $thirst = Math.clamp(Math.round($thirst - (_mins * 0.11)), 0, 100)>>
+    <<set $hunger = Math.clamp(Math.round($hunger - (_mins * 0.08)), 0, 100)>>
+    <<set $sleep = Math.clamp(Math.round($sleep - (_mins * 0.08)), 0, 100)>>
+    <<set $hygiene = Math.clamp(Math.round($hygiene - (_mins * 0.02)), 0, 100)>>
+    <<set $bladder = Math.clamp(Math.round($bladder + (_mins * 0.12)), 0, 100)>>
+    <<set $pain = Math.clamp(Math.round($pain - (_mins * 0.15)), 0, 100)>>
   <</if>>
 
   /* Track extreme survival counters & award Physique XP */
@@ -70,12 +70,12 @@
       <<if $dayPhase is "Night">>
         <<set $stats.adult.nightExposedWalks += 1>>
         <<run window.gainPillarXP("mind", 8)>>
-        <<set $lewdness = Math.clamp($lewdness + 2, 0, 100)>>
+        <<set $lewdness = Math.clamp(Math.round($lewdness + 2), 0, 100)>>
       <<else>>
         <<run window.gainPillarXP("mind", 5)>>
-        <<set $lewdness = Math.clamp($lewdness + 1, 0, 100)>>
+        <<set $lewdness = Math.clamp(Math.round($lewdness + 1), 0, 100)>>
       <</if>>
-      <<set $arousal = Math.clamp($arousal + 6, 0, ($maxArousal || 100))>>
+      <<set $arousal = Math.clamp(Math.round($arousal + 6), 0, ($maxArousal || 100))>>
     <</if>>
   <</if>>
 
@@ -138,7 +138,7 @@
     <</if>>
 
     <<if $parasiteLoad >= 25>>
-      <<run $statusAlerts.push("A strange, feverish warmth pulses beneath your skin where the flesh-spores took root (" + $parasiteLoad + "% Parasite Load).")>>
+      <<run $statusAlerts.push("A strange, feverish warmth pulses beneath your skin where the flesh-spores took root (" + Math.round($parasiteLoad) + "% Parasite Load).")>>
     <</if>>
   <</if>>
 <</nobr>><</widget>>
