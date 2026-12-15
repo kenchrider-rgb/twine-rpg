@@ -8,16 +8,16 @@ window.PerkDB = {
   },
   "iron_skin": {
     name: "Iron Skin",
-    desc: "-5 Physical damage taken.",
+    desc: "-3 Physical damage taken.",
     icon: "🛡️",
-    stats: { damageReduce: 5 },
+    stats: { damageReduce: 3 },
     check: function() { return State.variables.stats.combat.hitsTaken >= 10; }
   },
   "efficient_metabolism": {
     name: "Efficient Metabolism",
-    desc: "-50% Energy drain per action.",
+    desc: "+1 Grit and -25% stamina drain in combat.",
     icon: "🍖",
-    stats: { energyDrainMult: 0.5 },
+    stats: { grit: 1, energyDrainMult: 0.75 },
     check: function() { return State.variables.stats.survival.exhaustionCount >= 2; }
   },
   "frugal_trader": {

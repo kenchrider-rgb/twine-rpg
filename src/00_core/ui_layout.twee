@@ -5,7 +5,7 @@
   <<if $perkAlerts && $perkAlerts.length > 0>>
     <div class="perk-notice">
       <<for _j = 0; _j < $perkAlerts.length; _j++>>
-        <div><b>✨ Progression Update:</b> _perkAlerts[_j]</div>
+        <div><b>✨ Progression Update:</b> <<= $perkAlerts[_j]>></div>
       <</for>>
     </div>
     <<set $perkAlerts = []>>
@@ -15,7 +15,7 @@
   <<if !$inCombat && $statusAlerts && $statusAlerts.length > 0>>
     <div class="narrative-notice">
       <<for _i = 0; _i < $statusAlerts.length; _i++>>
-        <div><i>_statusAlerts[_i]</i></div>
+        <div><i><<= $statusAlerts[_i]>></i></div>
       <</for>>
     </div>
     <<set $statusAlerts = []>>
@@ -26,10 +26,21 @@
 
 :: StoryCaption {"position":"100,200","size":"100,100"}
 <<nobr>>
+/* Auto-init guard for older saves */
+<<if typeof window.ensureBodyMastery === "function">>
+  <<run window.ensureBodyMastery()>>
+<</if>>
+<<if !$clothes>>
+  <<set $clothes = { upper: "dressed", lower: "dressed", under: "dressed" }>>
+<</if>>
+
+<<set _heroLv = (typeof window.getHeroLevel === "function") ? window.getHeroLevel() : Math.max($physique.level, $mind.level)>>
+
 <!-- PROFILE HEADER -->
 <div style="text-align: center; margin-bottom: 8px;">
   <b style="font-size: 1.1em; color: #90caf9;">$playerName</b><br>
-  <span style="font-size: 0.8em; color: #aaa;">$gender, $age y.o.</span><br>
+  <span style="font-size: 0.8em; color: #ffd54f; font-weight: bold;">Hero Lv.<<= _heroLv>></span>
+  <span style="font-size: 0.8em; color: #aaa;"> · $gender, $age y.o.</span><br>
   <span style="font-size: 0.8em; color: #cfd8dc;">
     Day $gameDay — <<print String($gameHour).padStart(2, '0')>>:<<print String($gameMinute).padStart(2, '0')>> ($dayPhase)
   </span>
@@ -70,7 +81,8 @@
 </div>
 
 <!-- DYNAMIC NEED STATUSES (Hidden until thresholds are triggered) -->
-<<set _hasNeeds = ($thirst <= 75 || $hunger <= 75 || $sleep <= 75 || $hygiene <= 50 || $bladder >= 60 || $arousal >= 40 || $pain >= 30 || $lewdness >= 20 || $parasiteLoad > 0 || $clothes.upper isnot "dressed" || $clothes.lower isnot "dressed")>>
+<<set _clothesExposed = ($clothes.upper isnot "dressed" || $clothes.lower isnot "dressed" || $clothes.under isnot "dressed")>>
+<<set _hasNeeds = ($thirst <= 75 || $hunger <= 75 || $sleep <= 75 || $hygiene <= 50 || $bladder >= 60 || $arousal >= 40 || $pain >= 30 || $lewdness >= 20 || $parasiteLoad > 0 || _clothesExposed)>>
 <<if _hasNeeds>>
   <hr style="border-color: #333; margin: 6px 0;">
   <div style="font-size: 0.8em; display: flex; flex-direction: column; gap: 3px;">
@@ -128,7 +140,7 @@
       </div>
     <</if>>
 
-    <<if $clothes.upper isnot "dressed" || $clothes.lower isnot "dressed">>
+    <<if _clothesExposed>>
       <div style="color: #ce93d8;">
         👕 Clothes Displaced
       </div>

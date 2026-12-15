@@ -1,38 +1,35 @@
 :: StoryInit {"position":"100,400","size":"100,100"}
-/* --- CHARACTER IDENTITY, ANATOMY & CURRENCY --- */
+<<nobr>>
+/* --- CHARACTER IDENTITY, ANATOMY & CURRENCY (Female + Futanari Path) --- */
 <<set $playerName = "Traveler">>
 <<set $age = 20>>
-<<set $gender = "Male">>
+<<set $gender = "Female">>
 <<set $body = {
-  penis: true,
-  vagina: false,
-  breasts: "flat",   /* "flat" | "small" | "medium" | "large" */
+  vagina: true,
+  breasts: "medium",   /* "small" | "medium" | "large" */
   anus: true,
-  parts: {
-    left_arm:  { name: "Left Arm",  hp: 100, maxHp: 100, status: "ok", enabled: true },
-    right_arm: { name: "Right Arm", hp: 100, maxHp: 100, status: "ok", enabled: true },
-    legs:      { name: "Legs",      hp: 100, maxHp: 100, status: "ok", enabled: true },
-    chest:     { name: "Chest",     hp: 100, maxHp: 100, status: "ok", enabled: true },
-    mouth:     { name: "Mouth",     hp: 100, maxHp: 100, status: "ok", enabled: true },
-    penis:     { name: "Penis",     hp: 100, maxHp: 100, status: "ok", enabled: true },
-    vagina:    { name: "Vagina",    hp: 100, maxHp: 100, status: "ok", enabled: false },
-    anus:      { name: "Anus",      hp: 100, maxHp: 100, status: "ok", enabled: true }
-  }
+  penis: false,        /* Unlocked via Futanari transformation */
+  futanariStage: 0     /* 0 = pure female, 1+ = futanari progression */
+}>>
+<<set $bodyParts = {
+  head: "healthy",     /* "healthy" | "injured" | "missing" | "prosthetic" */
+  torso: "healthy",
+  leftArm: "healthy",
+  rightArm: "healthy",
+  leftLeg: "healthy",
+  rightLeg: "healthy"
 }>>
 <<set $money = 50>>
-<<set $isEnslaved = false>>
-<<set $slaveCaptor = null>>
 
-/* --- CORE PILLARS: PHYSIQUE & MIND (Uncapped Progression) --- */
+/* --- CORE PILLARS: PHYSIQUE & MIND --- */
 <<set $physique = {
   level: 1,
   xp: 0,
   nextXp: 100,
   points: 0,
-  focus: "might",      /* "might" | "grace" | "grit" (+25% XP bonus) */
-  might: 1,            /* Melee damage, heavy gear, grapples, dominance */
-  grace: 1,            /* Evasion, stealth, locks, light weapons, bed skill */
-  grit: 1              /* Max HP/Stamina, pain/poison resistance, endurance */
+  might: 1,            /* Melee damage, heavy gear, breaking grapples */
+  grace: 1,            /* Evasion, stealth, locks, light weapons, slipping free */
+  grit: 1              /* Max HP/Stamina/Guard, pain & corruption resistance */
 }>>
 
 <<set $mind = {
@@ -40,23 +37,26 @@
   xp: 0,
   nextXp: 100,
   points: 0,
-  focus: "influence",  /* "influence" | "craft" | "will" (+25% XP bonus) */
-  influence: 1,        /* Persuasion, barter, seduction, enemy arousal pressure */
+  influence: 1,        /* Persuasion, seduction, lewd slot pressure */
   craft: 1,            /* Alchemy, forging, traps, spotting weak points */
-  will: 1              /* Magic damage, max Will/Mana, self-arousal control, sanity */
+  will: 1              /* Magic damage, max Mana, self-arousal control, sanity */
 }>>
 
-/* --- DERIVED BASE ATTRIBUTES (Auto-synced from Physique & Mind) --- */
-<<set $strength = 5>>
-<<set $agility = 5>>
-<<set $intelligence = 5>>
-<<set $charisma = 5>>
+/* --- BODY PART MASTERY (Hands unified into 1 track distributing per-hand buffs) --- */
+<<set $bodyMastery = {
+  hands:   { level: 1, xp: 0, nextXp: 50 },
+  mouth:   { level: 1, xp: 0, nextXp: 50 },
+  breasts: { level: 1, xp: 0, nextXp: 50 },
+  vagina:  { level: 1, xp: 0, nextXp: 50 },
+  anal:    { level: 1, xp: 0, nextXp: 50 },
+  legs:    { level: 1, xp: 0, nextXp: 50 }
+}>>
 
 /* --- CORE SURVIVAL & RESOURCE STATS --- */
 <<set $health = 100>>
 <<set $maxHealth = 100>>
 
-<<set $mana = 100>>      /* Used as Will / Arcane Reserve in combat */
+<<set $mana = 100>>
 <<set $maxMana = 100>>
 
 <<set $stamina = 100>>
@@ -87,7 +87,7 @@
 }>>
 <<set $abyssDepth = 1>>
 
-/* --- CLOTHING LAYERS (DoL-style exposure tracking) --- */
+/* --- CLOTHING LAYERS --- */
 <<set $clothes = {
   upper: "dressed",   /* "dressed" | "displaced" | "stripped" */
   lower: "dressed",   /* "dressed" | "displaced" | "stripped" */
@@ -105,6 +105,7 @@
 <<set $inCombat = false>>
 <<set $combat = null>>
 <<set $scavengedToday = {}>>
+<<set $menuReturnPassage = "Town_Square">>
 
 /* --- WORLD FLAGS & INVENTORY --- */
 <<set $hasInnRoom = false>>
@@ -119,20 +120,10 @@
   armor: null
 }>>
 
-/* --- 6 AWAKENING DISCIPLINES (Powered alongside Physique & Mind) --- */
-<<set $disciplines = {
-  lust:     { level: 1, xp: 0, nextXp: 100 },
-  survival: { level: 1, xp: 0, nextXp: 100 },
-  soul:     { level: 1, xp: 0, nextXp: 100 },
-  craft:    { level: 1, xp: 0, nextXp: 100 },
-  body:     { level: 1, xp: 0, nextXp: 100 },
-  mind:     { level: 1, xp: 0, nextXp: 100 }
-}>>
+/* --- SKILL TREES & PASSIVES --- */
 <<set $unlockedSkills = []>>
-<<set $activeDiscTab = "survival">>
-<<set $selectedSkill = "srv_t1_scav">>
-
-/* --- UNLOCKED LEGACY PASSIVES ARRAY --- */
+<<set $activeBranchTree = null>>
+<<set $selectedSkill = null>>
 <<set $passives = []>>
 
 /* --- CATEGORIZED TRACKING & COUNTERS STATS ($stats) --- */
@@ -144,7 +135,8 @@
     combatsWon: 0,
     dodges: 0,
     criticalHits: 0,
-    kills: 0
+    kills: 0,
+    grapplesEscaped: 0
   },
   survival: {
     exhaustionCount: 0,
@@ -177,7 +169,8 @@
     creampiesReceived: 0,
     publicExposures: 0,
     nightExposedWalks: 0,
-    seductionsUsed: 0
+    seductionsUsed: 0,
+    lewdActionsUsed: 0
   },
   morality: {
     innocentsKilled: 0,
@@ -217,3 +210,4 @@
     bribesPaid: 0
   }
 }>>
+<</nobr>>
