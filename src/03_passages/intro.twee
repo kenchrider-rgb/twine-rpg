@@ -34,15 +34,12 @@ One thing was certain — you could never return to the village you once called 
 
 :: Start {"position":"350,300","size":"100,100"}
 <<nobr>>
-/* Fallback defaults if variables are empty */
 <<set $playerName = $playerName || "Traveler">>
 <<set $age = $age || 20>>
-<<set $gender = $gender || "Female">>
 <<if !$body>>
-  <<run window.applyGenderAnatomy($gender)>>
-<<else>>
-  <<run window.ensureBodyParts()>>
+  <<set $body = { penis: false, vagina: true, breasts: "medium", anus: true }>>
 <</if>>
+<<run window.syncGenderFromBody()>>
 
 <h1>Character Creation</h1>
 
@@ -52,24 +49,11 @@ One thing was certain — you could never return to the village you once called 
   <<textbox "$playerName" $playerName>><br><br>
 
   <b>Age:</b><br>
-  <<numberbox "$age" $age 16 80>><br><br>
-
-  <b>Gender Identity:</b><br>
-  <<listbox "$gender">>
-    <<option "Female">>
-    <<option "Futanari">>
-    <<option "Male">>
-  <</listbox>>
-  <span style="margin-left: 8px;">
-    <<link "[Apply Default Anatomy for Gender]">>
-      <<run window.applyGenderAnatomy($gender)>>
-      <<goto "Start">>
-    <</link>>
-  </span>
+  <<numberbox "$age" $age 16 80>>
 </fieldset>
 
 <fieldset>
-  <legend><b>Anatomy & Physical Traits (Affects NPC Attraction & 8-Slot Clinch)</b></legend>
+  <legend><b>Anatomy &amp; Physical Traits (Drives NPC Attraction &amp; 8-Slot Clinch)</b></legend>
   <label><<checkbox "$body.penis" false true autocheck>> Has Penis</label> &nbsp;|&nbsp;
   <label><<checkbox "$body.vagina" false true autocheck>> Has Vagina</label><br><br>
 
@@ -83,7 +67,7 @@ One thing was certain — you could never return to the village you once called 
 </fieldset>
 
 <fieldset>
-  <legend><b>Initial Status & Pillars</b></legend>
+  <legend><b>Initial Status &amp; Pillars</b></legend>
   <b>HP:</b> $health / $maxHealth &nbsp;|&nbsp;
   <b>Mana:</b> $mana / $maxMana &nbsp;|&nbsp;
   <b>Stamina:</b> $stamina / $maxStamina &nbsp;|&nbsp;
@@ -103,7 +87,7 @@ One thing was certain — you could never return to the village you once called 
   <<if $playerName.trim() is "">>
     <<set $playerName = "Traveler">>
   <</if>>
-  <<run window.ensureBodyParts()>>
+  <<run window.syncGenderFromBody()>>
   <<goto "Town_Square">>
 <</button>>
 <</nobr>>
