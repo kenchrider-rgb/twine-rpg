@@ -104,7 +104,113 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 		<div id="init-lacking"><p>Browser lacks capabilities required to play.</p><p>Upgrade or switch to another browser.</p></div>
 		<div id="init-loading"><div>Loading&hellip;</div></div>
 	</div>
-	<!-- UUID://87D22B4D-8584-4F91-9223-6C08238274B5// --><tw-storydata name="Тест" startnode="6" creator="Tweego" creator-version="2.1.1+81d1d71" ifid="87D22B4D-8584-4F91-9223-6C08238274B5" zoom="0.6" format="SugarCube" format-version="2.37.3" options="" hidden><style role="stylesheet" id="twine-user-stylesheet" type="text/twine-css">/* --- Compact Enemy Cards UI --- */
+	<!-- UUID://87D22B4D-8584-4F91-9223-6C08238274B5// --><tw-storydata name="Тест" startnode="6" creator="Tweego" creator-version="2.1.1+81d1d71" ifid="87D22B4D-8584-4F91-9223-6C08238274B5" zoom="0.6" format="SugarCube" format-version="2.37.3" options="" hidden><style role="stylesheet" id="twine-user-stylesheet" type="text/twine-css">/* ==========================================================================
+   BASE THEME & LAYOUT (SugarCube 2.37.3 Dark Fantasy RPG)
+   ========================================================================== */
+body {
+  background-color: #101014;
+  color: #e0e0e6;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+}
+
+#passages {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.game-container {
+  width: 100%;
+}
+
+fieldset {
+  border: 1px solid #34343e;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.025);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+legend {
+  padding: 0 6px;
+  color: #cfd8dc;
+}
+
+button {
+  background: #1e1e26;
+  color: #e8eaf6;
+  border: 1px solid #454554;
+  border-radius: 5px;
+  padding: 6px 11px;
+  font-size: 0.88em;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+button:hover:not(:disabled) {
+  background: #2a2a36;
+  border-color: #7986cb;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+  background: #181820;
+  color: #eceff1;
+  border: 1px solid #454554;
+  border-radius: 4px;
+  padding: 5px 8px;
+}
+
+/* ==========================================================================
+   PROLOGUE SMOKE FADE-IN ANIMATIONS (intro.twee)
+   ========================================================================== */
+@keyframes fadeInSmoke {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.smoke-header {
+  font-size: 1.6em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #ef9a9a;
+  margin-bottom: 14px;
+  animation: fadeInSmoke 0.8s ease forwards;
+}
+
+.smoke-text {
+  opacity: 0;
+  margin-bottom: 12px;
+  color: #cfd8dc;
+  animation: fadeInSmoke 0.9s ease forwards;
+}
+
+.delay-1 { animation-delay: 0.2s; }
+.delay-2 { animation-delay: 0.5s; }
+.delay-3 { animation-delay: 0.8s; }
+.delay-4 { animation-delay: 1.1s; }
+.delay-5 { animation-delay: 1.4s; }
+.delay-6 { animation-delay: 1.7s; }
+.delay-button {
+  opacity: 0;
+  animation: fadeInSmoke 0.8s ease forwards;
+  animation-delay: 2.0s;
+}
+
+/* ==========================================================================
+   COMPACT ENEMY CARDS UI (combat.twee)
+   ========================================================================== */
 .enemy-list {
   display: flex;
   flex-direction: column;
@@ -121,9 +227,18 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
+.enemy-card:has(> a.link-internal) {
+  cursor: pointer;
+}
+
+.enemy-card:has(> a.link-internal):hover {
+  border-color: #78909c;
+  background: rgba(255, 255, 255, 0.065);
+}
+
 .enemy-card.is-targeted {
   border-color: #ffd54f;
-  background: rgba(255, 213, 79, 0.06);
+  background: rgba(255, 213, 79, 0.07);
 }
 
 .enemy-card > a.link-internal {
@@ -240,7 +355,154 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
   color: #90a4ae;
   font-style: italic;
   margin-top: 5px;
-}</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* twine-user-script #1: "disciplines_db.js" */
+}
+
+/* ==========================================================================
+   COMBAT PANELS, LOG & HYBRID PHASE 1 / PHASE 2 UI
+   ========================================================================== */
+.combat-panel {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid #34343e;
+  border-radius: 6px;
+}
+
+.combat-log {
+  background: rgba(16, 16, 22, 0.88);
+  border: 1px solid #2e2e38;
+  border-radius: 6px;
+  max-height: 185px;
+  overflow-y: auto;
+  line-height: 1.42;
+  color: #e0e0e0;
+}
+
+.kp-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.kp-tab-btn {
+  padding: 7px 6px;
+  border-radius: 6px;
+  border: 1px solid #333;
+  background: #181818;
+  color: #bbb;
+  font-weight: bold;
+  font-size: 0.78em;
+  cursor: pointer;
+  text-align: center;
+  user-select: none;
+}
+
+.kp-tab-btn.active-combat {
+  border-color: #ef5350;
+  background: rgba(239, 83, 80, 0.16);
+  color: #ffcdd2;
+}
+
+.kp-tab-btn.active-seduce {
+  border-color: #f06292;
+  background: rgba(240, 98, 146, 0.16);
+  color: #f8bbd0;
+}
+
+.kp-tab-btn.active-control {
+  border-color: #42a5f5;
+  background: rgba(66, 165, 245, 0.16);
+  color: #bbdefb;
+}
+
+.dol-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.dol-slot-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 5px;
+  border: 1px solid #2e2e2e;
+  background: #161616;
+  cursor: pointer;
+  font-size: 0.78em;
+}
+
+.dol-slot-card.is-selected {
+  border-color: #ffb74d;
+  background: rgba(255, 183, 77, 0.12);
+}
+
+.dol-slot-card.is-grabbed {
+  border-left: 3px solid #ef5350;
+}
+
+.dol-slot-card.is-penetrated {
+  border-left: 3px solid #ec407a;
+  background: rgba(236, 64, 122, 0.1);
+}
+
+.dol-tactics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.tactic-red button {
+  width: 100%;
+  border-color: #e53935 !important;
+  background: rgba(229, 57, 53, 0.18) !important;
+  color: #ffcdd2 !important;
+}
+
+.tactic-orange button {
+  width: 100%;
+  border-color: #fb8c00 !important;
+  background: rgba(251, 140, 0, 0.18) !important;
+  color: #ffe0b2 !important;
+}
+
+.tactic-pink button {
+  width: 100%;
+  border-color: #ec407a !important;
+  background: rgba(236, 64, 122, 0.18) !important;
+  color: #f8bbd0 !important;
+}
+
+.tactic-purple button {
+  width: 100%;
+  border-color: #ab47bc !important;
+  background: rgba(171, 71, 188, 0.18) !important;
+  color: #e1bee7 !important;
+}
+
+/* ==========================================================================
+   MOBILE RESPONSIVENESS (Android / Narrow Viewports)
+   ========================================================================== */
+@media (max-width: 600px) {
+  .dol-slot-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .enemy-bars-grid {
+    gap: 5px;
+  }
+  .enemy-bar-label {
+    font-size: 0.66em;
+  }
+  .kp-tab-btn {
+    padding: 6px 4px;
+    font-size: 0.72em;
+  }
+}
+</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* twine-user-script #1: "disciplines_db.js" */
 window.BranchDB = {
   might: {
     id: "might", pillar: "physique",
@@ -1069,7 +1331,9 @@ window.useItem = function(id) {
     sv.health = Math.clamp(sv.health + 25, 0, sv.maxHealth);
     sv.pain = Math.clamp((sv.pain || 0) - 20, 0, 100);
     sv.stats.survival.injuriesTreated += 1;
-    window.gainDisciplineXP("body", 12);
+    if (typeof window.gainPillarXP === "function") {
+      window.gainPillarXP("physique", 12, "grit");
+    }
     window.checkPassives();
     return "You bind your wounds tightly with clean linen. (+25 HP, -20 Pain)";
   }
@@ -1092,7 +1356,9 @@ window.useItem = function(id) {
     sv.mana = Math.clamp(sv.mana + 40, 0, sv.maxMana);
     sv.arousal = Math.clamp(sv.arousal + 15, 0, sv.maxArousal);
     sv.stats.corruption.corruptionLevel += 2;
-    window.gainDisciplineXP("mind", 15);
+    if (typeof window.gainPillarXP === "function") {
+      window.gainPillarXP("mind", 15, "will");
+    }
     window.checkPassives();
     return "The thick crimson liquid burns like fire, flooding your veins with dark mana and heat.";
   }
@@ -1189,7 +1455,6 @@ window.getFirstSkillInDiscipline = window.getFirstSkillInBranch;
 window.getStatByPath = function(path) {
   if (!path) return 0;
   var sv = State.variables;
-  if (path === "corruption.corruptionLevel") return sv.corruption || 0;
   var parts = path.split(".");
   var cur = sv.stats;
   for (var i = 0; i < parts.length; i++) {
@@ -1208,7 +1473,7 @@ window.canUnlockSkill = function(sId) {
   var sk = window.SkillDB[sId];
   if (!sk || window.isSkillUnlocked(sId)) return false;
 
-  if (sk.secretParasite && (State.variables.parasites || 0) < 100 && !window.isSkillUnlocked(sk.parent)) {
+  if (sk.secretParasite && (State.variables.parasiteLoad || 0) < 100 && !window.isSkillUnlocked(sk.parent)) {
     return false;
   }
 
@@ -1566,7 +1831,7 @@ window.awardCombatPillarXP = function(pillar, amount) {
 
 window.calcAttraction = function(enemy) {
   var sv = State.variables;
-  var b = sv.body || { penis: true, vagina: false, breasts: "flat", anus: true };
+  var b = sv.body || { penis: false, vagina: true, breasts: "medium", anus: true };
   var hasBreasts = Boolean(b.breasts && b.breasts !== "flat" && b.breasts !== "none");
   var hasFemTraits = Boolean(b.vagina || hasBreasts || sv.gender === "Female" || sv.gender === "Futanari");
   var hasMascTraits = Boolean(b.penis || sv.gender === "Male" || sv.gender === "Futanari");
@@ -1610,7 +1875,7 @@ window.buildCombatSlots = function() {
   var slots = {};
 
   window.BODY_SLOT_KEYS.forEach(function(k) {
-    var p = parts[k] || { name: k, status: "ok", enabled: (k !== "vagina") };
+    var p = parts[k] || { name: k, status: "ok", enabled: (k !== "penis") };
     slots[k] = {
       key: k,
       name: p.name,
@@ -1709,6 +1974,7 @@ window.buildCombatEnemy = function(enemyId, tier, milestoneLootMult) {
     orientation: "straight",
     trait: "Standard",
     intent: "slaver",
+    tags: ["human"],
     level: 1,
     baseXp: 35,
     zone: "town",
@@ -1737,12 +2003,15 @@ window.buildCombatEnemy = function(enemyId, tier, milestoneLootMult) {
 
   return {
     id: enemyId,
+    rawName: prefix + tpl.name,
     name: prefix + tpl.name,
     desc: tpl.desc,
     gender: tpl.gender,
     orientation: tpl.orientation,
     trait: tpl.trait || "Standard",
     intent: tpl.intent || "predatory",
+    tags: Array.isArray(tpl.tags) ? tpl.tags.slice() : ["human"],
+    preferredSlots: Array.isArray(tpl.preferredSlots) ? tpl.preferredSlots.slice() : null,
     packSize: tpl.packSize || 1,
     attraction: att,
     isBoss: !!tpl.isBoss,
@@ -1765,7 +2034,7 @@ window.buildCombatEnemy = function(enemyId, tier, milestoneLootMult) {
   };
 };
 
-/* Підтримує 1 ворога ("drunk_patron") або масив до 3 ворогів (["drunk_patron", "cutthroat", "rogue_huntress"]) */
+/* Supports 1 enemy ("drunk_patron") or array up to 3 enemies (["drunk_patron", "cutthroat"]) */
 window.startEncounter = function(enemyIds, returnPassage, inTown, zoneOverride) {
   var sv = State.variables;
   window.ensureCombatStats();
@@ -1789,9 +2058,20 @@ window.startEncounter = function(enemyIds, returnPassage, inTown, zoneOverride) 
   var milestoneLootMult = 1 + (milestoneTier * 0.10);
 
   var enemies = [];
+  var nameCounts = {};
   for (var i = 0; i < idList.length; i++) {
-    enemies.push(window.buildCombatEnemy(idList[i], tier, milestoneLootMult));
+    var built = window.buildCombatEnemy(idList[i], tier, milestoneLootMult);
+    nameCounts[built.rawName] = (nameCounts[built.rawName] || 0) + 1;
+    enemies.push(built);
   }
+
+  var seenNames = {};
+  enemies.forEach(function(en) {
+    if (nameCounts[en.rawName] > 1) {
+      seenNames[en.rawName] = (seenNames[en.rawName] || 0) + 1;
+      en.name = en.rawName + " #" + seenNames[en.rawName];
+    }
+  });
 
   var primary = enemies[0];
   var canQuickDispatch = (enemies.length === 1) && !primary.isBoss && ((heroLv - primary.level) >= 3);
@@ -1901,7 +2181,6 @@ window.resolveHardcoreDefeat = function(c, log, forcedDeath) {
     return;
   }
 
-  /* Determine dominant captor intent */
   var activeFoes = c.enemies.filter(function(foe) { return foe.hp > 0; });
   var mainFoe = activeFoes[0] || c.enemy;
   var intent = mainFoe ? (mainFoe.intent || "predatory") : "predatory";
@@ -1920,7 +2199,6 @@ window.resolveHardcoreDefeat = function(c, log, forcedDeath) {
     c.outcome = "enslaved";
     c.outcomeText = "Broken and helpless, heavy iron shackles and a cold slave collar are locked around your neck by " + mainFoe.name + ". All " + stolenAll + " coins and your dignity are stripped away as you are dragged into captivity.";
   } else if (intent === "lethal") {
-    /* Survived with >0 HP against monsters/corrupted, left infected & scarred */
     sv.parasiteLoad = Math.clamp((sv.parasiteLoad || 0) + 35, 0, 100);
     sv.worldFleshCorruption = Math.clamp((sv.worldFleshCorruption || 5) + 4, 0, 100);
     sv.stats.trauma.scarsAcquired += 1;
@@ -1964,12 +2242,21 @@ window.processCombatTurn = function(command, extraArg) {
   var influence = window.getCombatStat("influence");
   var will = window.getCombatStat("will");
 
-  var heroLv = (typeof window.getHeroLevel === "function") ? window.getHeroLevel() : 1;
   var milestoneTier = (typeof window.getHeroMilestoneTier === "function") ? window.getHeroMilestoneTier() : 0;
 
   var dmgReduce = Math.floor(grit / 3) + milestoneTier;
-  var willArousalResist = Math.floor(will / 3) + milestoneTier;
+  var passives = Array.isArray(sv.passives) ? sv.passives : [];
+  for (var pkIdx = 0; pkIdx < passives.length; pkIdx++) {
+    var pk = window.PerkDB && window.PerkDB[passives[pkIdx]];
+    if (pk && pk.stats && pk.stats.damageReduce) dmgReduce += pk.stats.damageReduce;
+  }
+  var unlocked = Array.isArray(sv.unlockedSkills) ? sv.unlockedSkills : [];
+  for (var skIdx = 0; skIdx < unlocked.length; skIdx++) {
+    var sk = window.SkillDB && window.SkillDB[unlocked[skIdx]];
+    if (sk && sk.stats && sk.stats.damageReduce) dmgReduce += sk.stats.damageReduce;
+  }
 
+  var willArousalResist = Math.floor(will / 3) + milestoneTier;
   var isExhausted = (sv.stamina <= 0);
   var isMindBroken = (sv.mana <= 0);
 
@@ -2114,7 +2401,8 @@ window.processCombatTurn = function(command, extraArg) {
     else if (command === "dawn_smite") {
       if (sv.mana >= 15) {
         sv.mana = Math.max(0, sv.mana - 15);
-        var vsEvil = (e.id === "orc_scout" || e.id === "corrupted_knight") ? 14 : 0;
+        var hasEvilTag = Array.isArray(e.tags) && (e.tags.includes("orc") || e.tags.includes("flesh") || e.tags.includes("corrupted"));
+        var vsEvil = (hasEvilTag || e.id === "orc_scout" || e.id === "corrupted_knight") ? 14 : 0;
         var sDmg = Math.max(9, might + will + 6 + vsEvil);
         e.hp = Math.max(0, e.hp - sDmg);
         e.guard = Math.max(0, e.guard - 25);
@@ -2166,7 +2454,7 @@ window.processCombatTurn = function(command, extraArg) {
       c.submissiveActs += 1;
       sv.lewdness = Math.clamp(sv.lewdness + 2, 0, 100);
       window.awardCombatPillarXP("mind", 4);
-      log.push("⛓️ You lower your guard and step straight into " + e.name + "'s reach, shifting the fight into a 8-slot Clinch!");
+      log.push("⛓️ You lower your guard and step straight into " + e.name + "'s reach, shifting the fight into an 8-slot Clinch!");
     }
   }
   /* ---------------------------------------------------------------------
@@ -2180,7 +2468,6 @@ window.processCombatTurn = function(command, extraArg) {
       ? c.enemies[holderIdx]
       : e;
 
-    /* Count held control limbs (left_arm, right_arm, legs) */
     var heldLimbs = 0;
     if (c.slots.left_arm.grabbedBy !== null) heldLimbs++;
     if (c.slots.right_arm.grabbedBy !== null) heldLimbs++;
@@ -2240,7 +2527,6 @@ window.processCombatTurn = function(command, extraArg) {
             log.push("🔴 [" + slot.name + "] You strain fiercely against " + holder.name + "'s hold, but remain pinned!");
           }
         } else {
-          /* Free body part strikes/bites/kicks current target */
           var rDmg = Math.max(4, might + 2 + Math.floor(Math.random() * 5) - painPenalty);
           e.hp = Math.max(0, e.hp - rDmg);
           e.anger = Math.clamp(e.anger + 12, 0, 100);
@@ -2262,7 +2548,6 @@ window.processCombatTurn = function(command, extraArg) {
       window.awardCombatPillarXP("physique", 2);
 
       if ((slot.key === "left_arm" || slot.key === "right_arm") && slot.grabbedBy === null) {
-        /* Free hand can fix displaced clothes */
         var canFixLower = (c.slots.penis.state !== "penetrated" && c.slots.vagina.state !== "penetrated" && c.slots.anus.state !== "penetrated");
         if (sv.clothes.under === "displaced" && canFixLower) {
           sv.clothes.under = "dressed";
@@ -2416,7 +2701,6 @@ window.processCombatTurn = function(command, extraArg) {
         continue;
       }
 
-      /* Decide between Lethal Strike vs Clinch Grapple */
       var wantsGrapple = (aiFoe.intent !== "lethal" || aiFoe.arousal >= 35) &&
                          (isExhausted || sv.arousal >= 55 || aiFoe.arousal >= 30 || (aiFoe.anger < 65 && aiFoe.attraction > 0));
 
@@ -2425,7 +2709,6 @@ window.processCombatTurn = function(command, extraArg) {
         window.enterClinchPhase(c, aiIdx, entryLimb);
         log.push("⛓️ " + aiFoe.name + " lunges inside your guard, seizing your " + c.slots[entryLimb].name.toLowerCase() + " and dragging you into a Clinch!");
       } else {
-        /* Non-lethal restraint blow if player HP < 25% and enemy is predatory/slaver */
         var nonLethalCap = (aiFoe.intent !== "lethal" && sv.health <= Math.round(sv.maxHealth * 0.25));
         var rDmg = Math.max(1, Math.round((8 + Math.floor(Math.random() * 6)) * aiFoe.roughness * (aiFoe.dmgMult || 1)) - dmgReduce);
         if (nonLethalCap) {
@@ -2447,12 +2730,15 @@ window.processCombatTurn = function(command, extraArg) {
     }
     /* --- PHASE 2 AI (8-SLOT GROUP CLINCH) --- */
     else {
-      /* Enraged lethal enemy may still strike harshly */
       if (aiFoe.intent === "lethal" && aiFoe.anger >= 75 && Math.random() < 0.45) {
         var cRaw = Math.round((7 + Math.floor(Math.random() * 5)) * aiFoe.roughness * (aiFoe.dmgMult || 1));
         var cFinal = Math.max(1, cRaw - dmgReduce);
         sv.health = Math.max(0, sv.health - cFinal);
         sv.pain = Math.clamp(sv.pain + 10, 0, 100);
+        if (window.hasSkill("lst_t2_maso")) {
+          sv.stamina = Math.clamp(sv.stamina + 6, 0, sv.maxStamina);
+          sv.arousal = Math.clamp(sv.arousal + 10, 0, sv.maxArousal);
+        }
         log.push("⚔️ Enraged, " + aiFoe.name + " batters you brutally (-" + cFinal + " HP, +Pain)!");
         continue;
       }
@@ -2493,16 +2779,25 @@ window.processCombatTurn = function(command, extraArg) {
 
       /* Priority 3: Engage Vulnerable Slots (chest, mouth, penis, vagina, anus) */
       var targetSlot = null;
-      /* Check if this enemy already holds a vulnerable slot */
-      ["penis", "vagina", "anus", "mouth", "chest"].forEach(function(vk) {
+      var slotOrder = ["vagina", "penis", "anus", "chest", "mouth"];
+      if (Array.isArray(aiFoe.preferredSlots)) {
+        var mapped = aiFoe.preferredSlots.map(function(pk) {
+          if (pk === "breasts") return "chest";
+          if (pk === "anal") return "anus";
+          return pk;
+        }).filter(function(pk) { return slotOrder.includes(pk); });
+        slotOrder.forEach(function(sk) { if (!mapped.includes(sk)) mapped.push(sk); });
+        slotOrder = mapped;
+      }
+
+      slotOrder.forEach(function(vk) {
         if (!targetSlot && c.slots[vk] && c.slots[vk].enabled && c.slots[vk].grabbedBy === aiIdx) {
           targetSlot = c.slots[vk];
         }
       });
 
-      /* Otherwise claim a free vulnerable slot if under 2-slot cap */
       if (!targetSlot && occupiedCount < 2) {
-        var candidates = ["vagina", "penis", "anus", "chest", "mouth"].filter(function(vk) {
+        var candidates = slotOrder.filter(function(vk) {
           var s = c.slots[vk];
           if (!s || !s.enabled || s.grabbedBy !== null) return false;
           if (window.isSlotCoveredByClothes(vk)) return false;
@@ -2531,7 +2826,6 @@ window.processCombatTurn = function(command, extraArg) {
           targetSlot.state = "groped";
           log.push("🤲 " + aiFoe.name + " kneads and teases your bare chest (+" + baseRise + "% Arousal, +" + eLust + "% Enemy Lust).");
         } else {
-          /* Penis, Vagina, or Anus */
           if (targetSlot.state !== "penetrated" && aiFoe.arousal >= 35 && !targetSlot.shielded) {
             targetSlot.state = "penetrated";
             var entryPain = (aiFoe.gender !== "female" && targetSlot.key !== "penis") ? Math.round(9 * aiFoe.roughness) : 0;
@@ -2551,7 +2845,6 @@ window.processCombatTurn = function(command, extraArg) {
           }
         }
       } else {
-        /* Fallback pressure if all slots are occupied */
         var crowdArousal = Math.max(2, 6 - willArousalResist);
         sv.arousal = Math.clamp(sv.arousal + crowdArousal, 0, sv.maxArousal);
         log.push("👥 " + aiFoe.name + " presses in close, keeping you surrounded (+" + crowdArousal + "% Arousal).");
@@ -2586,14 +2879,12 @@ window.processCombatTurn = function(command, extraArg) {
     }
   }
 
-  /* 1) Lethal Death Check */
   if (sv.health <= 0) {
     window.clearAllClinchSlots(c);
     window.resolveHardcoreDefeat(c, log, true);
     return;
   }
 
-  /* 2) Clinch / Exhaustion Surrender Check (Stamina & Will depleted, or Stamina 0 + Pain >= 85) */
   if ((sv.stamina <= 0 && sv.mana <= 0) || (sv.stamina <= 0 && sv.pain >= 85)) {
     window.clearAllClinchSlots(c);
     window.resolveHardcoreDefeat(c, log, false);
@@ -2633,10 +2924,12 @@ window.craftRecipe = function(recipeId) {
   if (rec.statKey && sv.stats.craft[rec.statKey] !== undefined) {
     sv.stats.craft[rec.statKey] += 1;
   }
-  if (rec.xp) {
+  if (rec.xp && typeof window.gainPillarXP === "function") {
     var xpKeys = Object.keys(rec.xp);
     for (var j = 0; j < xpKeys.length; j++) {
-      window.gainDisciplineXP(xpKeys[j], rec.xp[xpKeys[j]]);
+      var tag = xpKeys[j];
+      var pillar = (tag === "craft" || tag === "mind") ? "mind" : "physique";
+      window.gainPillarXP(pillar, rec.xp[tag], tag);
     }
   }
 
@@ -2708,49 +3001,97 @@ window.useItem = function(id) {
 
 /* Extend combat engine for Spring-Traps and Gear bonuses */
 var _origProcessCombatTurn = window.processCombatTurn;
-window.processCombatTurn = function(command) {
+window.processCombatTurn = function(command, extraArg) {
   var sv = State.variables;
   if (!sv.gear) sv.gear = { weapon: null, armor: null };
   var c = sv.combat;
   if (!c || c.outcome) return;
 
+  if (typeof window.syncCombatTarget === "function") {
+    window.syncCombatTarget(c);
+  }
+
   if (command === "deploy_trap" && c.range === "distant" && (sv.inventory["spring_trap"] || 0) > 0) {
     sv.inventory["spring_trap"] -= 1;
-    var agi = window.getStat("agility");
-    var trapDmg = 14 + (agi * 2);
+    var grace = (typeof window.getCombatStat === "function") ? window.getCombatStat("grace") : 1;
+    var trapDmg = 14 + (grace * 3);
     var guardBreak = window.hasSkill("crf_t2_ambush") ? 60 : 30;
-    c.enemy.hp = Math.max(0, c.enemy.hp - trapDmg);
-    c.enemy.guard = Math.max(0, c.enemy.guard - guardBreak);
-    c.enemy.staggered = 1;
+    var target = c.enemy;
+
+    target.hp = Math.max(0, target.hp - trapDmg);
+    target.guard = Math.max(0, target.guard - guardBreak);
+    target.staggered = 1;
     sv.stats.survival.trapsSet += 1;
-    window.gainDisciplineXP("craft", 14);
-    window.gainDisciplineXP("survival", 16);
-    c.log = ["🪤 SNAP! " + c.enemy.name + " steps straight into your spring-trap (-" + trapDmg + " HP, -" + guardBreak + " Guard, Staggered)!"];
-    if (c.enemy.hp <= 0) {
-      c.outcome = "victory";
-      c.outcomeText = c.enemy.name + " collapses in the bloodied jaws of your trap!";
-      sv.stats.combat.combatsWon += 1;
+
+    if (typeof window.gainPillarXP === "function") {
+      window.gainPillarXP("mind", 8, "craft");
+      window.gainPillarXP("physique", 6, "grace");
     }
+
+    var trapLog = ["🪤 SNAP! " + target.name + " steps straight into your spring-trap (-" + trapDmg + " HP, -" + guardBreak + " Guard, Staggered)!"];
+
+    if (target.hp <= 0 && !target._countedDefeat) {
+      target._countedDefeat = true;
+      sv.money = (sv.money || 0) + target.lootCoins;
+      sv.stats.combat.kills += 1;
+      if (typeof window.releaseEnemySlots === "function") {
+        window.releaseEnemySlots(c, c.targetIndex);
+      }
+      trapLog.push("💀 " + target.name + " collapses in the bloodied jaws of your trap!");
+    }
+
+    var remaining = Array.isArray(c.enemies)
+      ? c.enemies.filter(function(foe) { return !(typeof window.isEnemyDefeated === "function" ? window.isEnemyDefeated(foe) : foe.hp <= 0); })
+      : (target.hp > 0 ? [target] : []);
+
+    if (remaining.length === 0) {
+      sv.stats.combat.combatsWon += 1;
+      if (sv.regionThreat && sv.regionThreat[c.zone] !== undefined) {
+        sv.regionThreat[c.zone] = Math.clamp(sv.regionThreat[c.zone] + 4, 0, 100);
+      }
+      c.outcome = "victory";
+      c.outcomeText = "Your spring-trap finishes off the last threat!";
+    } else if (typeof window.syncCombatTarget === "function") {
+      window.syncCombatTarget(c);
+    }
+
+    c.turn += 1;
+    c.log = trapLog;
     return;
   }
 
-  var prevHp = c.enemy.hp;
+  var struckEnemy = c.enemy;
+  var prevHp = struckEnemy ? struckEnemy.hp : 0;
   var prevPlayerHp = sv.health;
-  _origProcessCombatTurn(command);
+  _origProcessCombatTurn(command, extraArg);
 
   /* Apply Forged Scrap Shiv (+4 melee damage) */
-  if (sv.gear.weapon === "iron_shiv" && (command === "heavy_strike" || command === "feint_jab") && c.enemy.hp < prevHp) {
-    c.enemy.hp = Math.max(0, c.enemy.hp - 4);
+  if (sv.gear.weapon === "iron_shiv" && (command === "heavy_strike" || command === "feint_jab") && struckEnemy && struckEnemy.hp < prevHp) {
+    struckEnemy.hp = Math.max(0, struckEnemy.hp - 4);
     c.log.push("🗡️ Your Forged Scrap Shiv bites deeper (-4 bonus HP).");
-    if (c.enemy.hp <= 0 && !c.outcome) {
-      c.outcome = "victory";
-      c.outcomeText = "Your blade finishes off " + c.enemy.name + ", forcing them to collapse!";
+
+    if (struckEnemy.hp <= 0 && !struckEnemy._countedDefeat) {
+      struckEnemy._countedDefeat = true;
+      sv.money = (sv.money || 0) + struckEnemy.lootCoins;
+      sv.stats.combat.kills += 1;
+      c.log.push("💀 " + struckEnemy.name + " collapses from the deep blade wound!");
+    }
+
+    var stillAlive = Array.isArray(c.enemies)
+      ? c.enemies.filter(function(foe) { return !(typeof window.isEnemyDefeated === "function" ? window.isEnemyDefeated(foe) : foe.hp <= 0); })
+      : (struckEnemy.hp > 0 ? [struckEnemy] : []);
+
+    if (stillAlive.length === 0 && !c.outcome) {
       sv.stats.combat.combatsWon += 1;
+      c.outcome = "victory";
+      c.outcomeText = "Your blade finishes off " + struckEnemy.name + ", forcing the last foe to collapse!";
+    } else if (typeof window.syncCombatTarget === "function") {
+      window.syncCombatTarget(c);
     }
   }
 
   /* Apply Scrap-Plated Jerkin (+2 damage reduction) */
-  if (sv.gear.armor === "scrap_jerkin" && sv.health < prevPlayerHp) {
+  if (sv.gear.armor === "scrap_jerkin" && sv.health < prevPlayerHp && sv.health > 0) {
     var mitigated = Math.min(2, prevPlayerHp - sv.health);
     sv.health = Math.min(sv.maxHealth, sv.health + mitigated);
     c.log.push("🛡️ Your Scrap-Plated Jerkin deflects " + mitigated + " physical damage.");
@@ -3546,6 +3887,14 @@ window.processCombatTurn = function(command) {
               &lt;&lt;/button&gt;&gt;
             &lt;&lt;/if&gt;&gt;
 
+            &lt;&lt;if $inventory &amp;&amp; ($inventory[&quot;spring_trap&quot;] || 0) &gt; 0&gt;&gt;
+              &lt;&lt;button `&quot;🪤 Deploy Spring-Trap (&quot; + $inventory[&quot;spring_trap&quot;] + &quot;)&quot;`&gt;&gt;
+                &lt;&lt;advanceTime 1&gt;&gt;
+                &lt;&lt;run window.processCombatTurn(&quot;deploy_trap&quot;)&gt;&gt;
+                &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
+              &lt;&lt;/button&gt;&gt;
+            &lt;&lt;/if&gt;&gt;
+
           &lt;&lt;elseif _c.phase1Tab is &quot;seduce&quot;&gt;&gt;
             &lt;&lt;if $clothes &amp;&amp; ($clothes.upper is &quot;dressed&quot; || $clothes.lower is &quot;dressed&quot; || $clothes.under is &quot;dressed&quot;)&gt;&gt;
               &lt;&lt;button &quot;👁️ Flash Skin&quot;&gt;&gt;
@@ -3750,9 +4099,11 @@ One thing was certain — you could never return to the village you once called 
 /* Fallback defaults if variables are empty */
 &lt;&lt;set $playerName = $playerName || &quot;Traveler&quot;&gt;&gt;
 &lt;&lt;set $age = $age || 20&gt;&gt;
-&lt;&lt;set $gender = $gender || &quot;Male&quot;&gt;&gt;
+&lt;&lt;set $gender = $gender || &quot;Female&quot;&gt;&gt;
 &lt;&lt;if !$body&gt;&gt;
   &lt;&lt;run window.applyGenderAnatomy($gender)&gt;&gt;
+&lt;&lt;else&gt;&gt;
+  &lt;&lt;run window.ensureBodyParts()&gt;&gt;
 &lt;&lt;/if&gt;&gt;
 
 &lt;h1&gt;Character Creation&lt;/h1&gt;
@@ -3767,9 +4118,9 @@ One thing was certain — you could never return to the village you once called 
 
   &lt;b&gt;Gender Identity:&lt;/b&gt;&lt;br&gt;
   &lt;&lt;listbox &quot;$gender&quot;&gt;&gt;
-    &lt;&lt;option &quot;Male&quot;&gt;&gt;
     &lt;&lt;option &quot;Female&quot;&gt;&gt;
-    &lt;&lt;option &quot;Other&quot;&gt;&gt;
+    &lt;&lt;option &quot;Futanari&quot;&gt;&gt;
+    &lt;&lt;option &quot;Male&quot;&gt;&gt;
   &lt;&lt;/listbox&gt;&gt;
   &lt;span style=&quot;margin-left: 8px;&quot;&gt;
     &lt;&lt;link &quot;[Apply Default Anatomy for Gender]&quot;&gt;&gt;
@@ -3780,7 +4131,7 @@ One thing was certain — you could never return to the village you once called 
 &lt;/fieldset&gt;
 
 &lt;fieldset&gt;
-  &lt;legend&gt;&lt;b&gt;Anatomy &amp; Physical Traits (Affects NPC Attraction &amp; Combat)&lt;/b&gt;&lt;/legend&gt;
+  &lt;legend&gt;&lt;b&gt;Anatomy &amp; Physical Traits (Affects NPC Attraction &amp; 8-Slot Clinch)&lt;/b&gt;&lt;/legend&gt;
   &lt;label&gt;&lt;&lt;checkbox &quot;$body.penis&quot; false true autocheck&gt;&gt; Has Penis&lt;/label&gt; &amp;nbsp;|&amp;nbsp;
   &lt;label&gt;&lt;&lt;checkbox &quot;$body.vagina&quot; false true autocheck&gt;&gt; Has Vagina&lt;/label&gt;&lt;br&gt;&lt;br&gt;
 
@@ -3814,6 +4165,7 @@ One thing was certain — you could never return to the village you once called 
   &lt;&lt;if $playerName.trim() is &quot;&quot;&gt;&gt;
     &lt;&lt;set $playerName = &quot;Traveler&quot;&gt;&gt;
   &lt;&lt;/if&gt;&gt;
+  &lt;&lt;run window.ensureBodyParts()&gt;&gt;
   &lt;&lt;goto &quot;Town_Square&quot;&gt;&gt;
 &lt;&lt;/button&gt;&gt;
 &lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="8" name="Market_Stall" tags="" position="650,450" size="100,100">&lt;&lt;nobr&gt;&gt;
@@ -3921,7 +4273,7 @@ A canvas-covered wooden stall stacked with dried provisions, stoppered flasks, a
 
 &lt;hr style=&quot;border-color: #333; margin: 12px 0;&quot;&gt;
 • &lt;&lt;link &quot;[Grace 7] Attempt to palm a Bread Loaf while Garrick turns away&quot;&gt;&gt;
-    &lt;&lt;if window.rollCheck(&quot;grace&quot;, 7)&gt;&gt;
+    &lt;&lt;if window.rollCheck(&quot;physique&quot;, &quot;grace&quot;, 7).success&gt;&gt;
       &lt;&lt;run window.addItem(&quot;bread&quot;, 1)&gt;&gt;
       &lt;&lt;set $stats.crime.pocketsPicked += 1&gt;&gt;
       &lt;&lt;set $stats.crime.stolenValue += 5&gt;&gt;
@@ -3966,7 +4318,7 @@ A grizzled town guard in a dented chain shirt leans on his halberd near the ston
   &lt;&lt;/link&gt;&gt;&lt;br&gt;
 
 • &lt;&lt;link &quot;[Influence 6] Persuade him to share patrol schedules&quot;&gt;&gt;
-    &lt;&lt;if window.rollCheck(&quot;influence&quot;, 6)&gt;&gt;
+    &lt;&lt;if window.rollCheck(&quot;mind&quot;, &quot;influence&quot;, 6).success&gt;&gt;
       &lt;&lt;set $stats.social.persuasions += 1&gt;&gt;
       &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 5)&gt;&gt;
       &lt;&lt;set _marekReply = &#39;Marek lowers his voice. &quot;The eastern gate watch changes at 23:00. Fifteen minutes where nobody\&#39;s looking.&quot;&#39;&gt;&gt;
@@ -3977,7 +4329,7 @@ A grizzled town guard in a dented chain shirt leans on his halberd near the ston
   &lt;&lt;/link&gt;&gt;&lt;br&gt;
 
 • &lt;&lt;link &quot;[Might 7] Intimidate him into backing down&quot;&gt;&gt;
-    &lt;&lt;if window.rollCheck(&quot;might&quot;, 7)&gt;&gt;
+    &lt;&lt;if window.rollCheck(&quot;physique&quot;, &quot;might&quot;, 7).success&gt;&gt;
       &lt;&lt;set $stats.social.intimidations += 1&gt;&gt;
       &lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 5)&gt;&gt;
       &lt;&lt;set _marekReply = &quot;You step close, letting him see the cold killer&#39;s focus in your eyes. Marek swallows hard and steps aside.&quot;&gt;&gt;
@@ -4554,11 +4906,7 @@ A low hearth crackles against the far wall, filling the room with the smell of r
 
 • &lt;&lt;link &quot;Buy a Hot Meal &amp; Water at the Counter — 6 coins (15 min)&quot;&gt;&gt;
     &lt;&lt;if $money &gt;= 6&gt;&gt;
-      &lt;&lt;set $money -= 6&gt;&gt;
-      &lt;&lt;set $hunger = Math.clamp($hunger + 55, 0, 100)&gt;&gt;
-      &lt;&lt;set $thirst = Math.clamp($thirst + 50, 0, 100)&gt;&gt;
-      &lt;&lt;set $bladder = Math.clamp($bladder + 20, 0, 100)&gt;&gt;
-      &lt;&lt;set $stamina = Math.clamp($stamina + 15, 0, $maxStamina)&gt;&gt;
+      &lt;&lt;set $money -= 6&gt;&gt; &lt;&lt;set$hunger = Math.clamp($hunger + 55, 0, 100)&gt;&gt; &lt;&lt;set$thirst = Math.clamp($thirst + 50, 0, 100)&gt;&gt; &lt;&lt;set$bladder = Math.clamp($bladder + 20, 0, 100)&gt;&gt; &lt;&lt;set$stamina = Math.clamp($stamina + 15, 0,$maxStamina)&gt;&gt;
       &lt;&lt;set $stats.social.itemsBought += 1&gt;&gt;
       &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 2)&gt;&gt;
       &lt;&lt;advanceTime 15&gt;&gt;
@@ -4616,9 +4964,8 @@ Marta leans her elbows on the counter, sizing you up with sharp, tired eyes.
     &lt;&lt;if $hasInnRoom&gt;&gt;
       &lt;&lt;set _martaReply = &#39;&quot;You already have the key to Room 3 until tomorrow morning.&quot;&#39;&gt;&gt;
     &lt;&lt;elseif $money &gt;= 15&gt;&gt;
-      &lt;&lt;set $money -= 15&gt;&gt;
-      &lt;&lt;set $hasInnRoom = true&gt;&gt;
-      &lt;&lt;set $innRoomPaidDay = $gameDay&gt;&gt;
+      &lt;&lt;set $money -= 15&gt;&gt; &lt;&lt;set$hasInnRoom = true&gt;&gt;
+      &lt;&lt;set $innRoomPaidDay =$gameDay&gt;&gt;
       &lt;&lt;set $stats.social.itemsBought += 1&gt;&gt;
       &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 2)&gt;&gt;
       &lt;&lt;run window.checkPassives()&gt;&gt;
@@ -4631,13 +4978,11 @@ Marta leans her elbows on the counter, sizing you up with sharp, tired eyes.
 
 • &lt;&lt;if !$hasInnRoom&gt;&gt;
     &lt;&lt;link &quot;[Influence 7] Haggle for a cheaper room (10 coins)&quot;&gt;&gt;
-      &lt;&lt;if window.rollCheck(&quot;influence&quot;, 7)&gt;&gt;
+      &lt;&lt;if window.rollCheck(&quot;mind&quot;, &quot;influence&quot;, 7).success&gt;&gt;
         &lt;&lt;if $money &gt;= 10&gt;&gt;
-          &lt;&lt;set $money -= 10&gt;&gt;
-          &lt;&lt;set $hasInnRoom = true&gt;&gt;
-          &lt;&lt;set $innRoomPaidDay = $gameDay&gt;&gt;
-          &lt;&lt;set $stats.social.successfulHaggles += 1&gt;&gt;
-          &lt;&lt;set $stats.social.persuasions += 1&gt;&gt;
+          &lt;&lt;set $money -= 10&gt;&gt; &lt;&lt;set$hasInnRoom = true&gt;&gt;
+          &lt;&lt;set $innRoomPaidDay =$gameDay&gt;&gt;
+          &lt;&lt;set $stats.social.successfulHaggles += 1&gt;&gt; &lt;&lt;set$stats.social.persuasions += 1&gt;&gt;
           &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 5)&gt;&gt;
           &lt;&lt;set _martaReply = &#39;Marta sighs and waves a hand. &quot;Fine, ten coins. Don\&#39;t tell the other lodgers.&quot;&#39;&gt;&gt;
         &lt;&lt;else&gt;&gt;
@@ -4694,8 +5039,7 @@ A small, drafty chamber with a straw-stuffed mattress, a shuttered window, and a
 
 • &lt;&lt;if $arousal &gt;= 30&gt;&gt;
     &lt;&lt;link &quot;Relieve your pent-up arousal privately (15 min)&quot;&gt;&gt;
-      &lt;&lt;set $arousal = 0&gt;&gt;
-      &lt;&lt;set $stats.adult.orgasmCount += 1&gt;&gt;
+      &lt;&lt;set $arousal = 0&gt;&gt; &lt;&lt;set$stats.adult.orgasmCount += 1&gt;&gt;
       &lt;&lt;set $lewdness = Math.clamp($lewdness + 2, 0, 100)&gt;&gt;
       &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 4)&gt;&gt;
       &lt;&lt;advanceTime 15&gt;&gt;
@@ -4722,8 +5066,8 @@ A small, drafty chamber with a straw-stuffed mattress, a shuttered window, and a
 
 &lt;div style=&quot;margin-bottom: 10px; padding: 8px; border: 1px solid #37474f; border-radius: 6px; font-size: 0.85em;&quot;&gt;
   &lt;b&gt;Equipped Gear:&lt;/b&gt;
-  Weapon: &lt;span style=&quot;color: #90caf9;&quot;&gt;&lt;&lt;= ($gear &amp;&amp; $gear.weapon &amp;&amp; window.ItemDB[$gear.weapon] ? window.ItemDB[$gear.weapon].name : &quot;None&quot;)&gt;&gt;&lt;/span&gt; |
-  Armor: &lt;span style=&quot;color: #90caf9;&quot;&gt;&lt;&lt;= ($gear &amp;&amp; $gear.armor &amp;&amp; window.ItemDB[$gear.armor] ? window.ItemDB[$gear.armor].name : &quot;None&quot;)&gt;&gt;&lt;/span&gt;
+  Weapon: &lt;span style=&quot;color: #90caf9;&quot;&gt;&lt;&lt;= ($gear &amp;&amp;$gear.weapon &amp;&amp; window.ItemDB[$gear.weapon] ? window.ItemDB[$gear.weapon].name : &quot;None&quot;)&gt;&gt;&lt;/span&gt; |
+  Armor: &lt;span style=&quot;color: #90caf9;&quot;&gt;&lt;&lt;= ($gear &amp;&amp;$gear.armor &amp;&amp; window.ItemDB[$gear.armor] ? window.ItemDB[$gear.armor].name : &quot;None&quot;)&gt;&gt;&lt;/span&gt;
 &lt;/div&gt;
 
 &lt;&lt;set _recKeys = Object.keys(window.RecipeDB)&gt;&gt;
@@ -4927,7 +5271,11 @@ Gnarled pines and thick undergrowth press against the weathered boundary stones 
 • &lt;&lt;link &quot;⚔️ Track Prey &amp; Patrol the Dark Brush (15 min — Combat)&quot;&gt;&gt;
     &lt;&lt;set _forestMsg = &quot;&quot;&gt;&gt;
     &lt;&lt;advanceTime 15&gt;&gt;
-    &lt;&lt;set _fEnemy = ($dayPhase is &quot;Night&quot;) ? &quot;orc_scout&quot; : &quot;rogue_huntress&quot;&gt;&gt;
+    &lt;&lt;if $dayPhase is &quot;Night&quot;&gt;&gt;
+      &lt;&lt;set _fEnemy = &quot;orc_scout&quot;&gt;&gt;
+    &lt;&lt;else&gt;&gt;
+      &lt;&lt;set _fEnemy = (Math.random() &lt; 0.45) ? &quot;goblin_pack&quot; : &quot;rogue_huntress&quot;&gt;&gt;
+    &lt;&lt;/if&gt;&gt;
     &lt;&lt;run window.startEncounter(_fEnemy, &quot;Forest_Edge&quot;, false)&gt;&gt;
     &lt;&lt;goto &quot;Combat_Encounter&quot;&gt;&gt;
   &lt;&lt;/link&gt;&gt;&lt;br&gt;
