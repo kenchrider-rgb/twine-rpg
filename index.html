@@ -358,7 +358,7 @@ select {
 }
 
 /* ==========================================================================
-   COMBAT PANELS, LOG & HYBRID PHASE 1 / PHASE 2 UI
+   COMBAT PANELS, LOG & PHASE 1 KP TABS
    ========================================================================== */
 .combat-panel {
   background: rgba(255, 255, 255, 0.035);
@@ -370,7 +370,7 @@ select {
   background: rgba(16, 16, 22, 0.88);
   border: 1px solid #2e2e38;
   border-radius: 6px;
-  max-height: 185px;
+  max-height: 175px;
   overflow-y: auto;
   line-height: 1.42;
   color: #e0e0e0;
@@ -414,82 +414,121 @@ select {
   color: #bbdefb;
 }
 
-.dol-slot-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+/* ==========================================================================
+   PHASE 2: DEGREES OF LEWDITY (DoL) INLINE ACCORDION BODY-PART MENU
+   ========================================================================== */
+.dol-part-list {
+  display: flex;
+  flex-direction: column;
   gap: 5px;
-  margin-bottom: 8px;
 }
 
-.dol-slot-card {
+.dol-part-item {
+  border: 1px solid #2e2e38;
+  border-left: 3px solid #66bb6a;
+  border-radius: 5px;
+  background: #15151b;
+  overflow: hidden;
+}
+
+.dol-part-item.is-grabbed {
+  border-left-color: #ef5350;
+}
+
+.dol-part-item.is-penetrated {
+  border-left-color: #ec407a;
+  background: rgba(236, 64, 122, 0.06);
+}
+
+.dol-part-item.is-open {
+  border-color: #5c6bc0;
+}
+
+.dol-part-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 6px 8px;
-  border-radius: 5px;
-  border: 1px solid #2e2e2e;
-  background: #161616;
+  padding: 7px 9px;
+  font-size: 0.8em;
   cursor: pointer;
-  font-size: 0.78em;
+  user-select: none;
+  background: rgba(255, 255, 255, 0.02);
 }
 
-.dol-slot-card.is-selected {
-  border-color: #ffb74d;
-  background: rgba(255, 183, 77, 0.12);
+.dol-part-header:hover {
+  background: rgba(255, 255, 255, 0.05);
 }
 
-.dol-slot-card.is-grabbed {
-  border-left: 3px solid #ef5350;
+.dol-arrow {
+  display: inline-block;
+  margin-right: 5px;
+  color: #90a4ae;
+  transition: transform 0.15s ease;
 }
 
-.dol-slot-card.is-penetrated {
-  border-left: 3px solid #ec407a;
-  background: rgba(236, 64, 122, 0.1);
+.dol-part-item.is-open .dol-arrow {
+  transform: rotate(90deg);
+  color: #ffd54f;
 }
 
-.dol-tactics-grid {
+.dol-part-body {
+  display: none;
+  padding: 7px 8px 8px 8px;
+  border-top: 1px solid #262630;
+  background: #111116;
+}
+
+.dol-part-item.is-open .dol-part-body {
+  display: block;
+}
+
+.dol-act-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
+  gap: 5px;
 }
 
-.tactic-red button {
+.dol-act-grid button {
   width: 100%;
+  padding: 6px 8px;
+  font-size: 0.78em;
+  text-align: left;
+}
+
+.dol-act-grid button:disabled {
+  opacity: 0.42;
+  border-color: #333 !important;
+  background: #18181e !important;
+  color: #777 !important;
+}
+
+.dol-btn-red button:not(:disabled) {
   border-color: #e53935 !important;
-  background: rgba(229, 57, 53, 0.18) !important;
+  background: rgba(229, 57, 53, 0.16) !important;
   color: #ffcdd2 !important;
 }
 
-.tactic-orange button {
-  width: 100%;
+.dol-btn-orange button:not(:disabled) {
   border-color: #fb8c00 !important;
-  background: rgba(251, 140, 0, 0.18) !important;
+  background: rgba(251, 140, 0, 0.16) !important;
   color: #ffe0b2 !important;
 }
 
-.tactic-pink button {
-  width: 100%;
+.dol-btn-pink button:not(:disabled) {
   border-color: #ec407a !important;
   background: rgba(236, 64, 122, 0.18) !important;
   color: #f8bbd0 !important;
 }
 
-.tactic-purple button {
-  width: 100%;
+.dol-btn-purple button:not(:disabled) {
   border-color: #ab47bc !important;
-  background: rgba(171, 71, 188, 0.18) !important;
+  background: rgba(171, 71, 188, 0.16) !important;
   color: #e1bee7 !important;
 }
 
 /* ==========================================================================
    MOBILE RESPONSIVENESS (Android / Narrow Viewports)
    ========================================================================== */
-@media (max-width: 600px) {
-  .dol-slot-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (max-width: 420px) {
   .enemy-bars-grid {
     gap: 5px;
@@ -500,6 +539,10 @@ select {
   .kp-tab-btn {
     padding: 6px 4px;
     font-size: 0.72em;
+  }
+  .dol-act-grid button {
+    font-size: 0.74em;
+    padding: 6px 6px;
   }
 }
 </style><script role="script" id="twine-user-script" type="text/twine-javascript">/* twine-user-script #1: "disciplines_db.js" */
