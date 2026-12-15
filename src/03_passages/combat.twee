@@ -10,7 +10,7 @@
   <<set _lewdTier = window.getLewdActionTier()>>
   <<set _threatPct = Math.round($regionThreat ? ($regionThreat[_c.zone] || 0) : 0)>>
 
-  <!-- COMPACT ENEMY CARDS LIST (1 TO 3 CARDS) -->
+  <!-- COMPACT ENEMY CARDS LIST (HP / STAMINA / LUST) -->
   <div id="combat-enemy-zone" class="enemy-list">
     <<set _activeCount = 0>>
     <<for _k = 0; _k < _enemies.length; _k++>>
@@ -25,9 +25,9 @@
         <<capture _i>>
           <<set _isTarget = (_c.targetIndex === _i)>>
           <<set _status = window.getEnemyStatus(_foe)>>
-          <<set _maxG = Math.round(_foe.maxGuard || 100)>>
+          <<set _maxStam = Math.round(_foe.maxGuard || 100)>>
           <<set _hpPct = Math.clamp(Math.round((_foe.hp / _foe.maxHp) * 100), 0, 100)>>
-          <<set _grdPct = Math.clamp(Math.round((_foe.guard / _maxG) * 100), 0, 100)>>
+          <<set _stamPct = Math.clamp(Math.round((_foe.guard / _maxStam) * 100), 0, 100)>>
           <<set _lustPct = Math.clamp(Math.round(_foe.arousal), 0, 100)>>
 
           <div @class="'enemy-card' + (_isTarget && _activeCount > 1 ? ' is-targeted' : '')">
@@ -70,11 +70,11 @@
 
               <div class="enemy-bar-item">
                 <div class="enemy-bar-label">
-                  <span>GUARD</span>
-                  <span><<= Math.round(_foe.guard)>>/<<= _maxG>></span>
+                  <span>STAMINA</span>
+                  <span><<= Math.round(_foe.guard)>>/<<= _maxStam>></span>
                 </div>
                 <div class="enemy-bar-track">
-                  <div class="enemy-bar-fill fill-guard" @style="'width:' + _grdPct + '%'"></div>
+                  <div class="enemy-bar-fill fill-guard" @style="'width:' + _stamPct + '%'"></div>
                 </div>
               </div>
 
@@ -102,7 +102,7 @@
     <</for>>
   </div>
 
-  <!-- COMPACT PLAYER VITALS BAR (ALL INTEGERS) -->
+  <!-- COMPACT PLAYER VITALS BAR -->
   <div class="combat-panel" style="padding: 7px 10px; margin-bottom: 8px; font-size: 0.78em; line-height: 1.45;">
     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px;">
       <div>
@@ -207,7 +207,7 @@
       <div style="margin: 8px 0; padding: 8px; border-left: 3px solid #f06292; background: rgba(240,98,146,0.12); font-size: 0.85em;">
         <i>Climax tremors leave you defenseless this turn!</i>
       </div>
-      <<button "▶ Endure Turn (1 min)">>
+      <<button "▶ Continue (1 min)">>
         <<advanceTime 1>>
         <<run window.processCombatTurn("stunned")>>
         <<goto "Combat_Encounter">>
@@ -241,7 +241,7 @@
               <<goto "Combat_Encounter">>
             <</button>>
 
-            <<button "🗡️ Feint (-Guard)">>
+            <<button "🗡️ Feint (-Stamina)">>
               <<advanceTime 1>>
               <<run window.processCombatTurn("feint_jab")>>
               <<goto "Combat_Encounter">>
@@ -273,14 +273,6 @@
               <</button>>
             <</if>>
 
-            <<if $inventory && ($inventory["spring_trap"] || 0) > 0>>
-              <<button `"🪤 Deploy Spring-Trap (" + $inventory["spring_trap"] + ")"`>>
-                <<advanceTime 1>>
-                <<run window.processCombatTurn("deploy_trap")>>
-                <<goto "Combat_Encounter">>
-              <</button>>
-            <</if>>
-
           <<elseif _c.phase1Tab is "seduce">>
             <<if $clothes && ($clothes.upper is "dressed" || $clothes.lower is "dressed" || $clothes.under is "dressed")>>
               <<button "👁️ Flash Skin">>
@@ -297,7 +289,7 @@
                 <<goto "Combat_Encounter">>
               <</button>>
             <<else>>
-              <button disabled style="opacity: 0.45;">🔒 Taunt (Lewd 15%)</button>
+              <button disabled style="opacity: 0.45;">Taunt (Lewd 15%)</button>
             <</if>>
 
             <<if $mana >= 20>>
@@ -343,19 +335,18 @@
       </div>
 
     /* ===================================================================
-       PHASE 2 UI: DEGREES OF LEWDITY INLINE ACCORDION BODY-PART MENU
-       (Tap a body part -> expands actions inline WITHOUT page reload!)
+       PHASE 2 UI: DEGREES OF LEWDITY RADIO-DOT MULTI-PART QUEUE + CONTINUE
        =================================================================== */
     <<else>>
       <<set _activeSlots = window.getActiveBodySlots(_c)>>
-      <<if !_c.slots[_c.selectedSlot] || !_c.slots[_c.selectedSlot].enabled>>
-        <<set _c.selectedSlot = _activeSlots[0].key>>
-      <</if>>
+      <<if !_c.queuedActions>><<set _c.queuedActions = {}>><</if>>
+      <<if !_c.queuedLabels>><<set _c.queuedLabels = {}>><</if>>
+      <<set _canAct = ($stamina > 0 && $mana > 0)>>
 
       <div class="combat-panel" style="padding: 8px 10px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.76em;">
-          <span style="color: #ffb74d; font-weight: bold;">Tap Body Part to Expand Actions:</span>
-          <span style="color: #90a4ae;">Lewd Tier: <b style="color: #ce93d8;"><<= (_lewdTier === 0 ? "Innocent" : (_lewdTier === 1 ? "Teasing" : "Uninhibited"))>></b></span>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.74em;">
+          <span style="color: #ffb74d; font-weight: bold;">Select Part Actions, then press Continue:</span>
+          <span style="color: #90a4ae;">Lewd: <b style="color: #ce93d8;"><<= (_lewdTier === 0 ? "Innocent" : (_lewdTier === 1 ? "Teasing" : "Uninhibited"))>></b></span>
         </div>
 
         <div class="dol-part-list">
@@ -363,265 +354,192 @@
             <<set _sl = _activeSlots[_sIdx]>>
             <<set _sKey = _sl.key>>
             <<capture _sKey>>
-              <<set _isOpen = (_c.selectedSlot === _sKey)>>
               <<set _isHeld = (_sl.grabbedBy !== null)>>
               <<set _isPen = (_sl.state === "penetrated")>>
               <<set _holderName = (_isHeld && _c.enemies[_sl.grabbedBy]) ? _c.enemies[_sl.grabbedBy].name : _c.enemy.name>>
               <<set _clothTag = window.getSlotClothingLabel(_sKey)>>
 
-              <div @data-slot="_sKey"
-                   @class="'dol-part-item' + (_isOpen ? ' is-open' : '') + (_isPen ? ' is-penetrated' : (_isHeld ? ' is-grabbed' : ''))">
+              /* Clear stale queued action if slot state changed between Held and Free */
+              <<set _qAct = _c.queuedActions[_sKey] || "">>
+              <<if _isHeld && (_qAct is "part_strike" || _qAct is "part_cover" || _qAct is "part_clothes")>>
+                <<run delete _c.queuedActions[_sKey]; delete _c.queuedLabels[_sKey];>>
+                <<set _qAct = "">>
+              <<elseif !_isHeld && _qAct is "part_wrench">>
+                <<run delete _c.queuedActions[_sKey]; delete _c.queuedLabels[_sKey];>>
+                <<set _qAct = "">>
+              <</if>>
+              <<set _qLbl = _c.queuedLabels[_sKey] || "">>
 
-                <!-- ACCORDION HEADER (PURE DOM TOGGLE — ZERO PAGE RELOAD) -->
-                <div class="dol-part-header" @onclick="'window.toggleDolSlot(\'' + _sKey + '\')'">
-                  <div>
+              <div @data-slot="_sKey"
+                   @class="'dol-part-item' + (_isHeld ? ' is-open' : '') + (_isPen ? ' is-penetrated' : (_isHeld ? ' is-grabbed' : ''))">
+
+                <!-- ACCORDION HEADER -->
+                <div class="dol-part-header" onclick="window.handleDolHeaderClick(this)">
+                  <div class="dol-part-title">
                     <span class="dol-arrow">▸</span>
                     <b><<= _sl.name>></b>
                     <<if _clothTag isnot "—">>
-                      <span style="color: #90a4ae; font-size: 0.86em;"> [<<= _clothTag>>]</span>
+                      <span style="color: #90a4ae;"> [<<= _clothTag>>]</span>
                     <</if>>
+                    <span class="dol-queued-tag" @style="_qLbl ? 'display:inline-block;' : 'display:none;'"><<= _qLbl>></span>
                   </div>
-                  <div>
+                  <div class="dol-part-status">
                     <<if _isPen>>
-                      <span style="color: #f48fb1; font-weight: bold;">PENETRATED (<<= _holderName>>)</span>
+                      <span style="color: #f48fb1; font-weight: bold;">PENETRATED</span>
                     <<elseif _isHeld>>
-                      <span style="color: #ef9a9a; font-weight: bold;"><<= _sl.state.toUpperCase()>> (<<= _holderName>>)</span>
+                      <span style="color: #ef9a9a; font-weight: bold;"><<= _sl.state.toUpperCase()>></span>
                     <<else>>
                       <span style="color: #81c784;">Free</span>
                     <</if>>
                   </div>
                 </div>
 
-                <!-- BODY-PART SPECIFIC DoL ACTIONS -->
+                <!-- SINGLE-LINE RADIO-DOT OPTIONS (NO LARGE ICONS, NO PAGE RELOAD) -->
                 <div class="dol-part-body">
                   <div class="dol-act-grid">
 
                     /* ---------------- HANDS (Left Arm / Right Arm) ---------------- */
                     <<if _sKey is "left_arm" || _sKey is "right_arm">>
                       <<if _isHeld>>
-                        <div class="dol-btn-red">
-                          <<if $stamina > 0 && $mana > 0>>
-                            <<button `"🔴 Wrench " + _sl.name + " Free"`>>
-                              <<advanceTime 1>>
-                              <<run window.processCombatTurn("part_wrench", _sKey)>>
-                              <<goto "Combat_Encounter">>
-                            <</button>>
-                          <<else>>
-                            <button disabled>🔴 Wrench Free (0 Stam/Will)</button>
-                          <</if>>
+                        <div @class="'dol-choice dol-c-red' + (!_canAct ? ' is-disabled' : '') + (_qAct === 'part_wrench' ? ' is-selected' : '')"
+                             @data-slot="_sKey" data-act="part_wrench" data-label="Wrench Free"
+                             onclick="window.handleDolChoiceClick(this)">
+                          <span class="dol-dot"></span><span class="dol-txt">Wrench Free</span>
                         </div>
 
-                        <div class="dol-btn-orange">
-                          <<button "🟠 Endure Grip (-Pain)">>
-                            <<advanceTime 1>>
-                            <<run window.processCombatTurn("part_endure", _sKey)>>
-                            <<goto "Combat_Encounter">>
-                          <</button>>
+                        <div @class="'dol-choice dol-c-orange' + (_qAct === 'part_endure' ? ' is-selected' : '')"
+                             @data-slot="_sKey" data-act="part_endure" data-label="Endure Grip"
+                             onclick="window.handleDolChoiceClick(this)">
+                          <span class="dol-dot"></span><span class="dol-txt">Endure Grip</span>
                         </div>
 
-                        <div class="dol-btn-pink">
-                          <<if _lewdTier >= 1>>
-                            <<button `"🩷 Caress " + _holderName`>>
-                              <<advanceTime 1>>
-                              <<run window.processCombatTurn("part_tease", _sKey)>>
-                              <<goto "Combat_Encounter">>
-                            <</button>>
-                          <<else>>
-                            <button disabled>🔒 Caress (Lewd 15%)</button>
-                          <</if>>
+                        <div @class="'dol-choice dol-c-pink' + (_lewdTier < 1 ? ' is-disabled' : '') + (_qAct === 'part_tease' ? ' is-selected' : '')"
+                             @data-slot="_sKey" data-act="part_tease" data-label="Caress"
+                             onclick="window.handleDolChoiceClick(this)">
+                          <span class="dol-dot"></span><span class="dol-txt"><<= (_lewdTier >= 1 ? "Caress" : "Caress (Lewd 15%)")>></span>
                         </div>
 
-                        <div class="dol-btn-purple">
-                          <<button "🟣 Let Them Hold You">>
-                            <<advanceTime 1>>
-                            <<run window.processCombatTurn("part_submit", _sKey)>>
-                            <<goto "Combat_Encounter">>
-                          <</button>>
+                        <div @class="'dol-choice dol-c-purple' + (_qAct === 'part_submit' ? ' is-selected' : '')"
+                             @data-slot="_sKey" data-act="part_submit" data-label="Let Hold"
+                             onclick="window.handleDolChoiceClick(this)">
+                          <span class="dol-dot"></span><span class="dol-txt">Let Hold</span>
                         </div>
                       <<else>>
-                        <div class="dol-btn-red">
-                          <<if $stamina > 0 && $mana > 0>>
-                            <<button `"🔴 Strike " + _c.enemy.name`>>
-                              <<advanceTime 1>>
-                              <<run window.processCombatTurn("part_strike", _sKey)>>
-                              <<goto "Combat_Encounter">>
-                            <</button>>
-                          <<else>>
-                            <button disabled>🔴 Strike (0 Stam/Will)</button>
-                          <</if>>
+                        <div @class="'dol-choice dol-c-red' + (!_canAct ? ' is-disabled' : '') + (_qAct === 'part_strike' ? ' is-selected' : '')"
+                             @data-slot="_sKey" data-act="part_strike" data-label="Strike"
+                             onclick="window.handleDolChoiceClick(this)">
+                          <span class="dol-dot"></span><span class="dol-txt">Strike</span>
                         </div>
 
-                        <div class="dol-btn-orange">
-                          <<button "🟠 Cover Chest & Groin">>
-                            <<advanceTime 1>>
-                            <<run window.processCombatTurn("part_cover", _sKey)>>
-                            <<goto "Combat_Encounter">>
-                          <</button>>
+                        <div @class="'dol-choice dol-c-orange' + (_qAct === 'part_cover' ? ' is-selected' : '')"
+                             @data-slot="_sKey" data-act="part_cover" data-label="Cover Body"
+                             onclick="window.handleDolChoiceClick(this)">
+                          <span class="dol-dot"></span><span class="dol-txt">Cover Body</span>
                         </div>
 
-                        <div class="dol-btn-orange">
-                          <<button "🟠 Fix Displaced Clothes">>
-                            <<advanceTime 1>>
-                            <<run window.processCombatTurn("part_clothes", _sKey)>>
-                            <<goto "Combat_Encounter">>
-                          <</button>>
+                        <div @class="'dol-choice dol-c-orange' + (_qAct === 'part_clothes' ? ' is-selected' : '')"
+                             @data-slot="_sKey" data-act="part_clothes" data-label="Fix Clothes"
+                             onclick="window.handleDolChoiceClick(this)">
+                          <span class="dol-dot"></span><span class="dol-txt">Fix Clothes</span>
                         </div>
 
-                        <div class="dol-btn-pink">
-                          <<if _lewdTier >= 1>>
-                            <<button `"🩷 Stroke & Tease " + _c.enemy.name`>>
-                              <<advanceTime 1>>
-                              <<run window.processCombatTurn("part_tease", _sKey)>>
-                              <<goto "Combat_Encounter">>
-                            <</button>>
-                          <<else>>
-                            <button disabled>🔒 Stroke/Tease (Lewd 15%)</button>
-                          <</if>>
+                        <div @class="'dol-choice dol-c-pink' + (_lewdTier < 1 ? ' is-disabled' : '') + (_qAct === 'part_tease' ? ' is-selected' : '')"
+                             @data-slot="_sKey" data-act="part_tease" data-label="Stroke / Tease"
+                             onclick="window.handleDolChoiceClick(this)">
+                          <span class="dol-dot"></span><span class="dol-txt"><<= (_lewdTier >= 1 ? "Stroke / Tease" : "Tease (Lewd 15%)")>></span>
                         </div>
                       <</if>>
 
                     /* ---------------- LEGS ---------------- */
                     <<elseif _sKey is "legs">>
                       <<if _isHeld>>
-                        <div class="dol-btn-red">
-                          <<if $stamina > 0 && $mana > 0>>
-                            <<button "🔴 Kick Legs Free">>
-                              <<advanceTime 1>>
-                              <<run window.processCombatTurn("part_wrench", _sKey)>>
-                              <<goto "Combat_Encounter">>
-                            <</button>>
-                          <<else>>
-                            <button disabled>🔴 Kick Free (0 Stam/Will)</button>
-                          <</if>>
+                        <div @class="'dol-choice dol-c-red' + (!_canAct ? ' is-disabled' : '') + (_qAct === 'part_wrench' ? ' is-selected' : '')"
+                             @data-slot="_sKey" data-act="part_wrench" data-label="Kick Free"
+                             onclick="window.handleDolChoiceClick(this)">
+                          <span class="dol-dot"></span><span class="dol-txt">Kick Free</span>
                         </div>
 
-                        <div class="dol-btn-orange">
-                          <<button "🟠 Brace & Endure">>
-                            <<advanceTime 1>>
-                            <<run window.processCombatTurn("part_endure", _sKey)>>
-                            <<goto "Combat_Encounter">>
-                          <</button>>
+                        <div @class="'dol-choice dol-c-orange' + (_qAct === 'part_endure' ? ' is-selected' : '')"
+                             @data-slot="_sKey" data-act="part_endure" data-label="Brace"
+                             onclick="window.handleDolChoiceClick(this)">
+                          <span class="dol-dot"></span><span class="dol-txt">Brace</span>
                         </div>
 
-                        <div class="dol-btn-purple">
-                          <<button "🟣 Relax Legs (Yield)">>
-                            <<advanceTime 1>>
-                            <<run window.processCombatTurn("part_submit", _sKey)>>
-                            <<goto "Combat_Encounter">>
-                          <</button>>
+                        <div @class="'dol-choice dol-c-purple' + (_qAct === 'part_submit' ? ' is-selected' : '')"
+                             @data-slot="_sKey" data-act="part_submit" data-label="Relax Legs"
+                             onclick="window.handleDolChoiceClick(this)">
+                          <span class="dol-dot"></span><span class="dol-txt">Relax Legs</span>
                         </div>
                       <<else>>
-                        <div class="dol-btn-red">
-                          <<if $stamina > 0 && $mana > 0>>
-                            <<button `"🔴 Kick " + _c.enemy.name`>>
-                              <<advanceTime 1>>
-                              <<run window.processCombatTurn("part_strike", _sKey)>>
-                              <<goto "Combat_Encounter">>
-                            <</button>>
-                          <<else>>
-                            <button disabled>🔴 Kick (0 Stam/Will)</button>
-                          <</if>>
+                        <div @class="'dol-choice dol-c-red' + (!_canAct ? ' is-disabled' : '') + (_qAct === 'part_strike' ? ' is-selected' : '')"
+                             @data-slot="_sKey" data-act="part_strike" data-label="Kick"
+                             onclick="window.handleDolChoiceClick(this)">
+                          <span class="dol-dot"></span><span class="dol-txt">Kick</span>
                         </div>
 
-                        <div class="dol-btn-orange">
-                          <<button "🟠 Clamp Knees Shut">>
-                            <<advanceTime 1>>
-                            <<run window.processCombatTurn("part_cover", _sKey)>>
-                            <<goto "Combat_Encounter">>
-                          <</button>>
+                        <div @class="'dol-choice dol-c-orange' + (_qAct === 'part_cover' ? ' is-selected' : '')"
+                             @data-slot="_sKey" data-act="part_cover" data-label="Clamp Knees"
+                             onclick="window.handleDolChoiceClick(this)">
+                          <span class="dol-dot"></span><span class="dol-txt">Clamp Knees</span>
                         </div>
 
-                        <div class="dol-btn-purple">
-                          <<button "🟣 Part Legs (Yield)">>
-                            <<advanceTime 1>>
-                            <<run window.processCombatTurn("part_submit", _sKey)>>
-                            <<goto "Combat_Encounter">>
-                          <</button>>
+                        <div @class="'dol-choice dol-c-purple' + (_qAct === 'part_submit' ? ' is-selected' : '')"
+                             @data-slot="_sKey" data-act="part_submit" data-label="Part Legs"
+                             onclick="window.handleDolChoiceClick(this)">
+                          <span class="dol-dot"></span><span class="dol-txt">Part Legs</span>
                         </div>
                       <</if>>
 
                     /* ---------------- MOUTH ---------------- */
                     <<elseif _sKey is "mouth">>
-                      <div class="dol-btn-red">
-                        <<if $stamina > 0 && $mana > 0>>
-                          <<button (_isHeld ? "🔴 Bite Hard!" : "🔴 Snarl & Snap")>>
-                            <<advanceTime 1>>
-                            <<run window.processCombatTurn("part_bite", _sKey)>>
-                            <<goto "Combat_Encounter">>
-                          <</button>>
-                        <<else>>
-                          <button disabled>🔴 Bite (0 Stam/Will)</button>
-                        <</if>>
+                      <div @class="'dol-choice dol-c-red' + (!_canAct ? ' is-disabled' : '') + (_qAct === 'part_bite' ? ' is-selected' : '')"
+                           @data-slot="_sKey" data-act="part_bite" data-label="Bite"
+                           onclick="window.handleDolChoiceClick(this)">
+                        <span class="dol-dot"></span><span class="dol-txt"><<= (_isHeld ? "Bite" : "Snap")>></span>
                       </div>
 
-                      <div class="dol-btn-orange">
-                        <<button "🟠 Turn Head / Keep Shut">>
-                          <<advanceTime 1>>
-                          <<run window.processCombatTurn("part_endure", _sKey)>>
-                          <<goto "Combat_Encounter">>
-                        <</button>>
+                      <div @class="'dol-choice dol-c-orange' + (_qAct === 'part_endure' ? ' is-selected' : '')"
+                           @data-slot="_sKey" data-act="part_endure" data-label="Keep Shut"
+                           onclick="window.handleDolChoiceClick(this)">
+                        <span class="dol-dot"></span><span class="dol-txt">Keep Shut</span>
                       </div>
 
-                      <div class="dol-btn-pink">
-                        <<if _lewdTier >= 1>>
-                          <<button (_isHeld ? "🩷 Kiss Back" : "🩷 Lean In & Kiss")>>
-                            <<advanceTime 1>>
-                            <<run window.processCombatTurn("part_kiss", _sKey)>>
-                            <<goto "Combat_Encounter">>
-                          <</button>>
-                        <<else>>
-                          <button disabled>🔒 Kiss (Lewd 15%)</button>
-                        <</if>>
+                      <div @class="'dol-choice dol-c-pink' + (_lewdTier < 1 ? ' is-disabled' : '') + (_qAct === 'part_kiss' ? ' is-selected' : '')"
+                           @data-slot="_sKey" data-act="part_kiss" data-label="Kiss"
+                           onclick="window.handleDolChoiceClick(this)">
+                        <span class="dol-dot"></span><span class="dol-txt"><<= (_lewdTier >= 1 ? (_isHeld ? "Kiss Back" : "Kiss") : "Kiss (Lewd 15%)")>></span>
                       </div>
 
-                      <div class="dol-btn-purple">
-                        <<button "🟣 Part Lips (Yield)">>
-                          <<advanceTime 1>>
-                          <<run window.processCombatTurn("part_submit", _sKey)>>
-                          <<goto "Combat_Encounter">>
-                        <</button>>
+                      <div @class="'dol-choice dol-c-purple' + (_qAct === 'part_submit' ? ' is-selected' : '')"
+                           @data-slot="_sKey" data-act="part_submit" data-label="Part Lips"
+                           onclick="window.handleDolChoiceClick(this)">
+                        <span class="dol-dot"></span><span class="dol-txt">Part Lips</span>
                       </div>
 
                     /* ---------------- CHEST / PENIS / VAGINA / ANUS ---------------- */
                     <<else>>
-                      <div class="dol-btn-red">
-                        <<if $stamina > 0 && $mana > 0>>
-                          <<button (_isPen ? "🔴 Buck & Push Off" : "🔴 Thrash Away")>>
-                            <<advanceTime 1>>
-                            <<run window.processCombatTurn("part_buck", _sKey)>>
-                            <<goto "Combat_Encounter">>
-                          <</button>>
-                        <<else>>
-                          <button disabled>🔴 Resist (0 Stam/Will)</button>
-                        <</if>>
+                      <div @class="'dol-choice dol-c-red' + (!_canAct ? ' is-disabled' : '') + (_qAct === 'part_buck' ? ' is-selected' : '')"
+                           @data-slot="_sKey" data-act="part_buck" data-label="Buck Off"
+                           onclick="window.handleDolChoiceClick(this)">
+                        <span class="dol-dot"></span><span class="dol-txt"><<= (_isPen ? "Buck Off" : "Thrash")>></span>
                       </div>
 
-                      <div class="dol-btn-orange">
-                        <<button "🟠 Clench & Endure">>
-                          <<advanceTime 1>>
-                          <<run window.processCombatTurn("part_endure", _sKey)>>
-                          <<goto "Combat_Encounter">>
-                        <</button>>
+                      <div @class="'dol-choice dol-c-orange' + (_qAct === 'part_endure' ? ' is-selected' : '')"
+                           @data-slot="_sKey" data-act="part_endure" data-label="Endure"
+                           onclick="window.handleDolChoiceClick(this)">
+                        <span class="dol-dot"></span><span class="dol-txt">Endure</span>
                       </div>
 
-                      <div class="dol-btn-pink">
-                        <<if _lewdTier >= 2>>
-                          <<button (_isPen ? "🩷 Move Hips / Ride" : "🩷 Grind & Offer")>>
-                            <<advanceTime 1>>
-                            <<run window.processCombatTurn("part_grind", _sKey)>>
-                            <<goto "Combat_Encounter">>
-                          <</button>>
-                        <<else>>
-                          <button disabled>🔒 Grind/Offer (Lewd 35%)</button>
-                        <</if>>
+                      <div @class="'dol-choice dol-c-pink' + (_lewdTier < 2 ? ' is-disabled' : '') + (_qAct === 'part_grind' ? ' is-selected' : '')"
+                           @data-slot="_sKey" data-act="part_grind" data-label="Grind / Ride"
+                           onclick="window.handleDolChoiceClick(this)">
+                        <span class="dol-dot"></span><span class="dol-txt"><<= (_lewdTier >= 2 ? (_isPen ? "Ride / Move" : "Grind") : "Grind (Lewd 35%)")>></span>
                       </div>
 
-                      <div class="dol-btn-purple">
-                        <<button "🟣 Submit Body (Yield)">>
-                          <<advanceTime 1>>
-                          <<run window.processCombatTurn("part_submit", _sKey)>>
-                          <<goto "Combat_Encounter">>
-                        <</button>>
+                      <div @class="'dol-choice dol-c-purple' + (_qAct === 'part_submit' ? ' is-selected' : '')"
+                           @data-slot="_sKey" data-act="part_submit" data-label="Submit"
+                           onclick="window.handleDolChoiceClick(this)">
+                        <span class="dol-dot"></span><span class="dol-txt">Submit</span>
                       </div>
                     <</if>>
 
@@ -633,8 +551,16 @@
           <</for>>
         </div>
 
-        <!-- COMPACT UTILITY BAR -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; margin-top: 8px;">
+        <!-- CONTINUE BUTTON (EXECUTES ALL SELECTED DOTS) + COMPACT UTILITIES -->
+        <div class="dol-continue-row">
+          <div class="dol-continue-main">
+            <<button "▶ Continue (1 min)">>
+              <<advanceTime 1>>
+              <<run window.processCombatTurn("execute_clinch")>>
+              <<goto "Combat_Encounter">>
+            <</button>>
+          </div>
+
           <<button "💨 Break Free">>
             <<advanceTime 1>>
             <<run window.processCombatTurn("break_clinch")>>
@@ -642,17 +568,17 @@
           <</button>>
 
           <<if $mana >= 12>>
-            <<button "🧘 Calm Mind (12 Will)">>
+            <<button "🧘 Calm (12 Will)">>
               <<advanceTime 1>>
               <<run window.processCombatTurn("clinch_calm")>>
               <<goto "Combat_Encounter">>
             <</button>>
           <<else>>
-            <button disabled style="opacity: 0.45;">🧘 Calm Mind (12 Will)</button>
+            <button disabled style="opacity: 0.45;">🧘 Calm (12W)</button>
           <</if>>
 
           <<if _c.inTown>>
-            <<button "🗣️ Scream for Help">>
+            <<button "🗣️ Scream">>
               <<advanceTime 1>>
               <<run window.processCombatTurn("scream_help")>>
               <<goto "Combat_Encounter">>

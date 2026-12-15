@@ -35,8 +35,8 @@ button {
   color: #e8eaf6;
   border: 1px solid #454554;
   border-radius: 5px;
-  padding: 6px 11px;
-  font-size: 0.88em;
+  padding: 6px 10px;
+  font-size: 0.85em;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
@@ -264,7 +264,7 @@ select {
   background: rgba(16, 16, 22, 0.88);
   border: 1px solid #2e2e38;
   border-radius: 6px;
-  max-height: 175px;
+  max-height: 165px;
   overflow-y: auto;
   line-height: 1.42;
   color: #e0e0e0;
@@ -278,16 +278,19 @@ select {
 }
 
 .kp-tab-btn {
-  padding: 7px 6px;
-  border-radius: 6px;
+  padding: 6px 5px;
+  border-radius: 5px;
   border: 1px solid #333;
   background: #181818;
   color: #bbb;
   font-weight: bold;
-  font-size: 0.78em;
+  font-size: 0.76em;
   cursor: pointer;
   text-align: center;
   user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .kp-tab-btn.active-combat {
@@ -309,19 +312,19 @@ select {
 }
 
 /* ==========================================================================
-   PHASE 2: DEGREES OF LEWDITY (DoL) INLINE ACCORDION BODY-PART MENU
+   PHASE 2: DEGREES OF LEWDITY (DoL) SINGLE-LINE RADIO-DOT ACCORDION MENU
    ========================================================================== */
 .dol-part-list {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .dol-part-item {
-  border: 1px solid #2e2e38;
+  border: 1px solid #2d2d37;
   border-left: 3px solid #66bb6a;
-  border-radius: 5px;
-  background: #15151b;
+  border-radius: 4px;
+  background: #14141a;
   overflow: hidden;
 }
 
@@ -334,16 +337,13 @@ select {
   background: rgba(236, 64, 122, 0.06);
 }
 
-.dol-part-item.is-open {
-  border-color: #5c6bc0;
-}
-
 .dol-part-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 7px 9px;
-  font-size: 0.8em;
+  gap: 6px;
+  padding: 5px 8px;
+  font-size: 0.78em;
   cursor: pointer;
   user-select: none;
   background: rgba(255, 255, 255, 0.02);
@@ -353,11 +353,35 @@ select {
   background: rgba(255, 255, 255, 0.05);
 }
 
+.dol-part-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dol-part-status {
+  flex-shrink: 0;
+  font-size: 0.92em;
+}
+
+.dol-queued-tag {
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 3px;
+  font-size: 0.85em;
+  background: rgba(255, 213, 79, 0.16);
+  border: 1px solid rgba(255, 213, 79, 0.45);
+  color: #ffe082;
+}
+
 .dol-arrow {
   display: inline-block;
-  margin-right: 5px;
   color: #90a4ae;
-  transition: transform 0.15s ease;
+  transition: transform 0.12s ease;
 }
 
 .dol-part-item.is-open .dol-arrow {
@@ -367,9 +391,9 @@ select {
 
 .dol-part-body {
   display: none;
-  padding: 7px 8px 8px 8px;
-  border-top: 1px solid #262630;
-  background: #111116;
+  padding: 6px 7px;
+  border-top: 1px solid #24242e;
+  background: #101015;
 }
 
 .dol-part-item.is-open .dol-part-body {
@@ -382,42 +406,113 @@ select {
   gap: 5px;
 }
 
-.dol-act-grid button {
+/* Compact Single-Line Radio-Dot Choice (No Big Icons) */
+.dol-choice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: 4px;
+  border: 1px solid #383844;
+  background: #181820;
+  font-size: 0.75em;
+  line-height: 1.2;
+  cursor: pointer;
+  user-select: none;
+  min-width: 0;
+}
+
+.dol-txt {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dol-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  background: transparent;
+  box-sizing: border-box;
+}
+
+.dol-choice.is-selected .dol-dot {
+  background: currentColor;
+  box-shadow: 0 0 4px currentColor;
+}
+
+.dol-choice.is-disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  border-color: #2b2b34 !important;
+  color: #787885 !important;
+  background: #141419 !important;
+}
+
+.dol-c-red:not(.is-disabled) {
+  border-color: #b71c1c;
+  color: #ef9a9a;
+}
+.dol-c-red.is-selected {
+  background: rgba(229, 57, 53, 0.22);
+  border-color: #ef5350;
+}
+
+.dol-c-orange:not(.is-disabled) {
+  border-color: #e65100;
+  color: #ffcc80;
+}
+.dol-c-orange.is-selected {
+  background: rgba(251, 140, 0, 0.22);
+  border-color: #ffa726;
+}
+
+.dol-c-pink:not(.is-disabled) {
+  border-color: #ad1457;
+  color: #f48fb1;
+}
+.dol-c-pink.is-selected {
+  background: rgba(236, 64, 122, 0.24);
+  border-color: #f06292;
+}
+
+.dol-c-purple:not(.is-disabled) {
+  border-color: #6a1b9a;
+  color: #ce93d8;
+}
+.dol-c-purple.is-selected {
+  background: rgba(171, 71, 188, 0.22);
+  border-color: #ba68c8;
+}
+
+/* Continue & Utility Bar */
+.dol-continue-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.dol-continue-main {
+  flex: 1 1 100%;
+}
+
+.dol-continue-main button {
   width: 100%;
-  padding: 6px 8px;
-  font-size: 0.78em;
-  text-align: left;
+  font-weight: 700;
+  border-color: #66bb6a;
+  background: rgba(102, 187, 106, 0.16);
+  color: #c8e6c9;
+  padding: 7px 10px;
 }
 
-.dol-act-grid button:disabled {
-  opacity: 0.42;
-  border-color: #333 !important;
-  background: #18181e !important;
-  color: #777 !important;
-}
-
-.dol-btn-red button:not(:disabled) {
-  border-color: #e53935 !important;
-  background: rgba(229, 57, 53, 0.16) !important;
-  color: #ffcdd2 !important;
-}
-
-.dol-btn-orange button:not(:disabled) {
-  border-color: #fb8c00 !important;
-  background: rgba(251, 140, 0, 0.16) !important;
-  color: #ffe0b2 !important;
-}
-
-.dol-btn-pink button:not(:disabled) {
-  border-color: #ec407a !important;
-  background: rgba(236, 64, 122, 0.18) !important;
-  color: #f8bbd0 !important;
-}
-
-.dol-btn-purple button:not(:disabled) {
-  border-color: #ab47bc !important;
-  background: rgba(171, 71, 188, 0.16) !important;
-  color: #e1bee7 !important;
+.dol-continue-row > button {
+  flex: 1 1 auto;
+  font-size: 0.76em;
+  padding: 5px 8px;
+  white-space: nowrap;
 }
 
 /* ==========================================================================
@@ -431,11 +526,11 @@ select {
     font-size: 0.66em;
   }
   .kp-tab-btn {
-    padding: 6px 4px;
-    font-size: 0.72em;
+    padding: 5px 4px;
+    font-size: 0.71em;
   }
-  .dol-act-grid button {
-    font-size: 0.74em;
-    padding: 6px 6px;
+  .dol-choice {
+    font-size: 0.72em;
+    padding: 5px 6px;
   }
 }

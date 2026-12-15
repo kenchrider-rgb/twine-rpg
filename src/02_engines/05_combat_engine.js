@@ -52,13 +52,13 @@ window.canAnalyzeEnemy = function() {
 };
 
 window.getEnemyStatus = function(e) {
-  if (!e) return { key: "guarded", label: "GUARDED" };
+  if (!e) return { key: "guarded", label: "READY" };
   if (e.lustStunned || e.arousal >= 100) return { key: "aroused", label: "LUST-STUNNED" };
   if (e.staggered > 0) return { key: "staggered", label: "STAGGERED" };
-  if (e.guard <= 0) return { key: "broken", label: "BROKEN" };
+  if (e.guard <= 0) return { key: "broken", label: "WINDED" };
   if (e.arousal >= 55) return { key: "aroused", label: "HORNY" };
   if (e.anger >= 65) return { key: "aggressive", label: "AGGRESSIVE" };
-  return { key: "guarded", label: "GUARDED" };
+  return { key: "guarded", label: "READY" };
 };
 
 window.isEnemyDefeated = function(e) {
@@ -174,7 +174,7 @@ window.restoreClothes = function() {
 };
 
 /* =========================================================================
-   8-SLOT BODY CLINCH HELPERS (DoL-style Accordion — NO Page Reloads)
+   8-SLOT BODY CLINCH HELPERS (DoL Radio-Dot Multi-Part Queuing)
    ========================================================================= */
 window.BODY_SLOT_KEYS = ["left_arm", "right_arm", "legs", "chest", "mouth", "penis", "vagina", "anus"];
 
@@ -258,6 +258,8 @@ window.clearAllClinchSlots = function(c) {
       s.shielded = false;
     }
   });
+  c.queuedActions = {};
+  c.queuedLabels = {};
 };
 
 window.selectPhase1Tab = function(tabName) {
@@ -269,30 +271,70 @@ window.selectPhase1Tab = function(tabName) {
   scEngine.play("Combat_Encounter");
 };
 
-/* Pure-DOM DoL Accordion Toggle — NO Engine.play(), NO scroll jump! */
-window.toggleDolSlot = function(slotKey) {
+/* Pure-DOM Accordion Toggle — NO page reload */
+window.handleDolHeaderClick = function(headerEl) {
+  var itemEl = headerEl && headerEl.parentElement;
+  if (!itemEl) return;
+  var slotKey = itemEl.getAttribute("data-slot");
   var scState = (typeof State !== "undefined") ? State : SugarCube.State;
   var c = scState.variables.combat;
-  if (!c || !c.slots || !c.slots[slotKey] || !c.slots[slotKey].enabled) return;
+  if (c && slotKey) c.selectedSlot = slotKey;
+  itemEl.classList.toggle("is-open");
+};
 
-  c.selectedSlot = slotKey;
+/* Pure-DOM Radio-Dot Action Queuing — NO page reload */
+window.handleDolChoiceClick = function(btnEl) {
+  if (!btnEl || btnEl.classList.contains("is-disabled")) return;
+  var slotKey = btnEl.getAttribute("data-slot");
+  var actId = btnEl.getAttribute("data-act");
+  var actLabel = btnEl.getAttribute("data-label") || "";
+  if (!slotKey || !actId) return;
 
-  var items = document.querySelectorAll(".dol-part-item");
-  for (var i = 0; i < items.length; i++) {
-    var el = items[i];
-    if (el.getAttribute("data-slot") === slotKey) {
-      el.classList.toggle("is-open");
-    } else {
-      el.classList.remove("is-open");
+  var scState = (typeof State !== "undefined") ? State : SugarCube.State;
+  var c = scState.variables.combat;
+  if (!c) return;
+  if (!c.queuedActions) c.queuedActions = {};
+  if (!c.queuedLabels) c.queuedLabels = {};
+
+  var alreadySelected = (c.queuedActions[slotKey] === actId);
+  if (alreadySelected) {
+    delete c.queuedActions[slotKey];
+    delete c.queuedLabels[slotKey];
+  } else {
+    c.queuedActions[slotKey] = actId;
+    c.queuedLabels[slotKey] = actLabel;
+  }
+
+  /* Update radio dots inside this body part container */
+  var itemEl = document.querySelector('.dol-part-item[data-slot="' + slotKey + '"]');
+  if (itemEl) {
+    var choices = itemEl.querySelectorAll(".dol-choice");
+    for (var i = 0; i < choices.length; i++) {
+      var ch = choices[i];
+      if (!alreadySelected && ch.getAttribute("data-act") === actId) {
+        ch.classList.add("is-selected");
+      } else {
+        ch.classList.remove("is-selected");
+      }
+    }
+    var badgeEl = itemEl.querySelector(".dol-queued-tag");
+    if (badgeEl) {
+      if (alreadySelected) {
+        badgeEl.textContent = "";
+        badgeEl.style.display = "none";
+      } else {
+        badgeEl.textContent = actLabel;
+        badgeEl.style.display = "inline-block";
+      }
     }
   }
 };
 
-window.selectClinchSlot = window.toggleDolSlot;
-
 window.enterClinchPhase = function(c, initiatorIdx, initialSlotKey) {
   c.range = "clinch";
   c.phase1Tab = "combat";
+  if (!c.queuedActions) c.queuedActions = {};
+  if (!c.queuedLabels) c.queuedLabels = {};
   var slot = c.slots[initialSlotKey] || c.slots.left_arm;
   if (slot && slot.enabled && slot.grabbedBy === null) {
     slot.grabbedBy = initiatorIdx;
@@ -422,6 +464,8 @@ window.startEncounter = function(enemyIds, returnPassage, inTown, zoneOverride) 
     range: "distant",
     phase1Tab: "combat",
     selectedSlot: "left_arm",
+    queuedActions: {},
+    queuedLabels: {},
     turn: 1,
     outcome: null,
     outcomeText: "",
@@ -485,7 +529,7 @@ window.applyEnemyArousal = function(enemyObj, baseLust, isPhysicalContact) {
     return 0;
   }
   var attMult = (att > 0) ? att : 0.30;
-  var guardFactor = (enemyObj.guard > 60) ? 0.40 : (enemyObj.guard > 30 ? 0.75 : 1.20);
+  var staminaFactor = (enemyObj.guard > 60) ? 0.40 : (enemyObj.guard > 30 ? 0.75 : 1.20);
   var expBonus = 1.0;
   if (sv.clothes.upper !== "dressed") expBonus += 0.15;
   if (sv.clothes.lower !== "dressed") expBonus += 0.20;
@@ -494,7 +538,7 @@ window.applyEnemyArousal = function(enemyObj, baseLust, isPhysicalContact) {
     expBonus += 0.25;
   }
 
-  var finalGain = Math.max(1, Math.round(baseLust * attMult * guardFactor * expBonus));
+  var finalGain = Math.max(1, Math.round(baseLust * attMult * staminaFactor * expBonus));
   enemyObj.arousal = Math.clamp(Math.round(enemyObj.arousal + finalGain), 0, 100);
   return finalGain;
 };
@@ -549,8 +593,130 @@ window.resolveHardcoreDefeat = function(c, log, forcedDeath) {
   c.log = log;
 };
 
+/* Helper: Execute one body part's queued action during Phase 2 Continue */
+window.executeSinglePartAction = function(c, slotKey, command, ctx) {
+  var sv = State.variables;
+  var slot = c.slots[slotKey];
+  if (!slot || !slot.enabled) return;
+
+  var holderIdx = slot.grabbedBy;
+  var holder = (holderIdx !== null && c.enemies[holderIdx] && !window.isEnemyDefeated(c.enemies[holderIdx]))
+    ? c.enemies[holderIdx]
+    : c.enemy;
+  if (!holder || window.isEnemyDefeated(holder)) return;
+
+  var isExhausted = (sv.stamina <= 0);
+  var isMindBroken = (sv.mana <= 0);
+
+  if (command === "part_wrench" || command === "part_strike" || command === "part_bite" || command === "part_buck") {
+    if (isExhausted || isMindBroken) {
+      ctx.log.push("[" + slot.name + "] Too exhausted to resist.");
+      return;
+    }
+    sv.stamina = Math.max(0, Math.round(sv.stamina - Math.max(2, Math.round(3 * ctx.drainMult))));
+    c.dominantActs += 1;
+
+    if (slot.grabbedBy !== null && command !== "part_bite") {
+      var heldLimbs = 0;
+      if (c.slots.left_arm.grabbedBy !== null) heldLimbs++;
+      if (c.slots.right_arm.grabbedBy !== null) heldLimbs++;
+      if (c.slots.legs.grabbedBy !== null) heldLimbs++;
+
+      var limbPenalty = Math.max(0, heldLimbs - 1) * 2;
+      var breakRoll = ctx.might + ctx.grace + Math.floor(Math.random() * 7) - ctx.painPenalty - limbPenalty;
+      if (breakRoll >= holder.difficulty * 2 - 1) {
+        slot.grabbedBy = null;
+        slot.state = "free";
+        window.awardCombatPillarXP("physique", 3);
+        ctx.log.push("[" + slot.name + "] You wrench your " + slot.name.toLowerCase() + " free from " + holder.name + "!");
+      } else {
+        holder.anger = Math.clamp(Math.round(holder.anger + 5), 0, 100);
+        ctx.log.push("[" + slot.name + "] You strain against " + holder.name + "'s grip, but stay pinned.");
+      }
+    } else {
+      var isKickOrBite = (slot.key === "legs" || slot.key === "mouth");
+      var rDmg = Math.max(3, Math.round((ctx.might + (isKickOrBite ? 3 : 1) + Math.floor(Math.random() * 4) - ctx.painPenalty) * 0.75));
+      holder.hp = Math.max(0, Math.round(holder.hp - rDmg));
+      holder.anger = Math.clamp(Math.round(holder.anger + 10), 0, 100);
+      sv.stats.combat.attacksMade += 1;
+      window.awardCombatPillarXP("physique", 2);
+      if (slot.key === "mouth") {
+        holder.staggered = 1;
+        ctx.log.push("[Mouth] You bite down on " + holder.name + " (-" + rDmg + " HP, Staggered)!");
+      } else if (slot.key === "legs") {
+        ctx.log.push("[Legs] You kick " + holder.name + " (-" + rDmg + " HP)!");
+      } else {
+        ctx.log.push("[" + slot.name + "] You strike " + holder.name + " (-" + rDmg + " HP).");
+      }
+    }
+  }
+  else if (command === "part_endure" || command === "part_cover" || command === "part_clothes") {
+    slot.shielded = true;
+    sv.pain = Math.max(0, Math.round(sv.pain - 3));
+    window.awardCombatPillarXP("physique", 1);
+
+    if (command === "part_cover") {
+      c.slots.chest.shielded = true;
+      c.slots.vagina.shielded = true;
+      c.slots.penis.shielded = true;
+      c.slots.anus.shielded = true;
+      ctx.log.push("[" + slot.name + "] You shield your chest and groin.");
+    } else if (command === "part_clothes") {
+      var canFixLower = (c.slots.penis.state !== "penetrated" && c.slots.vagina.state !== "penetrated" && c.slots.anus.state !== "penetrated");
+      if (sv.clothes.under === "displaced" && canFixLower) {
+        sv.clothes.under = "dressed";
+        ctx.log.push("[" + slot.name + "] You pull your underwear back into place.");
+      } else if (sv.clothes.lower === "displaced" && canFixLower) {
+        sv.clothes.lower = "dressed";
+        ctx.log.push("[" + slot.name + "] You tug your lower clothes back up.");
+      } else if (sv.clothes.upper === "displaced") {
+        sv.clothes.upper = "dressed";
+        ctx.log.push("[" + slot.name + "] You fix your upper clothes.");
+      } else {
+        ctx.log.push("[" + slot.name + "] You brace tightly (-3% Pain).");
+      }
+    } else {
+      ctx.log.push("[" + slot.name + "] You clench and endure (-3% Pain, +Shielded).");
+    }
+  }
+  else if (command === "part_tease" || command === "part_kiss" || command === "part_grind") {
+    var reqTier = (slot.key === "left_arm" || slot.key === "right_arm" || slot.key === "mouth") ? 1 : 2;
+    if (ctx.lewdTier < reqTier) return;
+
+    sv.stats.adult.seductionsUsed += 1;
+    c.dominantActs += 1;
+    sv.lewdness = Math.clamp(Math.round(sv.lewdness + 1), 0, 100);
+    window.awardCombatPillarXP("mind", 2);
+
+    var lustPower = 11 + ctx.influence * 2;
+    if (slot.key === "mouth" && window.hasSkill("lst_t2_siphon")) {
+      var siph = window.applyEnemyArousal(holder, lustPower + 3, true);
+      sv.mana = Math.clamp(Math.round(sv.mana + 12), 0, sv.maxMana);
+      sv.stamina = Math.clamp(Math.round(sv.stamina + 6), 0, sv.maxStamina);
+      ctx.log.push("[Mouth] Essence Kiss drains " + holder.name + " (+12 Will, +" + siph + "% Lust).");
+    } else {
+      var gained = window.applyEnemyArousal(holder, lustPower, true);
+      holder.anger = Math.clamp(Math.round(holder.anger - 6), 0, 100);
+      sv.arousal = Math.clamp(Math.round(sv.arousal + Math.max(2, 7 - ctx.willArousalResist)), 0, ctx.maxArousal);
+      ctx.log.push("[" + slot.name + "] You actively tease " + holder.name + " (+" + gained + "% Enemy Lust).");
+    }
+  }
+  else if (command === "part_submit") {
+    c.submissiveActs += 1;
+    sv.lewdness = Math.clamp(Math.round(sv.lewdness + 1), 0, 100);
+    window.awardCombatPillarXP("mind", 2);
+    var subLust = window.applyEnemyArousal(holder, 10 + ctx.influence, true);
+    holder.anger = Math.clamp(Math.round(holder.anger - 8), 0, 100);
+    sv.pain = Math.max(0, Math.round(sv.pain - 4));
+    var selfRise = Math.max(3, 10 - ctx.willArousalResist);
+    if (isMindBroken) selfRise *= 2;
+    sv.arousal = Math.clamp(Math.round(sv.arousal + selfRise), 0, ctx.maxArousal);
+    ctx.log.push("[" + slot.name + "] You relax and yield to " + holder.name + " (+" + subLust + "% Enemy Lust, +" + selfRise + "% Arousal).");
+  }
+};
+
 /* =========================================================================
-   MAIN COMBAT TURN PROCESSOR (Phase 1 KP + Phase 2 DoL Body-Part Actions)
+   MAIN COMBAT TURN PROCESSOR (Phase 1 KP + Phase 2 DoL Multi-Part Queue)
    ========================================================================= */
 window.processCombatTurn = function(command, extraArg) {
   var sv = State.variables;
@@ -603,7 +769,7 @@ window.processCombatTurn = function(command, extraArg) {
   /* Passive Aura: Avatar of Temptation */
   if (window.hasSkill("lst_t3_shameless") && e.attraction > 0 && (sv.clothes.upper !== "dressed" || sv.clothes.lower !== "dressed")) {
     e.guard = Math.max(0, Math.round(e.guard - 12));
-    log.push("👑 Your shameless aura erodes " + e.name + "'s composure (-12 Guard).");
+    log.push("👑 Your shameless aura drains " + e.name + "'s composure (-12 Stamina).");
   }
 
   /* =====================================================================
@@ -630,25 +796,25 @@ window.processCombatTurn = function(command, extraArg) {
         dmg = Math.round(dmg * 1.5);
         sv.stats.combat.criticalHits += 1;
       }
-      var gBreak = isExhausted ? 5 : (14 + might);
+      var stamDrain = isExhausted ? 5 : (14 + might);
       e.hp = Math.max(0, Math.round(e.hp - dmg));
-      e.guard = Math.max(0, Math.round(e.guard - gBreak));
+      e.guard = Math.max(0, Math.round(e.guard - stamDrain));
       e.anger = Math.clamp(Math.round(e.anger + 10), 0, 100);
       sv.stamina = Math.max(0, Math.round(sv.stamina - (6 * drainMult)));
       sv.stats.combat.attacksMade += 1;
       window.awardCombatPillarXP("physique", 3);
-      log.push((crit ? "💥 CRITICAL! " : "⚔️ ") + "You strike " + e.name + " (-" + dmg + " HP, -" + gBreak + " Guard).");
+      log.push((crit ? "💥 CRITICAL! " : "⚔️ ") + "You strike " + e.name + " (-" + dmg + " HP, -" + stamDrain + " Stamina).");
     }
     else if (command === "feint_jab") {
       var jDmg = Math.max(2, might + Math.floor(Math.random() * 4) - (isExhausted ? 2 : 0));
-      var jGuard = isExhausted ? 10 : (22 + grace * 2);
+      var jStam = isExhausted ? 10 : (22 + grace * 2);
       e.hp = Math.max(0, Math.round(e.hp - jDmg));
-      e.guard = Math.max(0, Math.round(e.guard - jGuard));
+      e.guard = Math.max(0, Math.round(e.guard - jStam));
       if (!isExhausted) c.evading = true;
       sv.stamina = Math.max(0, Math.round(sv.stamina - (4 * drainMult)));
       sv.stats.combat.attacksMade += 1;
       window.awardCombatPillarXP("physique", 4);
-      log.push("🗡️ Quick feint against " + e.name + " (-" + jDmg + " HP, -" + jGuard + " Guard" + (!isExhausted ? ", +Evasion" : "") + ").");
+      log.push("🗡️ Quick feint against " + e.name + " (-" + jDmg + " HP, -" + jStam + " Stamina" + (!isExhausted ? ", +Evasion" : "") + ").");
     }
     else if (command === "evade") {
       if (!isExhausted) c.evading = true;
@@ -702,7 +868,7 @@ window.processCombatTurn = function(command, extraArg) {
           e.staggered = 1;
           log.push("⚡ Arcane Overload! Your bolt staggers " + e.name + " (-" + mDmg + " HP)!");
         } else {
-          log.push("🔮 You hurl a crackling Arcane Bolt into " + e.name + " (-" + mDmg + " HP, -15 Guard).");
+          log.push("🔮 You hurl a crackling Arcane Bolt into " + e.name + " (-" + mDmg + " HP, -15 Stamina).");
         }
       }
     }
@@ -717,9 +883,9 @@ window.processCombatTurn = function(command, extraArg) {
         var baseCharmLust = window.hasSkill("mnd_t1_glam") ? 20 : 12;
         var gainedLust = window.applyEnemyArousal(e, baseCharmLust, false);
         if (e.attraction > 0) {
-          log.push("🌫️ Pink glamour mist clouds " + e.name + "'s senses (-" + gDrop + " Guard, +" + gainedLust + "% Lust).");
+          log.push("🌫️ Pink glamour mist clouds " + e.name + "'s senses (-" + gDrop + " Stamina, +" + gainedLust + "% Lust).");
         } else {
-          log.push("🌫️ Glamour mist dulls " + e.name + "'s guard (-" + gDrop + " Guard), though their orientation resists the charm.");
+          log.push("🌫️ Glamour mist drains " + e.name + "'s stamina (-" + gDrop + " Stamina), though their orientation resists the charm.");
         }
       }
     }
@@ -743,7 +909,7 @@ window.processCombatTurn = function(command, extraArg) {
         e.hp = Math.max(0, Math.round(e.hp - sDmg));
         e.guard = Math.max(0, Math.round(e.guard - 25));
         window.awardCombatPillarXP("mind", 5);
-        log.push("☀️ Radiant light sears " + e.name + " (-" + sDmg + " HP, -25 Guard)!");
+        log.push("☀️ Radiant light sears " + e.name + " (-" + sDmg + " HP, -25 Stamina)!");
       }
     }
     else if (command === "flash_clothes") {
@@ -762,7 +928,7 @@ window.processCombatTurn = function(command, extraArg) {
         var gLoss = (window.hasSkill("lst_t1_exh") ? 28 : 18) + influence;
         e.guard = Math.max(0, Math.round(e.guard - gLoss));
         var lust = window.applyEnemyArousal(e, 18, false);
-        log.push("👁️ You pull your clothes aside, baring skin! " + e.name + " stares hungrily (-" + gLoss + " Guard, +" + lust + "% Lust).");
+        log.push("👁️ You pull your clothes aside, baring skin! " + e.name + " stares hungrily (-" + gLoss + " Stamina, +" + lust + "% Lust).");
       } else {
         e.anger = Math.clamp(Math.round(e.anger + 15), 0, 100);
         log.push("👁️ You bare your skin, but " + e.name + " scowls at the provocation (+15 Anger)!");
@@ -773,11 +939,11 @@ window.processCombatTurn = function(command, extraArg) {
       sv.lewdness = Math.clamp(Math.round(sv.lewdness + 2), 0, 100);
       window.awardCombatPillarXP("mind", 4);
       if (e.attraction > 0) {
-        var tGuard = 18 + influence * 2;
-        e.guard = Math.max(0, Math.round(e.guard - tGuard));
+        var tStam = 18 + influence * 2;
+        e.guard = Math.max(0, Math.round(e.guard - tStam));
         e.anger = Math.clamp(Math.round(e.anger - 10), 0, 100);
         var tLust = window.applyEnemyArousal(e, 16 + influence, false);
-        log.push("💋 You trace a hand down your body with an inviting smirk (-" + tGuard + " Guard, +" + tLust + "% Lust).");
+        log.push("💋 You trace a hand down your body with an inviting smirk (-" + tStam + " Stamina, +" + tLust + "% Lust).");
       } else {
         e.anger = Math.clamp(Math.round(e.anger + 12), 0, 100);
         log.push("💋 Your seductive taunt falls flat against " + e.name + "'s preferences (+12 Anger).");
@@ -790,21 +956,13 @@ window.processCombatTurn = function(command, extraArg) {
       c.submissiveActs += 1;
       sv.lewdness = Math.clamp(Math.round(sv.lewdness + 2), 0, 100);
       window.awardCombatPillarXP("mind", 4);
-      log.push("⛓️ You lower your guard and step straight into " + e.name + "'s reach, shifting the fight into a Clinch!");
+      log.push("⛓️ You lower your guard and step into " + e.name + "'s reach, shifting into a Clinch!");
     }
   }
   /* ---------------------------------------------------------------------
-     PHASE 2: DEGREES OF LEWDITY BODY-PART ACTIONS
+     PHASE 2: DEGREES OF LEWDITY MULTI-PART QUEUED EXECUTION
      --------------------------------------------------------------------- */
   else {
-    var slotKey = extraArg || c.selectedSlot || "left_arm";
-    c.selectedSlot = slotKey;
-    var slot = c.slots[slotKey] || c.slots.left_arm;
-    var holderIdx = slot.grabbedBy;
-    var holder = (holderIdx !== null && c.enemies[holderIdx] && !window.isEnemyDefeated(c.enemies[holderIdx]))
-      ? c.enemies[holderIdx]
-      : e;
-
     var heldLimbs = 0;
     if (c.slots.left_arm.grabbedBy !== null) heldLimbs++;
     if (c.slots.right_arm.grabbedBy !== null) heldLimbs++;
@@ -821,14 +979,14 @@ window.processCombatTurn = function(command, extraArg) {
       } else {
         var escRoll = grace + Math.floor(Math.random() * 6) - painPenalty;
         sv.stamina = Math.max(0, Math.round(sv.stamina - 6));
-        if (escRoll >= holder.difficulty) {
+        if (escRoll >= e.difficulty) {
           window.clearAllClinchSlots(c);
           c.range = "distant";
           sv.stats.combat.dodges += 1;
           window.awardCombatPillarXP("physique", 5);
           log.push("💨 You shove back and leap out of the clinch, restoring tactical distance!");
         } else {
-          log.push("You try to scramble back, but " + holder.name + " blocks your retreat!");
+          log.push("You try to scramble back, but " + e.name + " blocks your retreat!");
         }
       }
     }
@@ -845,124 +1003,33 @@ window.processCombatTurn = function(command, extraArg) {
     }
     else if (command === "scream_help") {
       c.screamProgress = Math.clamp(Math.round((c.screamProgress || 0) + 35), 0, 100);
-      holder.anger = Math.clamp(Math.round(holder.anger + 10), 0, 100);
+      e.anger = Math.clamp(Math.round(e.anger + 10), 0, 100);
       log.push("🗣️ You cry out loudly for the Town Watch! (" + c.screamProgress + "% Guard Alert)");
     }
-    /* 🔴 RED ACTIONS: STRUGGLE / STRIKE / BITE / BUCK */
-    else if (command === "tactic_resist" || command === "part_strike" || command === "part_wrench" || command === "part_bite" || command === "part_buck") {
-      if (isExhausted || isMindBroken) {
-        log.push("⚠️ You lack the Stamina or Will to mount physical resistance!");
-      } else {
-        sv.stamina = Math.max(0, Math.round(sv.stamina - (5 * drainMult)));
-        c.dominantActs += 1;
-
-        if (slot.grabbedBy !== null && command !== "part_bite") {
-          var limbPenalty = Math.max(0, heldLimbs - 1) * 2;
-          var breakRoll = might + grace + Math.floor(Math.random() * 7) - painPenalty - limbPenalty;
-          if (breakRoll >= holder.difficulty * 2 - 1) {
-            slot.grabbedBy = null;
-            slot.state = "free";
-            window.awardCombatPillarXP("physique", 4);
-            log.push("🔴 [" + slot.name + "] You wrench your " + slot.name.toLowerCase() + " free from " + holder.name + "!");
-          } else {
-            holder.anger = Math.clamp(Math.round(holder.anger + 6), 0, 100);
-            log.push("🔴 [" + slot.name + "] You strain fiercely against " + holder.name + "'s hold, but remain pinned!");
-          }
-        } else {
-          var isKickOrBite = (slot.key === "legs" || slot.key === "mouth");
-          var rDmg = Math.max(4, might + (isKickOrBite ? 4 : 2) + Math.floor(Math.random() * 5) - painPenalty);
-          holder.hp = Math.max(0, Math.round(holder.hp - rDmg));
-          holder.anger = Math.clamp(Math.round(holder.anger + 12), 0, 100);
-          sv.stats.combat.attacksMade += 1;
-          window.awardCombatPillarXP("physique", 3);
-          if (slot.key === "mouth") {
-            holder.staggered = 1;
-            log.push("🔴 [Mouth] You sink your teeth into " + holder.name + "! (-" + rDmg + " HP, Staggered)");
-          } else if (slot.key === "legs") {
-            log.push("🔴 [Legs] You drive a heavy kick into " + holder.name + "'s ribs (-" + rDmg + " HP)!");
-          } else {
-            log.push("🔴 [" + slot.name + "] You strike " + holder.name + " with your free " + slot.name.toLowerCase() + " (-" + rDmg + " HP).");
-          }
+    else if (command === "execute_clinch") {
+      var q = c.queuedActions || {};
+      var execCtx = {
+        might: might,
+        grace: grace,
+        influence: influence,
+        willArousalResist: willArousalResist,
+        drainMult: drainMult,
+        painPenalty: painPenalty,
+        lewdTier: lewdTier,
+        maxArousal: maxArousal,
+        log: log
+      };
+      var actedAny = false;
+      for (var kIdx = 0; kIdx < window.BODY_SLOT_KEYS.length; kIdx++) {
+        var skKey = window.BODY_SLOT_KEYS[kIdx];
+        if (q[skKey] && c.slots[skKey] && c.slots[skKey].enabled) {
+          actedAny = true;
+          window.executeSinglePartAction(c, skKey, q[skKey], execCtx);
         }
       }
-    }
-    /* 🟠 ORANGE ACTIONS: COVER / FIX CLOTHES / ENDURE */
-    else if (command === "tactic_endure" || command === "part_endure" || command === "part_cover" || command === "part_clothes") {
-      slot.shielded = true;
-      sv.pain = Math.max(0, Math.round(sv.pain - 5));
-      window.awardCombatPillarXP("physique", 2);
-
-      if (command === "part_cover") {
-        c.slots.chest.shielded = true;
-        c.slots.vagina.shielded = true;
-        c.slots.penis.shielded = true;
-        c.slots.anus.shielded = true;
-        log.push("🟠 [" + slot.name + "] You cross your arms over your chest and groin, shielding them from groping and stripping.");
-      } else if (command === "part_clothes") {
-        var canFixLower = (c.slots.penis.state !== "penetrated" && c.slots.vagina.state !== "penetrated" && c.slots.anus.state !== "penetrated");
-        if (sv.clothes.under === "displaced" && canFixLower) {
-          sv.clothes.under = "dressed";
-          log.push("🟠 [" + slot.name + "] You hastily pull your underwear back into place.");
-        } else if (sv.clothes.lower === "displaced" && canFixLower) {
-          sv.clothes.lower = "dressed";
-          log.push("🟠 [" + slot.name + "] You tug your trousers back up over your hips.");
-        } else if (sv.clothes.upper === "displaced") {
-          sv.clothes.upper = "dressed";
-          log.push("🟠 [" + slot.name + "] You pull your tunic back over your chest.");
-        } else {
-          log.push("🟠 [" + slot.name + "] Your clothes are already in place; you brace your guard (-5% Pain).");
-        }
-      } else {
-        log.push("🟠 [" + slot.name + "] You clench and shield your " + slot.name.toLowerCase() + ", dulling pain and exposure (-5% Pain).");
+      if (!actedAny) {
+        log.push("You hold your breath and brace yourself as the struggle continues.");
       }
-    }
-    /* 🩷 PINK ACTIONS: PROACTIVE LEWD / CARESS / KISS / GRIND (GATED BY LEWDNESS/CORRUPTION!) */
-    else if (command === "tactic_caress" || command === "part_tease" || command === "part_kiss" || command === "part_grind") {
-      var reqTier = (slot.key === "left_arm" || slot.key === "right_arm" || slot.key === "mouth") ? 1 : 2;
-      if (lewdTier < reqTier) {
-        log.push("🔒 Your lingering modesty stops you from initiating something so lewd (Requires Lewdness " + (reqTier === 1 ? "15%" : "35%") + " or Corruption " + (reqTier === 1 ? "5" : "12") + ").");
-      } else {
-        sv.stats.adult.seductionsUsed += 1;
-        c.dominantActs += 1;
-        sv.lewdness = Math.clamp(Math.round(sv.lewdness + 1), 0, 100);
-        window.awardCombatPillarXP("mind", 4);
-
-        var lustPower = 15 + influence * 2;
-        if (slot.key === "mouth" && window.hasSkill("lst_t2_siphon")) {
-          var siph = window.applyEnemyArousal(holder, lustPower + 4, true);
-          sv.mana = Math.clamp(Math.round(sv.mana + 18), 0, sv.maxMana);
-          sv.stamina = Math.clamp(Math.round(sv.stamina + 10), 0, sv.maxStamina);
-          log.push("🩷🔮 [Mouth] Essence Kiss! You drain arcane warmth from " + holder.name + " (+18 Will, +10 Stamina, +" + siph + "% Lust).");
-        } else if ((slot.key === "penis" || slot.key === "vagina" || slot.key === "anus") && slot.state === "penetrated" && window.hasSkill("lst_t3_rhythm")) {
-          var serp = window.applyEnemyArousal(holder, lustPower + 10, true);
-          sv.arousal = Math.clamp(Math.round(sv.arousal + Math.max(2, 8 - willArousalResist)), 0, maxArousal);
-          log.push("🩷🐍 [" + slot.name + "] Serpent's Rhythm! You roll your hips with practiced control, pushing " + holder.name + " to the edge (+" + serp + "% Lust)!");
-        } else {
-          var gained = window.applyEnemyArousal(holder, lustPower, true);
-          holder.anger = Math.clamp(Math.round(holder.anger - 8), 0, 100);
-          sv.arousal = Math.clamp(Math.round(sv.arousal + Math.max(2, 9 - willArousalResist)), 0, maxArousal);
-          if (slot.key === "mouth") {
-            log.push("🩷 [Mouth] You kiss and tease " + holder.name + " boldly (+" + gained + "% Enemy Lust, -8 Anger).");
-          } else if (slot.key === "penis" || slot.key === "vagina" || slot.key === "anus") {
-            log.push("🩷 [" + slot.name + "] You roll your hips against " + holder.name + " (+" + gained + "% Enemy Lust, -8 Anger).");
-          } else {
-            log.push("🩷 [" + slot.name + "] You stroke and tease " + holder.name + "'s body (+" + gained + "% Enemy Lust, -8 Anger).");
-          }
-        }
-      }
-    }
-    /* 🟣 PURPLE ACTIONS: SUBMIT / YIELD */
-    else if (command === "tactic_submit" || command === "part_submit") {
-      c.submissiveActs += 1;
-      sv.lewdness = Math.clamp(Math.round(sv.lewdness + 1), 0, 100);
-      window.awardCombatPillarXP("mind", 3);
-      var subLust = window.applyEnemyArousal(holder, 14 + influence, true);
-      holder.anger = Math.clamp(Math.round(holder.anger - 10), 0, 100);
-      sv.pain = Math.max(0, Math.round(sv.pain - 6));
-      var selfRise = Math.max(4, 14 - willArousalResist);
-      if (isMindBroken) selfRise *= 2;
-      sv.arousal = Math.clamp(Math.round(sv.arousal + selfRise), 0, maxArousal);
-      log.push("🟣 [" + slot.name + "] You relax your muscles and yield to " + holder.name + " (+" + subLust + "% Enemy Lust, +" + selfRise + "% Your Arousal, -6% Pain).");
     }
   }
 
@@ -1064,10 +1131,14 @@ window.processCombatTurn = function(command, extraArg) {
         continue;
       }
 
-      var wantsGrapple = (aiFoe.intent !== "lethal" || aiFoe.arousal >= 35) &&
-                         (isExhausted || sv.arousal >= 55 || aiFoe.arousal >= 30 || (aiFoe.anger < 65 && aiFoe.attraction > 0));
+      /* Clinch ONLY happens when player is weakened/exhausted, heavily aroused, or enemy is aroused & closing in */
+      var playerWeakened = (sv.stamina <= 25 || sv.health <= Math.round(sv.maxHealth * 0.30));
+      var playerAroused = (sv.arousal >= 50);
+      var enemyHornyAndClose = (aiFoe.arousal >= 50 && (aiFoe.guard <= Math.round(aiFoe.maxGuard * 0.5) || aiFoe.anger < 40));
+      var wantsGrapple = (aiFoe.intent !== "lethal" || aiFoe.arousal >= 50) &&
+                         (playerWeakened || playerAroused || enemyHornyAndClose);
 
-      if (wantsGrapple && Math.random() < (isExhausted ? 0.85 : 0.45)) {
+      if (wantsGrapple && Math.random() < (playerWeakened ? 0.75 : 0.45)) {
         var entryLimb = !c.slots.left_arm.grabbedBy ? "left_arm" : (!c.slots.right_arm.grabbedBy ? "right_arm" : "legs");
         window.enterClinchPhase(c, aiIdx, entryLimb);
         log.push("⛓️ " + aiFoe.name + " lunges inside your guard, seizing your " + c.slots[entryLimb].name.toLowerCase() + " and dragging you into a Clinch!");
@@ -1117,7 +1188,6 @@ window.processCombatTurn = function(command, extraArg) {
           var pickLimb = freeControl[0];
           c.slots[pickLimb].grabbedBy = aiIdx;
           c.slots[pickLimb].state = "held";
-          c.selectedSlot = pickLimb;
           log.push("🔒 " + aiFoe.name + " pins your " + c.slots[pickLimb].name.toLowerCase() + " in an iron grip!");
           continue;
         }
@@ -1175,7 +1245,6 @@ window.processCombatTurn = function(command, extraArg) {
       }
 
       if (targetSlot) {
-        c.selectedSlot = targetSlot.key;
         var baseRise = targetSlot.shielded ? 7 : 13;
         if (window.hasSkill("sol_t1_will")) baseRise = Math.round(baseRise * 0.75);
         baseRise = Math.max(3, Math.round(baseRise - willArousalResist));
