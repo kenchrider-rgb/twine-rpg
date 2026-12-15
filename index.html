@@ -373,7 +373,7 @@ window.SkillDB = {
   "srv_t2_vanish": {
     id: "srv_t2_vanish", branch: "grace", tier: 2, col: 2, parent: "srv_t1_evd",
     name: "Shadow Step", icon: "🌑", typeLabel: "PASSIVE",
-    desc: "+3 Grace; fleeing from distant combat almost always succeeds.",
+    desc: "+3 Grace; fleeing during the Stance phase almost always succeeds.",
     reqRank: 2, statPath: "combat.dodges", reqCount: 4, reqLabel: "Successful dodges",
     stats: { grace: 3 }
   },
@@ -440,7 +440,7 @@ window.SkillDB = {
   "lst_t1_sub": {
     id: "lst_t1_sub", branch: "influence", tier: 1, col: 2, parent: null,
     name: "Tactical Yield", icon: "⛓️", typeLabel: "ACTIVE",
-    desc: "Unlocks 'Invite Clinch' at range to lure an opponent into close quarters while dropping their Guard.",
+    desc: "Unlocks 'Invite Clinch' in Stance phase to lure an opponent into close quarters while dropping their Guard.",
     reqRank: 1, statPath: "adult.submissionCount", reqCount: 1, reqLabel: "Submissive encounters",
     stats: {}
   },
@@ -453,8 +453,8 @@ window.SkillDB = {
   },
   "lst_t2_siphon": {
     id: "lst_t2_siphon", branch: "influence", tier: 2, col: 1, parent: "lst_t1_sed",
-    name: "Essence Siphon", icon: "🔮", typeLabel: "ACTIVE CLINCH",
-    desc: "Unlocks 'Essence Kiss' in clinch: steals +18 Mana and +10 Stamina from aroused foes (+1 Will).",
+    name: "Essence Siphon", icon: "🔮", typeLabel: "ACTIVE GRAPPLE",
+    desc: "Unlocks 'Essence Kiss' in grapple: steals +18 Mana and +10 Stamina from aroused foes (+1 Will).",
     reqRank: 2, statPath: "adult.sexCount", reqCount: 2, reqLabel: "Intimate encounters",
     stats: { will: 1 }
   },
@@ -474,8 +474,8 @@ window.SkillDB = {
   },
   "lst_t3_rhythm": {
     id: "lst_t3_rhythm", branch: "influence", tier: 3, col: 1, parent: "lst_t2_siphon",
-    name: "Serpent's Rhythm", icon: "🐍", typeLabel: "ACTIVE CLINCH",
-    desc: "Unlocks 'Serpent's Rhythm' during penetration: deals massive arousal to the enemy while halving your own.",
+    name: "Serpent's Rhythm", icon: "🐍", typeLabel: "ACTIVE GRAPPLE",
+    desc: "Unlocks 'Serpent's Rhythm' during intimate grapple: deals massive arousal to the enemy while halving your own.",
     reqRank: 3, statPath: "adult.dominationCount", reqCount: 2, reqLabel: "Dominant encounters",
     stats: { grace: 2, influence: 2 }
   },
@@ -583,7 +583,10 @@ window.EnemyDB = {
     gender: "male",
     orientation: "bi",
     trait: "Weak to Charm",
-    intent: "predatory", /* "predatory" | "slaver" | "lethal" */
+    intent: "predatory",
+    /* "predatory" | "slaver" | "lethal" */
+    tags: ["human"],
+    preferredSlots: ["rightHand", "breasts", "mouth"],
     level: 1,
     baseXp: 35,
     zone: "town",
@@ -603,6 +606,8 @@ window.EnemyDB = {
     orientation: "straight",
     trait: "Slaver • High Guard",
     intent: "slaver",
+    tags: ["human"],
+    preferredSlots: ["leftHand", "rightHand", "vagina", "mouth"],
     level: 3,
     baseXp: 55,
     zone: "town",
@@ -617,11 +622,13 @@ window.EnemyDB = {
   },
   "rogue_huntress": {
     name: "Rogue Huntress",
-    desc: "A scarred outlaw scout wielding a curved hunting blade and eyeing men hungrily.",
+    desc: "A scarred outlaw scout wielding a curved hunting blade and eyeing her quarry hungrily.",
     gender: "female",
-    orientation: "straight",
+    orientation: "bi",
     trait: "Agile Striker",
     intent: "predatory",
+    tags: ["human"],
+    preferredSlots: ["breasts", "mouth", "vagina", "legs"],
     level: 4,
     baseXp: 70,
     zone: "forest",
@@ -641,6 +648,8 @@ window.EnemyDB = {
     orientation: "predator",
     trait: "Swarm • Feral",
     intent: "lethal",
+    tags: ["goblin", "flesh"],
+    preferredSlots: ["legs", "leftHand", "rightHand", "vagina", "anal"],
     packSize: 3,
     level: 2,
     baseXp: 60,
@@ -661,6 +670,8 @@ window.EnemyDB = {
     orientation: "predator",
     trait: "Slaver • Heavy Grappler",
     intent: "slaver",
+    tags: ["orc"],
+    preferredSlots: ["vagina", "anal", "mouth", "breasts"],
     level: 6,
     baseXp: 105,
     zone: "forest",
@@ -680,6 +691,8 @@ window.EnemyDB = {
     orientation: "bi",
     trait: "Lethal • Armored Boss",
     intent: "lethal",
+    tags: ["flesh", "corrupted"],
+    preferredSlots: ["vagina", "anal", "mouth", "rightHand", "leftHand"],
     level: 10,
     baseXp: 175,
     zone: "ruins",
@@ -763,10 +776,7 @@ window.ItemDB = {
     icon: "🧵",
     usable: false,
     desc: "Dirty fabric strips. Can be boiled into bandages or used in trap-making."
-  }
-};
-
-Object.assign(window.ItemDB, {
+  },
   "healing_potion": {
     name: "Crimson Healing Tonic",
     icon: "🍷",
@@ -789,7 +799,7 @@ Object.assign(window.ItemDB, {
     name: "Salvaged Spring-Trap",
     icon: "🪤",
     usable: false,
-    desc: "Deploy at Distant range in combat to deal heavy damage, shatter Guard, and stagger the foe."
+    desc: "Deploy during Stance phase (before grappling) to deal heavy damage, shatter Guard, and stagger the target."
   },
   "iron_shiv": {
     name: "Forged Scrap Shiv",
@@ -803,7 +813,7 @@ Object.assign(window.ItemDB, {
     usable: true,
     desc: "Equip to reduce incoming physical damage by 2."
   }
-});
+};
 /* twine-user-script #4: "perks_db.js" */
 window.PerkDB = {
   "iron_muscle": {
@@ -815,16 +825,16 @@ window.PerkDB = {
   },
   "iron_skin": {
     name: "Iron Skin",
-    desc: "-5 Physical damage taken.",
+    desc: "-3 Physical damage taken.",
     icon: "🛡️",
-    stats: { damageReduce: 5 },
+    stats: { damageReduce: 3 },
     check: function() { return State.variables.stats.combat.hitsTaken >= 10; }
   },
   "efficient_metabolism": {
     name: "Efficient Metabolism",
-    desc: "-50% Energy drain per action.",
+    desc: "+1 Grit and -25% stamina drain in combat.",
     icon: "🍖",
-    stats: { energyDrainMult: 0.5 },
+    stats: { grit: 1, energyDrainMult: 0.75 },
     check: function() { return State.variables.stats.survival.exhaustionCount >= 2; }
   },
   "frugal_trader": {
@@ -2746,40 +2756,37 @@ window.processCombatTurn = function(command) {
     c.log.push("🛡️ Your Scrap-Plated Jerkin deflects " + mitigated + " physical damage.");
   }
 };
-</script><tw-passagedata pid="1" name="StoryInit" tags="" position="100,400" size="100,100">/* --- CHARACTER IDENTITY, ANATOMY &amp; CURRENCY --- */
+</script><tw-passagedata pid="1" name="StoryInit" tags="" position="100,400" size="100,100">&lt;&lt;nobr&gt;&gt;
+/* --- CHARACTER IDENTITY, ANATOMY &amp; CURRENCY (Female + Futanari Path) --- */
 &lt;&lt;set $playerName = &quot;Traveler&quot;&gt;&gt;
 &lt;&lt;set $age = 20&gt;&gt;
-&lt;&lt;set $gender = &quot;Male&quot;&gt;&gt;
+&lt;&lt;set $gender = &quot;Female&quot;&gt;&gt;
 &lt;&lt;set $body = {
-  penis: true,
-  vagina: false,
-  breasts: &quot;flat&quot;,   /* &quot;flat&quot; | &quot;small&quot; | &quot;medium&quot; | &quot;large&quot; */
+  vagina: true,
+  breasts: &quot;medium&quot;,   /* &quot;small&quot; | &quot;medium&quot; | &quot;large&quot; */
   anus: true,
-  parts: {
-    left_arm:  { name: &quot;Left Arm&quot;,  hp: 100, maxHp: 100, status: &quot;ok&quot;, enabled: true },
-    right_arm: { name: &quot;Right Arm&quot;, hp: 100, maxHp: 100, status: &quot;ok&quot;, enabled: true },
-    legs:      { name: &quot;Legs&quot;,      hp: 100, maxHp: 100, status: &quot;ok&quot;, enabled: true },
-    chest:     { name: &quot;Chest&quot;,     hp: 100, maxHp: 100, status: &quot;ok&quot;, enabled: true },
-    mouth:     { name: &quot;Mouth&quot;,     hp: 100, maxHp: 100, status: &quot;ok&quot;, enabled: true },
-    penis:     { name: &quot;Penis&quot;,     hp: 100, maxHp: 100, status: &quot;ok&quot;, enabled: true },
-    vagina:    { name: &quot;Vagina&quot;,    hp: 100, maxHp: 100, status: &quot;ok&quot;, enabled: false },
-    anus:      { name: &quot;Anus&quot;,      hp: 100, maxHp: 100, status: &quot;ok&quot;, enabled: true }
-  }
+  penis: false,        /* Unlocked via Futanari transformation */
+  futanariStage: 0     /* 0 = pure female, 1+ = futanari progression */
+}&gt;&gt;
+&lt;&lt;set $bodyParts = {
+  head: &quot;healthy&quot;,     /* &quot;healthy&quot; | &quot;injured&quot; | &quot;missing&quot; | &quot;prosthetic&quot; */
+  torso: &quot;healthy&quot;,
+  leftArm: &quot;healthy&quot;,
+  rightArm: &quot;healthy&quot;,
+  leftLeg: &quot;healthy&quot;,
+  rightLeg: &quot;healthy&quot;
 }&gt;&gt;
 &lt;&lt;set $money = 50&gt;&gt;
-&lt;&lt;set $isEnslaved = false&gt;&gt;
-&lt;&lt;set $slaveCaptor = null&gt;&gt;
 
-/* --- CORE PILLARS: PHYSIQUE &amp; MIND (Uncapped Progression) --- */
+/* --- CORE PILLARS: PHYSIQUE &amp; MIND --- */
 &lt;&lt;set $physique = {
   level: 1,
   xp: 0,
   nextXp: 100,
   points: 0,
-  focus: &quot;might&quot;,      /* &quot;might&quot; | &quot;grace&quot; | &quot;grit&quot; (+25% XP bonus) */
-  might: 1,            /* Melee damage, heavy gear, grapples, dominance */
-  grace: 1,            /* Evasion, stealth, locks, light weapons, bed skill */
-  grit: 1              /* Max HP/Stamina, pain/poison resistance, endurance */
+  might: 1,            /* Melee damage, heavy gear, breaking grapples */
+  grace: 1,            /* Evasion, stealth, locks, light weapons, slipping free */
+  grit: 1              /* Max HP/Stamina/Guard, pain &amp; corruption resistance */
 }&gt;&gt;
 
 &lt;&lt;set $mind = {
@@ -2787,23 +2794,26 @@ window.processCombatTurn = function(command) {
   xp: 0,
   nextXp: 100,
   points: 0,
-  focus: &quot;influence&quot;,  /* &quot;influence&quot; | &quot;craft&quot; | &quot;will&quot; (+25% XP bonus) */
-  influence: 1,        /* Persuasion, barter, seduction, enemy arousal pressure */
+  influence: 1,        /* Persuasion, seduction, lewd slot pressure */
   craft: 1,            /* Alchemy, forging, traps, spotting weak points */
-  will: 1              /* Magic damage, max Will/Mana, self-arousal control, sanity */
+  will: 1              /* Magic damage, max Mana, self-arousal control, sanity */
 }&gt;&gt;
 
-/* --- DERIVED BASE ATTRIBUTES (Auto-synced from Physique &amp; Mind) --- */
-&lt;&lt;set $strength = 5&gt;&gt;
-&lt;&lt;set $agility = 5&gt;&gt;
-&lt;&lt;set $intelligence = 5&gt;&gt;
-&lt;&lt;set $charisma = 5&gt;&gt;
+/* --- BODY PART MASTERY (Hands unified into 1 track distributing per-hand buffs) --- */
+&lt;&lt;set $bodyMastery = {
+  hands:   { level: 1, xp: 0, nextXp: 50 },
+  mouth:   { level: 1, xp: 0, nextXp: 50 },
+  breasts: { level: 1, xp: 0, nextXp: 50 },
+  vagina:  { level: 1, xp: 0, nextXp: 50 },
+  anal:    { level: 1, xp: 0, nextXp: 50 },
+  legs:    { level: 1, xp: 0, nextXp: 50 }
+}&gt;&gt;
 
 /* --- CORE SURVIVAL &amp; RESOURCE STATS --- */
 &lt;&lt;set $health = 100&gt;&gt;
 &lt;&lt;set $maxHealth = 100&gt;&gt;
 
-&lt;&lt;set $mana = 100&gt;&gt;      /* Used as Will / Arcane Reserve in combat */
+&lt;&lt;set $mana = 100&gt;&gt;
 &lt;&lt;set $maxMana = 100&gt;&gt;
 
 &lt;&lt;set $stamina = 100&gt;&gt;
@@ -2834,7 +2844,7 @@ window.processCombatTurn = function(command) {
 }&gt;&gt;
 &lt;&lt;set $abyssDepth = 1&gt;&gt;
 
-/* --- CLOTHING LAYERS (DoL-style exposure tracking) --- */
+/* --- CLOTHING LAYERS --- */
 &lt;&lt;set $clothes = {
   upper: &quot;dressed&quot;,   /* &quot;dressed&quot; | &quot;displaced&quot; | &quot;stripped&quot; */
   lower: &quot;dressed&quot;,   /* &quot;dressed&quot; | &quot;displaced&quot; | &quot;stripped&quot; */
@@ -2852,6 +2862,7 @@ window.processCombatTurn = function(command) {
 &lt;&lt;set $inCombat = false&gt;&gt;
 &lt;&lt;set $combat = null&gt;&gt;
 &lt;&lt;set $scavengedToday = {}&gt;&gt;
+&lt;&lt;set $menuReturnPassage = &quot;Town_Square&quot;&gt;&gt;
 
 /* --- WORLD FLAGS &amp; INVENTORY --- */
 &lt;&lt;set $hasInnRoom = false&gt;&gt;
@@ -2866,20 +2877,10 @@ window.processCombatTurn = function(command) {
   armor: null
 }&gt;&gt;
 
-/* --- 6 AWAKENING DISCIPLINES (Powered alongside Physique &amp; Mind) --- */
-&lt;&lt;set $disciplines = {
-  lust:     { level: 1, xp: 0, nextXp: 100 },
-  survival: { level: 1, xp: 0, nextXp: 100 },
-  soul:     { level: 1, xp: 0, nextXp: 100 },
-  craft:    { level: 1, xp: 0, nextXp: 100 },
-  body:     { level: 1, xp: 0, nextXp: 100 },
-  mind:     { level: 1, xp: 0, nextXp: 100 }
-}&gt;&gt;
+/* --- SKILL TREES &amp; PASSIVES --- */
 &lt;&lt;set $unlockedSkills = []&gt;&gt;
-&lt;&lt;set $activeDiscTab = &quot;survival&quot;&gt;&gt;
-&lt;&lt;set $selectedSkill = &quot;srv_t1_scav&quot;&gt;&gt;
-
-/* --- UNLOCKED LEGACY PASSIVES ARRAY --- */
+&lt;&lt;set $activeBranchTree = null&gt;&gt;
+&lt;&lt;set $selectedSkill = null&gt;&gt;
 &lt;&lt;set $passives = []&gt;&gt;
 
 /* --- CATEGORIZED TRACKING &amp; COUNTERS STATS ($stats) --- */
@@ -2891,7 +2892,8 @@ window.processCombatTurn = function(command) {
     combatsWon: 0,
     dodges: 0,
     criticalHits: 0,
-    kills: 0
+    kills: 0,
+    grapplesEscaped: 0
   },
   survival: {
     exhaustionCount: 0,
@@ -2924,7 +2926,8 @@ window.processCombatTurn = function(command) {
     creampiesReceived: 0,
     publicExposures: 0,
     nightExposedWalks: 0,
-    seductionsUsed: 0
+    seductionsUsed: 0,
+    lewdActionsUsed: 0
   },
   morality: {
     innocentsKilled: 0,
@@ -2963,13 +2966,14 @@ window.processCombatTurn = function(command) {
     intimidations: 0,
     bribesPaid: 0
   }
-}&gt;&gt;</tw-passagedata><tw-passagedata pid="2" name="PassageHeader" tags="" position="225,100" size="100,100">&lt;&lt;nobr&gt;&gt;
+}&gt;&gt;
+&lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="2" name="PassageHeader" tags="" position="225,100" size="100,100">&lt;&lt;nobr&gt;&gt;
 &lt;&lt;if passage() isnot &quot;Prologue&quot; &amp;&amp; passage() isnot &quot;Start&quot;&gt;&gt;
   /* Permanent Passive &amp; Level-Up Notifications */
   &lt;&lt;if $perkAlerts &amp;&amp; $perkAlerts.length &gt; 0&gt;&gt;
     &lt;div class=&quot;perk-notice&quot;&gt;
       &lt;&lt;for _j = 0; _j &lt; $perkAlerts.length; _j++&gt;&gt;
-        &lt;div&gt;&lt;b&gt;✨ Progression Update:&lt;/b&gt; _perkAlerts[_j]&lt;/div&gt;
+        &lt;div&gt;&lt;b&gt;✨ Progression Update:&lt;/b&gt; &lt;&lt;= $perkAlerts[_j]&gt;&gt;&lt;/div&gt;
       &lt;&lt;/for&gt;&gt;
     &lt;/div&gt;
     &lt;&lt;set $perkAlerts = []&gt;&gt;
@@ -2979,17 +2983,28 @@ window.processCombatTurn = function(command) {
   &lt;&lt;if !$inCombat &amp;&amp; $statusAlerts &amp;&amp; $statusAlerts.length &gt; 0&gt;&gt;
     &lt;div class=&quot;narrative-notice&quot;&gt;
       &lt;&lt;for _i = 0; _i &lt; $statusAlerts.length; _i++&gt;&gt;
-        &lt;div&gt;&lt;i&gt;_statusAlerts[_i]&lt;/i&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;i&gt;&lt;&lt;= $statusAlerts[_i]&gt;&gt;&lt;/i&gt;&lt;/div&gt;
       &lt;&lt;/for&gt;&gt;
     &lt;/div&gt;
     &lt;&lt;set $statusAlerts = []&gt;&gt;
   &lt;&lt;/if&gt;&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="3" name="StoryCaption" tags="" position="100,200" size="100,100">&lt;&lt;nobr&gt;&gt;
+/* Auto-init guard for older saves */
+&lt;&lt;if typeof window.ensureBodyMastery === &quot;function&quot;&gt;&gt;
+  &lt;&lt;run window.ensureBodyMastery()&gt;&gt;
+&lt;&lt;/if&gt;&gt;
+&lt;&lt;if !$clothes&gt;&gt;
+  &lt;&lt;set $clothes = { upper: &quot;dressed&quot;, lower: &quot;dressed&quot;, under: &quot;dressed&quot; }&gt;&gt;
+&lt;&lt;/if&gt;&gt;
+
+&lt;&lt;set _heroLv = (typeof window.getHeroLevel === &quot;function&quot;) ? window.getHeroLevel() : Math.max($physique.level, $mind.level)&gt;&gt;
+
 &lt;!-- PROFILE HEADER --&gt;
 &lt;div style=&quot;text-align: center; margin-bottom: 8px;&quot;&gt;
   &lt;b style=&quot;font-size: 1.1em; color: #90caf9;&quot;&gt;$playerName&lt;/b&gt;&lt;br&gt;
-  &lt;span style=&quot;font-size: 0.8em; color: #aaa;&quot;&gt;$gender, $age y.o.&lt;/span&gt;&lt;br&gt;
+  &lt;span style=&quot;font-size: 0.8em; color: #ffd54f; font-weight: bold;&quot;&gt;Hero Lv.&lt;&lt;= _heroLv&gt;&gt;&lt;/span&gt;
+  &lt;span style=&quot;font-size: 0.8em; color: #aaa;&quot;&gt; · $gender, $age y.o.&lt;/span&gt;&lt;br&gt;
   &lt;span style=&quot;font-size: 0.8em; color: #cfd8dc;&quot;&gt;
     Day $gameDay — &lt;&lt;print String($gameHour).padStart(2, &#39;0&#39;)&gt;&gt;:&lt;&lt;print String($gameMinute).padStart(2, &#39;0&#39;)&gt;&gt; ($dayPhase)
   &lt;/span&gt;
@@ -3030,7 +3045,8 @@ window.processCombatTurn = function(command) {
 &lt;/div&gt;
 
 &lt;!-- DYNAMIC NEED STATUSES (Hidden until thresholds are triggered) --&gt;
-&lt;&lt;set _hasNeeds = ($thirst &lt;= 75 || $hunger &lt;= 75 || $sleep &lt;= 75 || $hygiene &lt;= 50 || $bladder &gt;= 60 || $arousal &gt;= 40 || $pain &gt;= 30 || $lewdness &gt;= 20 || $parasiteLoad &gt; 0 || $clothes.upper isnot &quot;dressed&quot; || $clothes.lower isnot &quot;dressed&quot;)&gt;&gt;
+&lt;&lt;set _clothesExposed = ($clothes.upper isnot &quot;dressed&quot; || $clothes.lower isnot &quot;dressed&quot; || $clothes.under isnot &quot;dressed&quot;)&gt;&gt;
+&lt;&lt;set _hasNeeds = ($thirst &lt;= 75 || $hunger &lt;= 75 || $sleep &lt;= 75 || $hygiene &lt;= 50 || $bladder &gt;= 60 || $arousal &gt;= 40 || $pain &gt;= 30 || $lewdness &gt;= 20 || $parasiteLoad &gt; 0 || _clothesExposed)&gt;&gt;
 &lt;&lt;if _hasNeeds&gt;&gt;
   &lt;hr style=&quot;border-color: #333; margin: 6px 0;&quot;&gt;
   &lt;div style=&quot;font-size: 0.8em; display: flex; flex-direction: column; gap: 3px;&quot;&gt;
@@ -3088,7 +3104,7 @@ window.processCombatTurn = function(command) {
       &lt;/div&gt;
     &lt;&lt;/if&gt;&gt;
 
-    &lt;&lt;if $clothes.upper isnot &quot;dressed&quot; || $clothes.lower isnot &quot;dressed&quot;&gt;&gt;
+    &lt;&lt;if _clothesExposed&gt;&gt;
       &lt;div style=&quot;color: #ce93d8;&quot;&gt;
         👕 Clothes Displaced
       &lt;/div&gt;
@@ -3130,40 +3146,35 @@ window.processCombatTurn = function(command) {
   &lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
 &lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="4" name="Widgets" tags="widget" position="100,500" size="100,100">&lt;&lt;widget &quot;advanceTime&quot;&gt;&gt;
-  &lt;&lt;set _mins = $args[0] || 0&gt;&gt;
-  &lt;&lt;set _isSleeping = $args[1] || false&gt;&gt;
+  &lt;&lt;set _mins = $args[0] \vert{}\vert{} 0&gt;&gt; &lt;&lt;set _isSleeping =$args[1] || false&gt;&gt;
   &lt;&lt;set _prevDay = $gameDay&gt;&gt;
   &lt;&lt;set $timeInMinutes += _mins&gt;&gt;
 
   /* Recalculate 24-hour clock and day counter */
   &lt;&lt;set $gameDay = Math.floor($timeInMinutes / 1440) + 1&gt;&gt;
   &lt;&lt;set $gameHour = Math.floor(($timeInMinutes % 1440) / 60)&gt;&gt;
-  &lt;&lt;set $gameMinute = $timeInMinutes % 60&gt;&gt;
+  &lt;&lt;set $gameMinute =$timeInMinutes % 60&gt;&gt;
 
   /* New day resets daily scavenging spots, inn room expiry &amp; ticks world flesh corruption */
   &lt;&lt;if $gameDay &gt; _prevDay&gt;&gt;
     &lt;&lt;set $scavengedToday = {}&gt;&gt;
-    &lt;&lt;set $worldFleshCorruption = Math.clamp($worldFleshCorruption + 2, 0, 100)&gt;&gt;
-    &lt;&lt;if $hasInnRoom &amp;&amp; $gameDay &gt; $innRoomPaidDay&gt;&gt;
+    &lt;&lt;set $worldFleshCorruption = Math.clamp($worldFleshCorruption + 2, 0, 100)&gt;&gt; &lt;&lt;if$hasInnRoom &amp;&amp; $gameDay &gt;$innRoomPaidDay&gt;&gt;
       &lt;&lt;set $hasInnRoom = false&gt;&gt;
     &lt;&lt;/if&gt;&gt;
   &lt;&lt;/if&gt;&gt;
 
   /* 3 World Phases: Day (06:00-18:00), Evening (18:00-23:00), Night (23:00-06:00) */
-  &lt;&lt;if $gameHour &gt;= 6 &amp;&amp; $gameHour &lt; 18&gt;&gt;
-    &lt;&lt;set $dayPhase = &quot;Day&quot;&gt;&gt;
-  &lt;&lt;elseif $gameHour &gt;= 18 &amp;&amp; $gameHour &lt; 23&gt;&gt;
-    &lt;&lt;set $dayPhase = &quot;Evening&quot;&gt;&gt;
+  &lt;&lt;if $gameHour &gt;= 6 &amp;&amp; $gameHour &lt; 18&gt;&gt; &lt;&lt;set$dayPhase = &quot;Day&quot;&gt;&gt;
+  &lt;&lt;elseif $gameHour &gt;= 18 &amp;&amp; $gameHour &lt; 23&gt;&gt; &lt;&lt;set$dayPhase = &quot;Evening&quot;&gt;&gt;
   &lt;&lt;else&gt;&gt;
     &lt;&lt;set $dayPhase = &quot;Night&quot;&gt;&gt;
   &lt;&lt;/if&gt;&gt;
 
   /* Physiological progression: sleeping restores energy/sleep; waking decays needs */
   &lt;&lt;if _isSleeping&gt;&gt;
-    &lt;&lt;set $sleep = Math.clamp($sleep + (_mins * 0.25), 0, 100)&gt;&gt;
-    &lt;&lt;set $health = Math.clamp($health + (_mins * 0.05), 0, $maxHealth)&gt;&gt;
-    &lt;&lt;set $mana = Math.clamp($mana + (_mins * 0.08), 0, $maxMana)&gt;&gt;
-    &lt;&lt;set $stamina = Math.clamp($stamina + (_mins * 0.15), 0, $maxStamina)&gt;&gt;
+    &lt;&lt;set $sleep = Math.clamp($sleep + (_mins * 0.25), 0, 100)&gt;&gt; &lt;&lt;set$health = Math.clamp($health + (_mins * 0.05), 0,$maxHealth)&gt;&gt;
+    &lt;&lt;set $mana = Math.clamp($mana + (_mins * 0.08), 0,$maxMana)&gt;&gt;
+    &lt;&lt;set $stamina = Math.clamp($stamina + (_mins * 0.15), 0,$maxStamina)&gt;&gt;
     &lt;&lt;set $thirst = Math.clamp($thirst - (_mins * 0.05), 0, 100)&gt;&gt;
     &lt;&lt;set $hunger = Math.clamp($hunger - (_mins * 0.04), 0, 100)&gt;&gt;
     &lt;&lt;set $hygiene = Math.clamp($hygiene - (_mins * 0.01), 0, 100)&gt;&gt;
@@ -3178,25 +3189,24 @@ window.processCombatTurn = function(command) {
     &lt;&lt;set $pain = Math.clamp($pain - (_mins * 0.15), 0, 100)&gt;&gt;
   &lt;&lt;/if&gt;&gt;
 
-  /* Track extreme survival counters &amp; award Body XP */
-  &lt;&lt;if $thirst is 0&gt;&gt;&lt;&lt;set $stats.survival.dehydrationCount += 1&gt;&gt;&lt;&lt;run window.gainDisciplineXP(&quot;body&quot;, 10)&gt;&gt;&lt;&lt;/if&gt;&gt;
-  &lt;&lt;if $hunger is 0&gt;&gt;&lt;&lt;set $stats.survival.starvationCount += 1&gt;&gt;&lt;&lt;run window.gainDisciplineXP(&quot;body&quot;, 10)&gt;&gt;&lt;&lt;/if&gt;&gt;
-  &lt;&lt;if $sleep is 0&gt;&gt;&lt;&lt;set $stats.survival.exhaustionCount += 1&gt;&gt;&lt;&lt;run window.gainDisciplineXP(&quot;body&quot;, 15)&gt;&gt;&lt;&lt;/if&gt;&gt;
+  /* Track extreme survival counters &amp; award Physique XP */
+  &lt;&lt;if $thirst is 0&gt;&gt;&lt;&lt;set$stats.survival.dehydrationCount += 1&gt;&gt;&lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 10)&gt;&gt;&lt;&lt;/if&gt;&gt;
+  &lt;&lt;if $hunger is 0&gt;&gt;&lt;&lt;set$stats.survival.starvationCount += 1&gt;&gt;&lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 10)&gt;&gt;&lt;&lt;/if&gt;&gt;
+  &lt;&lt;if $sleep is 0&gt;&gt;&lt;&lt;set$stats.survival.exhaustionCount += 1&gt;&gt;&lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 15)&gt;&gt;&lt;&lt;/if&gt;&gt;
 
   /* Track public exposure during movement outside combat */
-  &lt;&lt;if !_isSleeping &amp;&amp; !$inCombat &amp;&amp; _mins &gt;= 5&gt;&gt;
+  &lt;&lt;if !_isSleeping &amp;&amp; !$inCombat &amp;&amp; _mins &gt;= 5 &amp;&amp;$clothes&gt;&gt;
     &lt;&lt;set _isExposed = ($clothes.upper isnot &quot;dressed&quot; || $clothes.lower isnot &quot;dressed&quot; || $clothes.under isnot &quot;dressed&quot;)&gt;&gt;
     &lt;&lt;if _isExposed&gt;&gt;
-      &lt;&lt;set $stats.adult.publicExposures += 1&gt;&gt;
-      &lt;&lt;if $dayPhase is &quot;Night&quot;&gt;&gt;
+      &lt;&lt;set $stats.adult.publicExposures += 1&gt;&gt; &lt;&lt;if$dayPhase is &quot;Night&quot;&gt;&gt;
         &lt;&lt;set $stats.adult.nightExposedWalks += 1&gt;&gt;
-        &lt;&lt;run window.gainDisciplineXP(&quot;lust&quot;, 18)&gt;&gt;
+        &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 8)&gt;&gt;
         &lt;&lt;set $lewdness = Math.clamp($lewdness + 2, 0, 100)&gt;&gt;
       &lt;&lt;else&gt;&gt;
-        &lt;&lt;run window.gainDisciplineXP(&quot;lust&quot;, 12)&gt;&gt;
+        &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 5)&gt;&gt;
         &lt;&lt;set $lewdness = Math.clamp($lewdness + 1, 0, 100)&gt;&gt;
       &lt;&lt;/if&gt;&gt;
-      &lt;&lt;set $arousal = Math.clamp($arousal + 6, 0, $maxArousal)&gt;&gt;
+      &lt;&lt;set $arousal = Math.clamp($arousal + 6, 0,$maxArousal)&gt;&gt;
     &lt;&lt;/if&gt;&gt;
   &lt;&lt;/if&gt;&gt;
 
@@ -3206,58 +3216,40 @@ window.processCombatTurn = function(command) {
   /* Reset narrative alerts for the upcoming action */
   &lt;&lt;set $statusAlerts = []&gt;&gt;
 
-  /* Generate English narrative alerts only outside of combat */
+  /* Generate narrative alerts only outside of combat */
   &lt;&lt;if !$inCombat&gt;&gt;
-    &lt;&lt;if $thirst &lt;= 75 &amp;&amp; $thirst &gt; 50&gt;&gt;
-      &lt;&lt;run $statusAlerts.push(&quot;Your mouth feels a bit dry; you should look for water soon.&quot;)&gt;&gt;
-    &lt;&lt;elseif $thirst &lt;= 50 &amp;&amp; $thirst &gt; 25&gt;&gt;
-      &lt;&lt;run $statusAlerts.push(&quot;Your throat burns with thirst. You urgently need something to drink.&quot;)&gt;&gt;
-    &lt;&lt;elseif $thirst &lt;= 25&gt;&gt;
-      &lt;&lt;run $statusAlerts.push(&quot;You are severely dehydrated; your cracked lips sting with every breath.&quot;)&gt;&gt;
+    &lt;&lt;if $thirst &lt;= 75 &amp;&amp; $thirst &gt; 50&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Your mouth feels a bit dry; you should look for water soon.&quot;)&gt;&gt;
+    &lt;&lt;elseif $thirst &lt;= 50 &amp;&amp; $thirst &gt; 25&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Your throat burns with thirst. You urgently need something to drink.&quot;)&gt;&gt;
+    &lt;&lt;elseif $thirst &lt;= 25&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;You are severely dehydrated; your cracked lips sting with every breath.&quot;)&gt;&gt;
     &lt;&lt;/if&gt;&gt;
 
-    &lt;&lt;if $hunger &lt;= 75 &amp;&amp; $hunger &gt; 50&gt;&gt;
-      &lt;&lt;run $statusAlerts.push(&quot;Your stomach gives a low rumble of mild hunger.&quot;)&gt;&gt;
-    &lt;&lt;elseif $hunger &lt;= 50 &amp;&amp; $hunger &gt; 25&gt;&gt;
-      &lt;&lt;run $statusAlerts.push(&quot;Gnawing hunger clouds your mind and saps your strength.&quot;)&gt;&gt;
-    &lt;&lt;elseif $hunger &lt;= 25&gt;&gt;
-      &lt;&lt;run $statusAlerts.push(&quot;Weakness grips your limbs from severe starvation.&quot;)&gt;&gt;
+    &lt;&lt;if $hunger &lt;= 75 &amp;&amp; $hunger &gt; 50&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Your stomach gives a low rumble of mild hunger.&quot;)&gt;&gt;
+    &lt;&lt;elseif $hunger &lt;= 50 &amp;&amp; $hunger &gt; 25&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Gnawing hunger clouds your mind and saps your strength.&quot;)&gt;&gt;
+    &lt;&lt;elseif $hunger &lt;= 25&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Weakness grips your limbs from severe starvation.&quot;)&gt;&gt;
     &lt;&lt;/if&gt;&gt;
 
-    &lt;&lt;if $sleep &lt;= 75 &amp;&amp; $sleep &gt; 50&gt;&gt;
-      &lt;&lt;run $statusAlerts.push(&quot;A subtle wave of fatigue weighs down your shoulders.&quot;)&gt;&gt;
-    &lt;&lt;elseif $sleep &lt;= 50 &amp;&amp; $sleep &gt; 25&gt;&gt;
-      &lt;&lt;run $statusAlerts.push(&quot;Heavy drowsiness blurs your focus; you need rest.&quot;)&gt;&gt;
-    &lt;&lt;elseif $sleep &lt;= 25&gt;&gt;
-      &lt;&lt;run $statusAlerts.push(&quot;Exhaustion threatens to pull you into collapse at any moment.&quot;)&gt;&gt;
+    &lt;&lt;if $sleep &lt;= 75 &amp;&amp; $sleep &gt; 50&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;A subtle wave of fatigue weighs down your shoulders.&quot;)&gt;&gt;
+    &lt;&lt;elseif $sleep &lt;= 50 &amp;&amp; $sleep &gt; 25&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Heavy drowsiness blurs your focus; you need rest.&quot;)&gt;&gt;
+    &lt;&lt;elseif $sleep &lt;= 25&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Exhaustion threatens to pull you into collapse at any moment.&quot;)&gt;&gt;
     &lt;&lt;/if&gt;&gt;
 
-    &lt;&lt;if $hygiene &lt;= 50 &amp;&amp; $hygiene &gt; 25&gt;&gt;
-      &lt;&lt;run $statusAlerts.push(&quot;Sweat and grime cling uncomfortably to your skin.&quot;)&gt;&gt;
-    &lt;&lt;elseif $hygiene &lt;= 25&gt;&gt;
-      &lt;&lt;run $statusAlerts.push(&quot;You are covered in filth and dried blood; people will surely notice.&quot;)&gt;&gt;
+    &lt;&lt;if $hygiene &lt;= 50 &amp;&amp; $hygiene &gt; 25&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Sweat and grime cling uncomfortably to your skin.&quot;)&gt;&gt;
+    &lt;&lt;elseif $hygiene &lt;= 25&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;You are covered in filth and dried blood; people will surely notice.&quot;)&gt;&gt;
     &lt;&lt;/if&gt;&gt;
 
-    &lt;&lt;if $bladder &gt;= 60 &amp;&amp; $bladder &lt; 85&gt;&gt;
-      &lt;&lt;run $statusAlerts.push(&quot;You feel a persistent pressure in your lower abdomen.&quot;)&gt;&gt;
-    &lt;&lt;elseif $bladder &gt;= 85&gt;&gt;
-      &lt;&lt;run $statusAlerts.push(&quot;The desperate need to relieve yourself is becoming impossible to ignore.&quot;)&gt;&gt;
+    &lt;&lt;if $bladder &gt;= 60 &amp;&amp; $bladder &lt; 85&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;You feel a persistent pressure in your lower abdomen.&quot;)&gt;&gt;
+    &lt;&lt;elseif $bladder &gt;= 85&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;The desperate need to relieve yourself is becoming impossible to ignore.&quot;)&gt;&gt;
     &lt;&lt;/if&gt;&gt;
 
-    &lt;&lt;if $arousal &gt;= 40 &amp;&amp; $arousal &lt; 75&gt;&gt;
-      &lt;&lt;run $statusAlerts.push(&quot;A warm, distracting heat lingers beneath your skin.&quot;)&gt;&gt;
-    &lt;&lt;elseif $arousal &gt;= 75&gt;&gt;
-      &lt;&lt;run $statusAlerts.push(&quot;Overwhelming desire clouds your judgment and makes your pulse race.&quot;)&gt;&gt;
+    &lt;&lt;if $arousal &gt;= 40 &amp;&amp; $arousal &lt; 75&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;A warm, distracting heat lingers beneath your skin.&quot;)&gt;&gt;
+    &lt;&lt;elseif $arousal &gt;= 75&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Overwhelming desire clouds your judgment and makes your pulse race.&quot;)&gt;&gt;
     &lt;&lt;/if&gt;&gt;
 
-    &lt;&lt;if $pain &gt;= 30 &amp;&amp; $pain &lt; 70&gt;&gt;
-      &lt;&lt;run $statusAlerts.push(&quot;Bruises and aches throb across your body from recent rough handling.&quot;)&gt;&gt;
-    &lt;&lt;elseif $pain &gt;= 70&gt;&gt;
-      &lt;&lt;run $statusAlerts.push(&quot;Sharp, radiating pain makes every movement an ordeal.&quot;)&gt;&gt;
+    &lt;&lt;if $pain &gt;= 30 &amp;&amp; $pain &lt; 70&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Bruises and aches throb across your body from recent rough handling.&quot;)&gt;&gt;
+    &lt;&lt;elseif $pain &gt;= 70&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Sharp, radiating pain makes every movement an ordeal.&quot;)&gt;&gt;
     &lt;&lt;/if&gt;&gt;
 
-    &lt;&lt;if $parasiteLoad &gt;= 25&gt;&gt;
-      &lt;&lt;run $statusAlerts.push(&quot;A strange, feverish warmth pulses beneath your skin where the flesh-spores took root (&quot; + $parasiteLoad + &quot;% Parasite Load).&quot;)&gt;&gt;
+    &lt;&lt;if $parasiteLoad &gt;= 25&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;A strange, feverish warmth pulses beneath your skin where the flesh-spores took root (&quot; + $parasiteLoad + &quot;% Parasite Load).&quot;)&gt;&gt;
     &lt;&lt;/if&gt;&gt;
   &lt;&lt;/if&gt;&gt;
 &lt;&lt;/widget&gt;&gt;</tw-passagedata><tw-passagedata pid="5" name="Combat_Encounter" tags="" position="675,600" size="100,100">&lt;&lt;nobr&gt;&gt;
