@@ -48,22 +48,22 @@
     <<set $pain = Math.clamp($pain - (_mins * 0.15), 0, 100)>>
   <</if>>
 
-  /* Track extreme survival counters & award Body XP */
-  <<if $thirst is 0>><<set $stats.survival.dehydrationCount += 1>><<run window.gainDisciplineXP("body", 10)>><</if>>
-  <<if $hunger is 0>><<set $stats.survival.starvationCount += 1>><<run window.gainDisciplineXP("body", 10)>><</if>>
-  <<if $sleep is 0>><<set $stats.survival.exhaustionCount += 1>><<run window.gainDisciplineXP("body", 15)>><</if>>
+  /* Track extreme survival counters & award Physique XP */
+  <<if $thirst is 0>><<set $stats.survival.dehydrationCount += 1>><<run window.gainPillarXP("physique", 10)>><</if>>
+  <<if $hunger is 0>><<set $stats.survival.starvationCount += 1>><<run window.gainPillarXP("physique", 10)>><</if>>
+  <<if $sleep is 0>><<set $stats.survival.exhaustionCount += 1>><<run window.gainPillarXP("physique", 15)>><</if>>
 
   /* Track public exposure during movement outside combat */
-  <<if !_isSleeping && !$inCombat && _mins >= 5>>
+  <<if !_isSleeping && !$inCombat && _mins >= 5 && $clothes>>
     <<set _isExposed = ($clothes.upper isnot "dressed" || $clothes.lower isnot "dressed" || $clothes.under isnot "dressed")>>
     <<if _isExposed>>
       <<set $stats.adult.publicExposures += 1>>
       <<if $dayPhase is "Night">>
         <<set $stats.adult.nightExposedWalks += 1>>
-        <<run window.gainDisciplineXP("lust", 18)>>
+        <<run window.gainPillarXP("mind", 8)>>
         <<set $lewdness = Math.clamp($lewdness + 2, 0, 100)>>
       <<else>>
-        <<run window.gainDisciplineXP("lust", 12)>>
+        <<run window.gainPillarXP("mind", 5)>>
         <<set $lewdness = Math.clamp($lewdness + 1, 0, 100)>>
       <</if>>
       <<set $arousal = Math.clamp($arousal + 6, 0, $maxArousal)>>
@@ -76,7 +76,7 @@
   /* Reset narrative alerts for the upcoming action */
   <<set $statusAlerts = []>>
 
-  /* Generate English narrative alerts only outside of combat */
+  /* Generate narrative alerts only outside of combat */
   <<if !$inCombat>>
     <<if $thirst <= 75 && $thirst > 50>>
       <<run $statusAlerts.push("Your mouth feels a bit dry; you should look for water soon.")>>

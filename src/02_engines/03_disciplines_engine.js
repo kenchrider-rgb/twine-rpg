@@ -4,7 +4,7 @@
 
 window.getBranchRank = function(bKey) {
   var sv = State.variables;
-  var info = window.BranchDB[bKey];
+  var info = window.BranchDB && window.BranchDB[bKey];
   if (!info) return 1;
   var pillarObj = sv[info.pillar];
   return (pillarObj && typeof pillarObj[bKey] === "number") ? pillarObj[bKey] : 1;
@@ -32,7 +32,6 @@ window.getFirstSkillInDiscipline = window.getFirstSkillInBranch;
 window.getStatByPath = function(path) {
   if (!path) return 0;
   var sv = State.variables;
-  if (path === "corruption.corruptionLevel") return sv.corruption || 0;
   var parts = path.split(".");
   var cur = sv.stats;
   for (var i = 0; i < parts.length; i++) {
@@ -48,10 +47,10 @@ window.isSkillUnlocked = function(sId) {
 };
 
 window.canUnlockSkill = function(sId) {
-  var sk = window.SkillDB[sId];
+  var sk = window.SkillDB && window.SkillDB[sId];
   if (!sk || window.isSkillUnlocked(sId)) return false;
 
-  if (sk.secretParasite && (State.variables.parasites || 0) < 100 && !window.isSkillUnlocked(sk.parent)) {
+  if (sk.secretParasite && (State.variables.parasiteLoad || 0) < 100 && !window.isSkillUnlocked(sk.parent)) {
     return false;
   }
 
@@ -77,7 +76,7 @@ window.getSkillStatBonus = function(statKey) {
   if (!Array.isArray(sv.unlockedSkills)) return 0;
   var total = 0;
   for (var i = 0; i < sv.unlockedSkills.length; i++) {
-    var sk = window.SkillDB[sv.unlockedSkills[i]];
+    var sk = window.SkillDB && window.SkillDB[sv.unlockedSkills[i]];
     if (sk && sk.stats && typeof sk.stats[statKey] === "number") {
       total += sk.stats[statKey];
     }

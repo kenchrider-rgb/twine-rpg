@@ -1,14 +1,40 @@
 /* =========================================================================
-   1. ANATOMY & GENDER HELPER
+   1. ANATOMY & FUTANARI EVOLUTION HELPER
    ========================================================================= */
-window.applyGenderAnatomy = function(gender) {
+window.applyGenderAnatomy = function(mode) {
   var sv = State.variables;
-  if (gender === "Female") {
-    sv.body = { penis: false, vagina: true, breasts: "medium", anus: true };
-  } else if (gender === "Male") {
-    sv.body = { penis: true, vagina: false, breasts: "flat", anus: true };
+  if (mode === "Futanari" || (sv.body && sv.body.futanariStage > 0)) {
+    sv.gender = "Futanari";
+    sv.body = {
+      vagina: true,
+      breasts: (sv.body && sv.body.breasts) ? sv.body.breasts : "medium",
+      anus: true,
+      penis: true,
+      futanariStage: Math.max(1, (sv.body && sv.body.futanariStage) ? sv.body.futanariStage : 1)
+    };
   } else {
-    sv.body = { penis: true, vagina: true, breasts: "small", anus: true };
+    sv.gender = "Female";
+    sv.body = {
+      vagina: true,
+      breasts: (sv.body && sv.body.breasts) ? sv.body.breasts : "medium",
+      anus: true,
+      penis: false,
+      futanariStage: 0
+    };
+  }
+};
+
+window.applyFutanariStage = function(stage) {
+  var sv = State.variables;
+  if (!sv.body) window.applyGenderAnatomy("Female");
+  var st = Math.max(0, Math.floor(stage || 0));
+  sv.body.futanariStage = st;
+  if (st >= 1) {
+    sv.gender = "Futanari";
+    sv.body.penis = true;
+  } else {
+    sv.gender = "Female";
+    sv.body.penis = false;
   }
 };
 

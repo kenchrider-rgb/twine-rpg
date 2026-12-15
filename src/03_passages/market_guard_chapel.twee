@@ -103,8 +103,8 @@ A canvas-covered wooden stall stacked with dried provisions, stoppered flasks, a
   <</link>><br>
 
 <hr style="border-color: #333; margin: 12px 0;">
-• <<link "[Grace 7] Attempt to palm a Bread Loaf while Garrick turns away">>
-    <<if window.rollCheck("grace", 7)>>
+• <<link "[Grace] Attempt to palm a Bread Loaf while Garrick turns away">>
+    <<if window.rollCheck("physique", "grace", 7).success>>
       <<run window.addItem("bread", 1)>>
       <<set $stats.crime.pocketsPicked += 1>>
       <<set $stats.crime.stolenValue += 5>>
@@ -152,8 +152,8 @@ A grizzled town guard in a dented chain shirt leans on his halberd near the ston
     <<goto "NPC_Marek">>
   <</link>><br>
 
-• <<link "[Influence 6] Persuade him to share patrol schedules">>
-    <<if window.rollCheck("influence", 6)>>
+• <<link "[Influence] Persuade him to share patrol schedules">>
+    <<if window.rollCheck("mind", "influence", 6).success>>
       <<set $stats.social.persuasions += 1>>
       <<run window.gainPillarXP("mind", 5)>>
       <<set _marekReply = 'Marek lowers his voice. "The eastern gate watch changes at 23:00. Fifteen minutes where nobody\'s looking."'>>
@@ -163,8 +163,8 @@ A grizzled town guard in a dented chain shirt leans on his halberd near the ston
     <<goto "NPC_Marek">>
   <</link>><br>
 
-• <<link "[Might 7] Intimidate him into backing down">>
-    <<if window.rollCheck("might", 7)>>
+• <<link "[Might] Intimidate him into backing down">>
+    <<if window.rollCheck("physique", "might", 7).success>>
       <<set $stats.social.intimidations += 1>>
       <<run window.gainPillarXP("physique", 5)>>
       <<set _marekReply = "You step close, letting him see the cold killer's focus in your eyes. Marek swallows hard and steps aside.">>

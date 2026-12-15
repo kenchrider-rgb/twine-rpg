@@ -1,23 +1,23 @@
 window.PerkDB = {
   "iron_muscle": {
     name: "Iron Muscle",
-    desc: "+5 to Strength.",
+    desc: "Hardened fibers grant +2 Might.",
     icon: "🏋️",
-    stats: { strength: 5 },
+    stats: { might: 2 },
     check: function() { return State.variables.stats.combat.hitsTaken >= 5; }
   },
   "iron_skin": {
     name: "Iron Skin",
-    desc: "-5 Physical damage taken.",
+    desc: "Calloused flesh reduces incoming physical damage by 3.",
     icon: "🛡️",
-    stats: { damageReduce: 5 },
+    stats: { damageReduce: 3 },
     check: function() { return State.variables.stats.combat.hitsTaken >= 10; }
   },
   "efficient_metabolism": {
     name: "Efficient Metabolism",
-    desc: "-50% Energy drain per action.",
+    desc: "+1 Grit and -25% combat stamina drain.",
     icon: "🍖",
-    stats: { energyDrainMult: 0.5 },
+    stats: { grit: 1, energyDrainMult: 0.75 },
     check: function() { return State.variables.stats.survival.exhaustionCount >= 2; }
   },
   "frugal_trader": {
@@ -29,9 +29,9 @@ window.PerkDB = {
   },
   "abyssal_taint": {
     name: "Abyssal Taint",
-    desc: "Dark power sharpens your mind (+3 Intelligence), but mortals recoil (-3 Charisma) and Light Altars reject you.",
+    desc: "Dark power sharpens your arcane focus (+2 Will), but mortals recoil (-2 Influence) and Light Altars reject you.",
     icon: "🩸",
-    stats: { intelligence: 3, charisma: -3 },
+    stats: { will: 2, influence: -2 },
     check: function() { return State.variables.stats.corruption.corruptionLevel >= 10; }
   }
 };

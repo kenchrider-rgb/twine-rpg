@@ -1,6 +1,6 @@
 window.canCraftRecipe = function(recipeId) {
   var sv = State.variables;
-  var rec = window.RecipeDB[recipeId];
+  var rec = window.RecipeDB && window.RecipeDB[recipeId];
   if (!rec) return false;
   if (rec.reqSkill && !window.hasSkill(rec.reqSkill)) return false;
   var keys = Object.keys(rec.ingredients);
@@ -14,7 +14,7 @@ window.canCraftRecipe = function(recipeId) {
 window.craftRecipe = function(recipeId) {
   var sv = State.variables;
   if (!sv.gear) sv.gear = { weapon: null, armor: null };
-  var rec = window.RecipeDB[recipeId];
+  var rec = window.RecipeDB && window.RecipeDB[recipeId];
   if (!rec || !window.canCraftRecipe(recipeId)) return "Missing required materials or skill.";
 
   var keys = Object.keys(rec.ingredients);
@@ -24,13 +24,17 @@ window.craftRecipe = function(recipeId) {
   }
 
   window.addItem(rec.output.id, rec.output.qty);
-  if (rec.statKey && sv.stats.craft[rec.statKey] !== undefined) {
+  if (rec.statKey && sv.stats && sv.stats.craft && sv.stats.craft[rec.statKey] !== undefined) {
     sv.stats.craft[rec.statKey] += 1;
   }
-  if (rec.xp) {
+
+  if (rec.xp && typeof window.gainPillarXP === "function") {
     var xpKeys = Object.keys(rec.xp);
     for (var j = 0; j < xpKeys.length; j++) {
-      window.gainDisciplineXP(xpKeys[j], rec.xp[xpKeys[j]]);
+      var tag = xpKeys[j];
+      var amt = Math.max(1, Math.round(rec.xp[tag] * 0.5));
+      var pillar = (tag === "body" || tag === "survival" || tag === "physique") ? "physique" : "mind";
+      window.gainPillarXP(pillar, amt);
     }
   }
 
@@ -100,7 +104,7 @@ window.useItem = function(id) {
   return _origUseItem(id);
 };
 
-/* Extend combat engine for Spring-Traps and Gear bonuses */
+/* Extend multi-enemy combat engine for Spring-Traps and Gear bonuses */
 var _origProcessCombatTurn = window.processCombatTurn;
 window.processCombatTurn = function(command) {
   var sv = State.variables;
@@ -108,38 +112,59 @@ window.processCombatTurn = function(command) {
   var c = sv.combat;
   if (!c || c.outcome) return;
 
-  if (command === "deploy_trap" && c.range === "distant" && (sv.inventory["spring_trap"] || 0) > 0) {
+  var tIdx = c.targetIdx || 0;
+  var target = c.enemies && c.enemies[tIdx];
+
+  if (command === "deploy_trap" && c.phase === "stance" && target && (sv.inventory["spring_trap"] || 0) > 0) {
     sv.inventory["spring_trap"] -= 1;
-    var agi = window.getStat("agility");
-    var trapDmg = 14 + (agi * 2);
+    var grace = window.getCombatStat("grace");
+    var craft = window.getCombatStat("craft");
+    var trapDmg = 14 + grace + craft;
     var guardBreak = window.hasSkill("crf_t2_ambush") ? 60 : 30;
-    c.enemy.hp = Math.max(0, c.enemy.hp - trapDmg);
-    c.enemy.guard = Math.max(0, c.enemy.guard - guardBreak);
-    c.enemy.staggered = 1;
+    target.hp = Math.max(0, target.hp - trapDmg);
+    target.guard = Math.max(0, target.guard - guardBreak);
+    target.staggered = 1;
     sv.stats.survival.trapsSet += 1;
-    window.gainDisciplineXP("craft", 14);
-    window.gainDisciplineXP("survival", 16);
-    c.log = ["🪤 SNAP! " + c.enemy.name + " steps straight into your spring-trap (-" + trapDmg + " HP, -" + guardBreak + " Guard, Staggered)!"];
-    if (c.enemy.hp <= 0) {
-      c.outcome = "victory";
-      c.outcomeText = c.enemy.name + " collapses in the bloodied jaws of your trap!";
-      sv.stats.combat.combatsWon += 1;
+    window.gainPillarXP("mind", 6);
+    window.gainPillarXP("physique", 6);
+    c.log = ["🪤 SNAP! " + target.name + " steps straight into your spring-trap (-" + trapDmg + " HP, -" + guardBreak + " Guard, Staggered)!"];
+
+    if (target.hp <= 0) {
+      target.defeatedLogged = true;
+      if (typeof window.freeEnemySlots === "function") window.freeEnemySlots(c, tIdx);
+      sv.stats.combat.kills += 1;
+      sv.money = (sv.money || 0) + target.lootCoins;
+      c.log.push("💀 " + target.name + " collapses in the bloodied jaws of your trap! (+" + target.lootCoins + " coins)");
+      var anyLeft = c.enemies.some(function(en) { return en.hp > 0 && en.arousal < 100; });
+      if (!anyLeft) {
+        c.outcome = "victory";
+        c.outcomeText = "Your spring-trap finishes off the last attacker!";
+        sv.stats.combat.combatsWon += 1;
+      }
     }
     return;
   }
 
-  var prevHp = c.enemy.hp;
+  var prevHp = target ? target.hp : 0;
   var prevPlayerHp = sv.health;
   _origProcessCombatTurn(command);
 
-  /* Apply Forged Scrap Shiv (+4 melee damage) */
-  if (sv.gear.weapon === "iron_shiv" && (command === "heavy_strike" || command === "feint_jab") && c.enemy.hp < prevHp) {
-    c.enemy.hp = Math.max(0, c.enemy.hp - 4);
+  /* Apply Forged Scrap Shiv (+4 melee damage on Stance strikes) */
+  if (sv.gear.weapon === "iron_shiv" && target && (command === "heavy_strike" || command === "feint_jab") && target.hp < prevHp && !target.defeatedLogged) {
+    target.hp = Math.max(0, target.hp - 4);
     c.log.push("🗡️ Your Forged Scrap Shiv bites deeper (-4 bonus HP).");
-    if (c.enemy.hp <= 0 && !c.outcome) {
-      c.outcome = "victory";
-      c.outcomeText = "Your blade finishes off " + c.enemy.name + ", forcing them to collapse!";
-      sv.stats.combat.combatsWon += 1;
+    if (target.hp <= 0) {
+      target.defeatedLogged = true;
+      if (typeof window.freeEnemySlots === "function") window.freeEnemySlots(c, tIdx);
+      sv.stats.combat.kills += 1;
+      sv.money = (sv.money || 0) + target.lootCoins;
+      c.log.push("💀 Your blade finishes off " + target.name + "! (+" + target.lootCoins + " coins)");
+      var stillActive = c.enemies.some(function(en) { return en.hp > 0 && en.arousal < 100; });
+      if (!stillActive && !c.outcome) {
+        c.outcome = "victory";
+        c.outcomeText = "Your blade finishes off the last attacker, securing the area!";
+        sv.stats.combat.combatsWon += 1;
+      }
     }
   }
 

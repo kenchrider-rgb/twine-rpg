@@ -1,5 +1,8 @@
 window.addItem = function(id, qty) {
   qty = qty || 1;
+  if (!State.variables.inventory) {
+    State.variables.inventory = {};
+  }
   if (!State.variables.inventory[id]) {
     State.variables.inventory[id] = 0;
   }
@@ -7,11 +10,13 @@ window.addItem = function(id, qty) {
 };
 
 window.useItem = function(id) {
-  var inv = State.variables.inventory;
+  var sv = State.variables;
+  if (!sv.inventory) sv.inventory = {};
+  var inv = sv.inventory;
   if (!inv[id] || inv[id] <= 0) return "You don't have that item.";
 
   inv[id] -= 1;
-  var sv = State.variables;
+  var maxArousal = sv.maxArousal || 100;
 
   if (id === "waterskin") {
     sv.thirst = Math.clamp(sv.thirst + 35, 0, 100);
@@ -33,7 +38,7 @@ window.useItem = function(id) {
     sv.health = Math.clamp(sv.health + 25, 0, sv.maxHealth);
     sv.pain = Math.clamp((sv.pain || 0) - 20, 0, 100);
     sv.stats.survival.injuriesTreated += 1;
-    window.gainDisciplineXP("body", 12);
+    window.gainPillarXP("physique", 6);
     window.checkPassives();
     return "You bind your wounds tightly with clean linen. (+25 HP, -20 Pain)";
   }
@@ -43,7 +48,7 @@ window.useItem = function(id) {
   }
   if (id === "blood_herb") {
     sv.health = Math.clamp(sv.health + 12, 0, sv.maxHealth);
-    sv.pain = Math.clamp(sv.pain + 5, 0, 100);
+    sv.pain = Math.clamp((sv.pain || 0) + 5, 0, 100);
     return "You chew the bitter crimson leaf. Your wounds clot faster (+12 HP, +5 Pain).";
   }
   if (id === "bitter_root") {
@@ -54,9 +59,9 @@ window.useItem = function(id) {
   if (id === "crimson_vial") {
     sv.health = Math.max(1, sv.health - 10);
     sv.mana = Math.clamp(sv.mana + 40, 0, sv.maxMana);
-    sv.arousal = Math.clamp(sv.arousal + 15, 0, sv.maxArousal);
+    sv.arousal = Math.clamp(sv.arousal + 15, 0, maxArousal);
     sv.stats.corruption.corruptionLevel += 2;
-    window.gainDisciplineXP("mind", 15);
+    window.gainPillarXP("mind", 15);
     window.checkPassives();
     return "The thick crimson liquid burns like fire, flooding your veins with dark mana and heat.";
   }
@@ -65,11 +70,14 @@ window.useItem = function(id) {
 
 window.scavengeSpot = function(spotType) {
   var sv = State.variables;
-  var bonusQty = window.hasSkill("srv_t2_yield") ? 1 : 0;
+  var hasSk = function(id) {
+    return typeof window.isSkillUnlocked === "function" ? window.isSkillUnlocked(id) : false;
+  };
+  var bonusQty = hasSk("srv_t2_yield") ? 1 : 0;
   var found = [];
 
   if (spotType === "town_alley") {
-    var trashBonus = window.hasSkill("srv_t1_scav") ? 1 : 0;
+    var trashBonus = hasSk("srv_t1_scav") ? 1 : 0;
     var r = Math.random();
     if (r < 0.35) {
       var coins = 2 + Math.floor(Math.random() * 4) + trashBonus;
@@ -97,7 +105,7 @@ window.scavengeSpot = function(spotType) {
   }
 
   if (spotType === "forest_herbs") {
-    var herbBonus = window.hasSkill("srv_t1_herb") ? 1 : 0;
+    var herbBonus = hasSk("srv_t1_herb") ? 1 : 0;
     var hQty = 1 + herbBonus + bonusQty;
     window.addItem("blood_herb", hQty);
     sv.stats.survival.herbsGathered += hQty;

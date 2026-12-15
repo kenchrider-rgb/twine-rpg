@@ -67,10 +67,7 @@ window.ItemDB = {
     icon: "🧵",
     usable: false,
     desc: "Dirty fabric strips. Can be boiled into bandages or used in trap-making."
-  }
-};
-
-Object.assign(window.ItemDB, {
+  },
   "healing_potion": {
     name: "Crimson Healing Tonic",
     icon: "🍷",
@@ -93,7 +90,7 @@ Object.assign(window.ItemDB, {
     name: "Salvaged Spring-Trap",
     icon: "🪤",
     usable: false,
-    desc: "Deploy at Distant range in combat to deal heavy damage, shatter Guard, and stagger the foe."
+    desc: "Deploy during Stance phase (before grappling) to deal heavy damage, shatter Guard, and stagger the target."
   },
   "iron_shiv": {
     name: "Forged Scrap Shiv",
@@ -107,4 +104,4 @@ Object.assign(window.ItemDB, {
     usable: true,
     desc: "Equip to reduce incoming physical damage by 2."
   }
-});
+};

@@ -34,17 +34,34 @@ One thing was certain — you could never return to the village you once called 
 
 :: Start {"position":"350,300","size":"100,100"}
 <<nobr>>
-/* Fallback defaults if variables are empty */
+/* Safe defaults & initialization */
 <<set $playerName = $playerName || "Traveler">>
 <<set $age = $age || 20>>
-<<set $gender = $gender || "Male">>
+<<set $gender = "Female">>
+
 <<if !$body>>
-  <<run window.applyGenderAnatomy($gender)>>
+  <<if typeof window.applyFutanariStage === "function">>
+    <<run window.applyFutanariStage(0)>>
+  <<elseif typeof window.applyGenderAnatomy === "function">>
+    <<run window.applyGenderAnatomy("Female")>>
+  <<else>>
+    <<set $body = { penis: false, vagina: true, breasts: "medium", futanariStage: 0 }>>
+  <</if>>
+<</if>>
+<<if !$body.breasts || $body.breasts is "flat">>
+  <<set $body.breasts = "medium">>
+<</if>>
+<<if typeof $body.futanariStage !== "number">>
+  <<set $body.futanariStage = $body.penis ? 1 : 0>>
+<</if>>
+
+<<if typeof window.ensureBodyMastery === "function">>
+  <<run window.ensureBodyMastery()>>
 <</if>>
 
 <h1>Character Creation</h1>
 
-<fieldset>
+<fieldset style="margin-bottom: 12px; border-radius: 6px;">
   <legend><b>Profile Settings</b></legend>
   <b>Name:</b><br>
   <<textbox "$playerName" $playerName>><br><br>
@@ -52,36 +69,52 @@ One thing was certain — you could never return to the village you once called 
   <b>Age:</b><br>
   <<numberbox "$age" $age 16 80>><br><br>
 
-  <b>Gender Identity:</b><br>
-  <<listbox "$gender">>
-    <<option "Male">>
-    <<option "Female">>
-    <<option "Other">>
-  <</listbox>>
-  <span style="margin-left: 8px;">
-    <<link "[Apply Default Anatomy for Gender]">>
-      <<run window.applyGenderAnatomy($gender)>>
-      <<goto "Start">>
-    <</link>>
-  </span>
+  <b>Sex / Identity:</b> <span style="color: #f48fb1;"><b>Female</b></span>
+  <<if $body.futanariStage > 0>>
+    <span style="color: #ce93d8;"> (Futanari — Stage <<= $body.futanariStage>>)</span>
+  <</if>>
 </fieldset>
 
-<fieldset>
-  <legend><b>Anatomy & Physical Traits (Affects NPC Attraction & Combat)</b></legend>
-  <label><<checkbox "$body.penis" false true autocheck>> Has Penis</label> &nbsp;|&nbsp;
-  <label><<checkbox "$body.vagina" false true autocheck>> Has Vagina</label><br><br>
+<fieldset style="margin-bottom: 12px; border-radius: 6px;">
+  <legend><b>Anatomy &amp; Body Proportions</b></legend>
+  <b>Base Anatomy:</b>
+  <<if $body.futanariStage is 0>>
+    <span style="color: #81c784;"><b>Female (Standard)</b></span> |
+    <<link "Switch to Futanari (Stage 1)">>
+      <<if typeof window.applyFutanariStage === "function">>
+        <<run window.applyFutanariStage(1)>>
+      <<else>>
+        <<set $body.penis = true>>
+        <<set $body.vagina = true>>
+        <<set $body.futanariStage = 1>>
+      <</if>>
+      <<goto "Start">>
+    <</link>>
+  <<else>>
+    <<link "Switch to Female (Standard)">>
+      <<if typeof window.applyFutanariStage === "function">>
+        <<run window.applyFutanariStage(0)>>
+      <<else>>
+        <<set $body.penis = false>>
+        <<set $body.vagina = true>>
+        <<set $body.futanariStage = 0>>
+      <</if>>
+      <<goto "Start">>
+    <</link>> |
+    <span style="color: #ce93d8;"><b>Futanari (Stage 1)</b></span>
+  <</if>>
+  <br><br>
 
   <b>Chest / Breasts:</b>
   <<listbox "$body.breasts">>
-    <<option "flat">>
     <<option "small">>
     <<option "medium">>
     <<option "large">>
   <</listbox>>
 </fieldset>
 
-<fieldset>
-  <legend><b>Initial Status & Pillars</b></legend>
+<fieldset style="margin-bottom: 12px; border-radius: 6px;">
+  <legend><b>Initial Status &amp; Pillars</b></legend>
   <b>HP:</b> $health / $maxHealth &nbsp;|&nbsp;
   <b>Mana:</b> $mana / $maxMana &nbsp;|&nbsp;
   <b>Stamina:</b> $stamina / $maxStamina &nbsp;|&nbsp;
@@ -100,6 +133,12 @@ One thing was certain — you could never return to the village you once called 
 <<button "Confirm & Enter Sandbox">>
   <<if $playerName.trim() is "">>
     <<set $playerName = "Traveler">>
+  <</if>>
+  <<if typeof window.ensureBodyMastery === "function">>
+    <<run window.ensureBodyMastery()>>
+  <</if>>
+  <<if typeof window.syncCoreStats === "function">>
+    <<run window.syncCoreStats()>>
   <</if>>
   <<goto "Town_Square">>
 <</button>>

@@ -99,8 +99,8 @@ Marta leans her elbows on the counter, sizing you up with sharp, tired eyes.
   <</link>><br>
 
 • <<if !$hasInnRoom>>
-    <<link "[Influence 7] Haggle for a cheaper room (10 coins)">>
-      <<if window.rollCheck("influence", 7)>>
+    <<link "[Influence] Haggle for a cheaper room (10 coins)">>
+      <<if window.rollCheck("mind", "influence", 7).success>>
         <<if $money >= 10>>
           <<set $money -= 10>>
           <<set $hasInnRoom = true>>

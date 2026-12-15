@@ -51,7 +51,7 @@ window.SkillDB = {
   "bdy_t1_atk": {
     id: "bdy_t1_atk", branch: "might", tier: 1, col: 0, parent: null,
     name: "Crushing Blows", icon: "🗡️", typeLabel: "PASSIVE",
-    desc: "Increases physical melee damage and Guard break by +4 (+2 Might).",
+    desc: "Increases physical melee damage and Guard break (+2 Might).",
     reqRank: 1, statPath: "combat.attacksMade", reqCount: 5, reqLabel: "Attacks made",
     stats: { might: 2 }
   },
@@ -72,9 +72,9 @@ window.SkillDB = {
   "bdy_t2_war": {
     id: "bdy_t2_war", branch: "might", tier: 2, col: 0, parent: "bdy_t1_atk",
     name: "Relentless Cleave", icon: "🪓", typeLabel: "PASSIVE",
-    desc: "Victories harden your body: +3 Might and +25% critical strike chance.",
+    desc: "Victories harden your body: +3 Might and +1 Grit.",
     reqRank: 2, statPath: "combat.combatsWon", reqCount: 2, reqLabel: "Combats won",
-    stats: { might: 3 }
+    stats: { might: 3, grit: 1 }
   },
   "bdy_t2_iron": {
     id: "bdy_t2_iron", branch: "might", tier: 2, col: 1, parent: "bdy_t1_def",
@@ -130,7 +130,7 @@ window.SkillDB = {
   "srv_t2_vanish": {
     id: "srv_t2_vanish", branch: "grace", tier: 2, col: 2, parent: "srv_t1_evd",
     name: "Shadow Step", icon: "🌑", typeLabel: "PASSIVE",
-    desc: "+3 Grace; fleeing from distant combat almost always succeeds.",
+    desc: "+3 Grace; fleeing during the Stance phase almost always succeeds.",
     reqRank: 2, statPath: "combat.dodges", reqCount: 4, reqLabel: "Successful dodges",
     stats: { grace: 3 }
   },
@@ -197,7 +197,7 @@ window.SkillDB = {
   "lst_t1_sub": {
     id: "lst_t1_sub", branch: "influence", tier: 1, col: 2, parent: null,
     name: "Tactical Yield", icon: "⛓️", typeLabel: "ACTIVE",
-    desc: "Unlocks 'Invite Clinch' at range to lure an opponent into close quarters while dropping their Guard.",
+    desc: "Unlocks 'Invite Clinch' in Stance phase to lure an opponent into close quarters while dropping their Guard.",
     reqRank: 1, statPath: "adult.submissionCount", reqCount: 1, reqLabel: "Submissive encounters",
     stats: {}
   },
@@ -210,8 +210,8 @@ window.SkillDB = {
   },
   "lst_t2_siphon": {
     id: "lst_t2_siphon", branch: "influence", tier: 2, col: 1, parent: "lst_t1_sed",
-    name: "Essence Siphon", icon: "🔮", typeLabel: "ACTIVE CLINCH",
-    desc: "Unlocks 'Essence Kiss' in clinch: steals +18 Mana and +10 Stamina from aroused foes (+1 Will).",
+    name: "Essence Siphon", icon: "🔮", typeLabel: "ACTIVE GRAPPLE",
+    desc: "Unlocks 'Essence Kiss' in grapple: steals +18 Mana and +10 Stamina from aroused foes (+1 Will).",
     reqRank: 2, statPath: "adult.sexCount", reqCount: 2, reqLabel: "Intimate encounters",
     stats: { will: 1 }
   },
@@ -231,8 +231,8 @@ window.SkillDB = {
   },
   "lst_t3_rhythm": {
     id: "lst_t3_rhythm", branch: "influence", tier: 3, col: 1, parent: "lst_t2_siphon",
-    name: "Serpent's Rhythm", icon: "🐍", typeLabel: "ACTIVE CLINCH",
-    desc: "Unlocks 'Serpent's Rhythm' during penetration: deals massive arousal to the enemy while halving your own.",
+    name: "Serpent's Rhythm", icon: "🐍", typeLabel: "ACTIVE GRAPPLE",
+    desc: "Unlocks 'Serpent's Rhythm' during intimate grapple: deals massive arousal to the enemy while halving your own.",
     reqRank: 3, statPath: "adult.dominationCount", reqCount: 2, reqLabel: "Dominant encounters",
     stats: { grace: 2, influence: 2 }
   },

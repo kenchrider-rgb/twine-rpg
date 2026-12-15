@@ -2,6 +2,9 @@
 <<if previous() && previous() !== "Disciplines">>
   <<set $menuReturnPassage = previous()>>
 <</if>>
+<<if typeof window.ensureBodyMastery === "function">>
+  <<run window.ensureBodyMastery()>>
+<</if>>
 
 <div class="game-container">
 
@@ -77,7 +80,7 @@
     </div>
 
   /* =======================================================================
-     РЕЖИМ 2: ЗАГАЛЬНИЙ ОГЛЯД PHYSIQUE ТА MIND (коли жодна гілка не відкрита)
+     РЕЖИМ 2: ЗАГАЛЬНИЙ ОГЛЯД PHYSIQUE, MIND ТА BODY MASTERY
      ======================================================================= */
   <<else>>
     <h2>🧬 Body & Mind Progression</h2>
@@ -158,6 +161,51 @@
                   Skill Tree
                 </button>
               <</capture>>
+            </div>
+          </div>
+        <</for>>
+      </div>
+    </div>
+
+    /* --- BODY PART MASTERY (Unified Hands + 5 Parts) --- */
+    <div style="background: #181417; border: 1px solid #f06292; border-radius: 8px; padding: 14px; margin-bottom: 18px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <span style="font-size: 1.05em; font-weight: bold; color: #f06292;">🔥 Body Part Mastery (7-Slot Combat)</span>
+        <span style="font-size: 0.8em; color: #bbb;">
+          Lewd Slots: <b><<= (window.canUseLewdSlotActions() ? "Unlocked" : "Locked (Need Lewd 20% or Part Lv.2)")>></b>
+        </span>
+      </div>
+
+      <div style="font-size: 0.8em; color: #aaa; margin-bottom: 10px;">
+        Limbs: L-Arm <i><<= $bodyParts.leftArm>></i> · R-Arm <i><<= $bodyParts.rightArm>></i> ·
+        L-Leg <i><<= $bodyParts.leftLeg>></i> · R-Leg <i><<= $bodyParts.rightLeg>></i>
+        <<if $body && $body.futanariStage > 0>> · <span style="color: #ce93d8;">Futanari Stage <<= $body.futanariStage>></span><</if>>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px;">
+        <<set _bmList = [
+          { key: "hands",   label: "🤚 Hands (Both)", slot: "rightHand" },
+          { key: "mouth",   label: "👄 Mouth",        slot: "mouth" },
+          { key: "breasts", label: "🍒 Breasts",      slot: "breasts" },
+          { key: "vagina",  label: "🔥 Vagina",       slot: "vagina" },
+          { key: "anal",    label: "🍑 Anal",         slot: "anal" },
+          { key: "legs",    label: "🦵 Legs",         slot: "legs" }
+        ]>>
+        <<for _bm range _bmList>>
+          <<set _tr = $bodyMastery[_bm.key]>>
+          <<set _bf = window.getBodySlotBuff(_bm.slot)>>
+          <div style="background: #121212; border: 1px solid #2c2c2c; border-radius: 6px; padding: 8px; font-size: 0.82em;">
+            <div style="display: flex; justify-content: space-between;">
+              <b><<= _bm.label>></b>
+              <span style="color: #f48fb1;">Lv.<<= _tr.level>></span>
+            </div>
+            <progress @max="_tr.nextXp" @value="_tr.xp" style="width: 100%; height: 4px; accent-color: #f06292; margin: 4px 0;"></progress>
+            <div style="font-size: 0.88em; color: #90a4ae;">
+              <<if _bm.key is "hands">>
+                +<<= _bf.lustBonus>> Lust / +<<= _bf.breakBonus>> Escape <i>per hand</i>
+              <<else>>
+                +<<= _bf.lustBonus>> Lust · +<<= _bf.breakBonus>> Escape
+              <</if>>
             </div>
           </div>
         <</for>>
@@ -294,10 +342,10 @@
 :: Debug_Console {"position":"350,500","size":"100,100"}
 <<nobr>>
 <h1>🧪 Sandbox Debug & Mechanics Tester</h1>
-<p><i>Test hybrid encounters, uncapped Physique/Mind leveling, threat escalation, and corruption.</i></p>
+<p><i>Test 1–3 enemy encounters, 7-slot grapple controls, unified Hands mastery, and Futanari evolution.</i></p>
 
 <fieldset style="margin-bottom: 12px; border-color: #ef9a9a;">
-  <legend><b>⚔️ Test Encounters & Threat Scaling</b></legend>
+  <legend><b>⚔️ Test Encounters (1 to 3 Enemies) & Threat Scaling</b></legend>
   • <b>Current Threat:</b> Town $regionThreat.town% | Forest $regionThreat.forest% | Ruins $regionThreat.ruins%<br>
   • <<link "Raise Threat in All Zones (+35%)">>
       <<set $regionThreat.town = Math.clamp($regionThreat.town + 35, 0, 100)>>
@@ -309,30 +357,30 @@
       <<set $regionThreat = { town: 0, forest: 0, ruins: 0 }>>
       <<goto "Debug_Console">>
     <</link>><br><br>
-  • <<link "Encounter: Drunken Patron (Lv.1, Male, BI)">>
+  • <<link "1v1: Drunken Patron (Lv.1, BI)">>
       <<run window.startEncounter("drunk_patron", "Debug_Console", true, "town")>>
       <<goto "Combat_Encounter">>
     <</link>><br>
-  • <<link "Encounter: Alley Cutthroat (Lv.3, Male, STRAIGHT)">>
+  • <<link "1v1: Alley Cutthroat (Lv.3, STRAIGHT)">>
       <<run window.startEncounter("cutthroat", "Debug_Console", true, "town")>>
       <<goto "Combat_Encounter">>
     <</link>><br>
-  • <<link "Encounter: Rogue Huntress (Lv.4, Female, STRAIGHT)">>
-      <<run window.startEncounter("rogue_huntress", "Debug_Console", false, "forest")>>
+  • <<link "1v2: Alley Ambush (2x Cutthroats)">>
+      <<run window.startEncounter(["cutthroat", "cutthroat"], "Debug_Console", true, "town")>>
       <<goto "Combat_Encounter">>
     <</link>><br>
-  • <<link "Encounter: Orc Raider Scout (Lv.6, Male, PREDATOR)">>
-      <<run window.startEncounter("orc_scout", "Debug_Console", false, "forest")>>
+  • <<link "1v3: Forest Gang (Cutthroat + Huntress + Orc Scout)">>
+      <<run window.startEncounter(["cutthroat", "rogue_huntress", "orc_scout"], "Debug_Console", false, "forest")>>
       <<goto "Combat_Encounter">>
     <</link>><br>
-  • <<link "Encounter: Blight-Sworn Sentinel (Lv.10, Male, BI — Ruins)">>
+  • <<link "1v1 Boss: Blight-Sworn Sentinel (Lv.10 — Ruins)">>
       <<run window.startEncounter("corrupted_knight", "Debug_Console", false, "ruins")>>
       <<goto "Combat_Encounter">>
     <</link>>
 </fieldset>
 
 <fieldset style="margin-bottom: 12px; border-color: #ce93d8;">
-  <legend><b>🧬 Physique & Mind + Branches Boosters</b></legend>
+  <legend><b>🧬 Physique, Mind, Body Mastery & Anatomy</b></legend>
   • <<link "+250 Physique XP">>
       <<run window.gainPillarXP("physique", 250)>>
       <<goto "Debug_Console">>
@@ -355,6 +403,29 @@
       <<set $mind.will += 1>>
       <<run window.syncCoreStats()>>
       <<goto "Debug_Console">>
+    <</link>> |
+    <<link "+1 Level to ALL Body Parts (Hands, Mouth, etc.)">>
+      <<run window.ensureBodyMastery()>>
+      <<set $bodyMastery.hands.level += 1>>
+      <<set $bodyMastery.mouth.level += 1>>
+      <<set $bodyMastery.breasts.level += 1>>
+      <<set $bodyMastery.vagina.level += 1>>
+      <<set $bodyMastery.anal.level += 1>>
+      <<set $bodyMastery.legs.level += 1>>
+      <<goto "Debug_Console">>
+    <</link>><br>
+  • <<link "Toggle Left Arm: Healthy / Prosthetic">>
+      <<run window.ensureBodyMastery()>>
+      <<set $bodyParts.leftArm = ($bodyParts.leftArm === "prosthetic" ? "healthy" : "prosthetic")>>
+      <<goto "Debug_Console">>
+    <</link>> |
+    <<link "Anatomy: Female (Base)">>
+      <<run window.applyFutanariStage(0)>>
+      <<goto "Debug_Console">>
+    <</link>> |
+    <<link "Anatomy: Futanari (Stage 1)">>
+      <<run window.applyFutanariStage(1)>>
+      <<goto "Debug_Console">>
     <</link>><br>
   • <<link "+3 All Herbs, Vials, Scrap & Rags">>
       <<run window.addItem("blood_herb", 3)>>
@@ -364,29 +435,14 @@
       <<run window.addItem("old_rags", 4)>>
       <<goto "Debug_Console">>
     <</link>><br>
-  • <<link "+3 Scavenged Spots & +3 Herbs Gathered">>
-      <<set $stats.survival.spotsScavenged += 3>>
-      <<set $stats.survival.herbsGathered += 3>>
-      <<goto "Debug_Console">>
-    <</link>><br>
   • <<link "+3 Night Semi-Nude Walks & +20 Lewdness">>
       <<set $stats.adult.nightExposedWalks += 3>>
       <<set $stats.adult.publicExposures += 3>>
       <<set $lewdness = Math.clamp($lewdness + 20, 0, 100)>>
       <<goto "Debug_Console">>
-    <</link>><br>
-  • <<link "Set Parasite Load to 100%">>
-      <<set $parasiteLoad = 100>>
-      <<goto "Debug_Console">>
-    <</link>><br>
-  • <<link "Switch Anatomy: Female Body">>
-      <<run window.applyGenderAnatomy("Female")>>
-      <<set $gender = "Female">>
-      <<goto "Debug_Console">>
     <</link>> |
-    <<link "Switch Anatomy: Male Body">>
-      <<run window.applyGenderAnatomy("Male")>>
-      <<set $gender = "Male">>
+    <<link "Set Parasite Load to 100%">>
+      <<set $parasiteLoad = 100>>
       <<goto "Debug_Console">>
     <</link>>
 </fieldset>

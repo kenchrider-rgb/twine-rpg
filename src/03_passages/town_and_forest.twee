@@ -79,10 +79,16 @@
   • <span style="color: #777;">🗑️ Back-Alley Trash Bins (Picked clean for this $dayPhase)</span><br>
 <</if>>
 
-• <<link "Patrol the Back Alleys (15 min — Hybrid Combat Encounter)">>
+• <<link "Patrol the Back Alleys (15 min — Combat Encounter)">>
     <<set _squareMsg = "">>
     <<advanceTime 15>>
-    <<set _enemy = ($dayPhase is "Day") ? "drunk_patron" : "cutthroat">>
+    <<if $dayPhase is "Day">>
+      <<set _enemy = "drunk_patron">>
+    <<elseif $dayPhase is "Evening">>
+      <<set _enemy = "cutthroat">>
+    <<else>>
+      <<set _enemy = ["cutthroat", "cutthroat"]>>
+    <</if>>
     <<run window.startEncounter(_enemy, "Town_Square", true)>>
     <<goto "Combat_Encounter">>
   <</link>><br>
@@ -158,7 +164,13 @@ Gnarled pines and thick undergrowth press against the weathered boundary stones 
 • <<link "⚔️ Track Prey & Patrol the Dark Brush (15 min — Combat)">>
     <<set _forestMsg = "">>
     <<advanceTime 15>>
-    <<set _fEnemy = ($dayPhase is "Night") ? "orc_scout" : "rogue_huntress">>
+    <<if $dayPhase is "Night">>
+      <<set _fEnemy = "orc_scout">>
+    <<elseif $dayPhase is "Evening">>
+      <<set _fEnemy = ["rogue_huntress", "cutthroat"]>>
+    <<else>>
+      <<set _fEnemy = "rogue_huntress">>
+    <</if>>
     <<run window.startEncounter(_fEnemy, "Forest_Edge", false)>>
     <<goto "Combat_Encounter">>
   <</link>><br>
