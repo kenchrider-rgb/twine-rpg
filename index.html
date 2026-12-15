@@ -1985,10 +1985,22 @@ window.clearAllClinchSlots = function(c) {
   });
 };
 
+window.selectPhase1Tab = function(tabName) {
+  var scState = (typeof State !== "undefined") ? State : SugarCube.State;
+  var scEngine = (typeof Engine !== "undefined") ? Engine : SugarCube.Engine;
+  var c = scState.variables.combat;
+  if (!c) return;
+  c.phase1Tab = tabName;
+  scEngine.play("Combat_Encounter");
+};
+
 window.selectClinchSlot = function(slotKey) {
-  var c = State.variables.combat;
+  var scState = (typeof State !== "undefined") ? State : SugarCube.State;
+  var scEngine = (typeof Engine !== "undefined") ? Engine : SugarCube.Engine;
+  var c = scState.variables.combat;
   if (!c || !c.slots || !c.slots[slotKey] || !c.slots[slotKey].enabled) return;
   c.selectedSlot = slotKey;
+  scEngine.play("Combat_Encounter");
 };
 
 window.enterClinchPhase = function(c, initiatorIdx, initialSlotKey) {
@@ -3523,36 +3535,41 @@ window.processCombatTurn = function(command, extraArg) {
     &lt;span style=&quot;font-size: 0.75em; color: #ef9a9a; text-align: center;&quot;&gt;&lt;i&gt;Menu locked during encounter&lt;/i&gt;&lt;/span&gt;
   &lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
-&lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="4" name="Widgets" tags="widget" position="100,500" size="100,100">&lt;&lt;widget &quot;advanceTime&quot;&gt;&gt;
-  &lt;&lt;set _mins = $args[0] \vert{}\vert{} 0&gt;&gt; &lt;&lt;set _isSleeping =$args[1] || false&gt;&gt;
+&lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="4" name="Widgets" tags="widget" position="100,500" size="100,100">&lt;&lt;widget &quot;advanceTime&quot;&gt;&gt;&lt;&lt;nobr&gt;&gt;
+  &lt;&lt;set _mins = $args[0] || 0&gt;&gt;
+  &lt;&lt;set _isSleeping = $args[1] || false&gt;&gt;
   &lt;&lt;set _prevDay = $gameDay&gt;&gt;
   &lt;&lt;set $timeInMinutes += _mins&gt;&gt;
 
   /* Recalculate 24-hour clock and day counter */
   &lt;&lt;set $gameDay = Math.floor($timeInMinutes / 1440) + 1&gt;&gt;
   &lt;&lt;set $gameHour = Math.floor(($timeInMinutes % 1440) / 60)&gt;&gt;
-  &lt;&lt;set $gameMinute =$timeInMinutes % 60&gt;&gt;
+  &lt;&lt;set $gameMinute = $timeInMinutes % 60&gt;&gt;
 
   /* New day resets daily scavenging spots, inn room expiry &amp; ticks world flesh corruption */
   &lt;&lt;if $gameDay &gt; _prevDay&gt;&gt;
     &lt;&lt;set $scavengedToday = {}&gt;&gt;
-    &lt;&lt;set $worldFleshCorruption = Math.clamp($worldFleshCorruption + 2, 0, 100)&gt;&gt; &lt;&lt;if$hasInnRoom &amp;&amp; $gameDay &gt;$innRoomPaidDay&gt;&gt;
+    &lt;&lt;set $worldFleshCorruption = Math.clamp($worldFleshCorruption + 2, 0, 100)&gt;&gt;
+    &lt;&lt;if $hasInnRoom &amp;&amp; $gameDay &gt; $innRoomPaidDay&gt;&gt;
       &lt;&lt;set $hasInnRoom = false&gt;&gt;
     &lt;&lt;/if&gt;&gt;
   &lt;&lt;/if&gt;&gt;
 
   /* 3 World Phases: Day (06:00-18:00), Evening (18:00-23:00), Night (23:00-06:00) */
-  &lt;&lt;if $gameHour &gt;= 6 &amp;&amp; $gameHour &lt; 18&gt;&gt; &lt;&lt;set$dayPhase = &quot;Day&quot;&gt;&gt;
-  &lt;&lt;elseif $gameHour &gt;= 18 &amp;&amp; $gameHour &lt; 23&gt;&gt; &lt;&lt;set$dayPhase = &quot;Evening&quot;&gt;&gt;
+  &lt;&lt;if $gameHour &gt;= 6 &amp;&amp; $gameHour &lt; 18&gt;&gt;
+    &lt;&lt;set $dayPhase = &quot;Day&quot;&gt;&gt;
+  &lt;&lt;elseif $gameHour &gt;= 18 &amp;&amp; $gameHour &lt; 23&gt;&gt;
+    &lt;&lt;set $dayPhase = &quot;Evening&quot;&gt;&gt;
   &lt;&lt;else&gt;&gt;
     &lt;&lt;set $dayPhase = &quot;Night&quot;&gt;&gt;
   &lt;&lt;/if&gt;&gt;
 
   /* Physiological progression: sleeping restores energy/sleep; waking decays needs */
   &lt;&lt;if _isSleeping&gt;&gt;
-    &lt;&lt;set $sleep = Math.clamp($sleep + (_mins * 0.25), 0, 100)&gt;&gt; &lt;&lt;set$health = Math.clamp($health + (_mins * 0.05), 0,$maxHealth)&gt;&gt;
-    &lt;&lt;set $mana = Math.clamp($mana + (_mins * 0.08), 0,$maxMana)&gt;&gt;
-    &lt;&lt;set $stamina = Math.clamp($stamina + (_mins * 0.15), 0,$maxStamina)&gt;&gt;
+    &lt;&lt;set $sleep = Math.clamp($sleep + (_mins * 0.25), 0, 100)&gt;&gt;
+    &lt;&lt;set $health = Math.clamp($health + (_mins * 0.05), 0, $maxHealth)&gt;&gt;
+    &lt;&lt;set $mana = Math.clamp($mana + (_mins * 0.08), 0, $maxMana)&gt;&gt;
+    &lt;&lt;set $stamina = Math.clamp($stamina + (_mins * 0.15), 0, $maxStamina)&gt;&gt;
     &lt;&lt;set $thirst = Math.clamp($thirst - (_mins * 0.05), 0, 100)&gt;&gt;
     &lt;&lt;set $hunger = Math.clamp($hunger - (_mins * 0.04), 0, 100)&gt;&gt;
     &lt;&lt;set $hygiene = Math.clamp($hygiene - (_mins * 0.01), 0, 100)&gt;&gt;
@@ -3568,15 +3585,25 @@ window.processCombatTurn = function(command, extraArg) {
   &lt;&lt;/if&gt;&gt;
 
   /* Track extreme survival counters &amp; award Physique XP */
-  &lt;&lt;if $thirst is 0&gt;&gt;&lt;&lt;set$stats.survival.dehydrationCount += 1&gt;&gt;&lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 10)&gt;&gt;&lt;&lt;/if&gt;&gt;
-  &lt;&lt;if $hunger is 0&gt;&gt;&lt;&lt;set$stats.survival.starvationCount += 1&gt;&gt;&lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 10)&gt;&gt;&lt;&lt;/if&gt;&gt;
-  &lt;&lt;if $sleep is 0&gt;&gt;&lt;&lt;set$stats.survival.exhaustionCount += 1&gt;&gt;&lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 15)&gt;&gt;&lt;&lt;/if&gt;&gt;
+  &lt;&lt;if $thirst is 0&gt;&gt;
+    &lt;&lt;set $stats.survival.dehydrationCount += 1&gt;&gt;
+    &lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 10)&gt;&gt;
+  &lt;&lt;/if&gt;&gt;
+  &lt;&lt;if $hunger is 0&gt;&gt;
+    &lt;&lt;set $stats.survival.starvationCount += 1&gt;&gt;
+    &lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 10)&gt;&gt;
+  &lt;&lt;/if&gt;&gt;
+  &lt;&lt;if $sleep is 0&gt;&gt;
+    &lt;&lt;set $stats.survival.exhaustionCount += 1&gt;&gt;
+    &lt;&lt;run window.gainPillarXP(&quot;physique&quot;, 15)&gt;&gt;
+  &lt;&lt;/if&gt;&gt;
 
   /* Track public exposure during movement outside combat */
-  &lt;&lt;if !_isSleeping &amp;&amp; !$inCombat &amp;&amp; _mins &gt;= 5 &amp;&amp;$clothes&gt;&gt;
+  &lt;&lt;if !_isSleeping &amp;&amp; !$inCombat &amp;&amp; _mins &gt;= 5 &amp;&amp; $clothes&gt;&gt;
     &lt;&lt;set _isExposed = ($clothes.upper isnot &quot;dressed&quot; || $clothes.lower isnot &quot;dressed&quot; || $clothes.under isnot &quot;dressed&quot;)&gt;&gt;
     &lt;&lt;if _isExposed&gt;&gt;
-      &lt;&lt;set $stats.adult.publicExposures += 1&gt;&gt; &lt;&lt;if$dayPhase is &quot;Night&quot;&gt;&gt;
+      &lt;&lt;set $stats.adult.publicExposures += 1&gt;&gt;
+      &lt;&lt;if $dayPhase is &quot;Night&quot;&gt;&gt;
         &lt;&lt;set $stats.adult.nightExposedWalks += 1&gt;&gt;
         &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 8)&gt;&gt;
         &lt;&lt;set $lewdness = Math.clamp($lewdness + 2, 0, 100)&gt;&gt;
@@ -3584,53 +3611,73 @@ window.processCombatTurn = function(command, extraArg) {
         &lt;&lt;run window.gainPillarXP(&quot;mind&quot;, 5)&gt;&gt;
         &lt;&lt;set $lewdness = Math.clamp($lewdness + 1, 0, 100)&gt;&gt;
       &lt;&lt;/if&gt;&gt;
-      &lt;&lt;set $arousal = Math.clamp($arousal + 6, 0,$maxArousal)&gt;&gt;
+      &lt;&lt;set $arousal = Math.clamp($arousal + 6, 0, ($maxArousal || 100))&gt;&gt;
     &lt;&lt;/if&gt;&gt;
   &lt;&lt;/if&gt;&gt;
 
   /* Check for newly unlocked permanent passives */
-  &lt;&lt;run window.checkPassives()&gt;&gt;
+  &lt;&lt;if typeof window.checkPassives === &quot;function&quot;&gt;&gt;
+    &lt;&lt;run window.checkPassives()&gt;&gt;
+  &lt;&lt;/if&gt;&gt;
 
   /* Reset narrative alerts for the upcoming action */
   &lt;&lt;set $statusAlerts = []&gt;&gt;
 
   /* Generate narrative alerts only outside of combat */
   &lt;&lt;if !$inCombat&gt;&gt;
-    &lt;&lt;if $thirst &lt;= 75 &amp;&amp; $thirst &gt; 50&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Your mouth feels a bit dry; you should look for water soon.&quot;)&gt;&gt;
-    &lt;&lt;elseif $thirst &lt;= 50 &amp;&amp; $thirst &gt; 25&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Your throat burns with thirst. You urgently need something to drink.&quot;)&gt;&gt;
-    &lt;&lt;elseif $thirst &lt;= 25&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;You are severely dehydrated; your cracked lips sting with every breath.&quot;)&gt;&gt;
+    &lt;&lt;if $thirst &lt;= 75 &amp;&amp; $thirst &gt; 50&gt;&gt;
+      &lt;&lt;run $statusAlerts.push(&quot;Your mouth feels a bit dry; you should look for water soon.&quot;)&gt;&gt;
+    &lt;&lt;elseif $thirst &lt;= 50 &amp;&amp; $thirst &gt; 25&gt;&gt;
+      &lt;&lt;run $statusAlerts.push(&quot;Your throat burns with thirst. You urgently need something to drink.&quot;)&gt;&gt;
+    &lt;&lt;elseif $thirst &lt;= 25&gt;&gt;
+      &lt;&lt;run $statusAlerts.push(&quot;You are severely dehydrated; your cracked lips sting with every breath.&quot;)&gt;&gt;
     &lt;&lt;/if&gt;&gt;
 
-    &lt;&lt;if $hunger &lt;= 75 &amp;&amp; $hunger &gt; 50&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Your stomach gives a low rumble of mild hunger.&quot;)&gt;&gt;
-    &lt;&lt;elseif $hunger &lt;= 50 &amp;&amp; $hunger &gt; 25&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Gnawing hunger clouds your mind and saps your strength.&quot;)&gt;&gt;
-    &lt;&lt;elseif $hunger &lt;= 25&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Weakness grips your limbs from severe starvation.&quot;)&gt;&gt;
+    &lt;&lt;if $hunger &lt;= 75 &amp;&amp; $hunger &gt; 50&gt;&gt;
+      &lt;&lt;run $statusAlerts.push(&quot;Your stomach gives a low rumble of mild hunger.&quot;)&gt;&gt;
+    &lt;&lt;elseif $hunger &lt;= 50 &amp;&amp; $hunger &gt; 25&gt;&gt;
+      &lt;&lt;run $statusAlerts.push(&quot;Gnawing hunger clouds your mind and saps your strength.&quot;)&gt;&gt;
+    &lt;&lt;elseif $hunger &lt;= 25&gt;&gt;
+      &lt;&lt;run $statusAlerts.push(&quot;Weakness grips your limbs from severe starvation.&quot;)&gt;&gt;
     &lt;&lt;/if&gt;&gt;
 
-    &lt;&lt;if $sleep &lt;= 75 &amp;&amp; $sleep &gt; 50&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;A subtle wave of fatigue weighs down your shoulders.&quot;)&gt;&gt;
-    &lt;&lt;elseif $sleep &lt;= 50 &amp;&amp; $sleep &gt; 25&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Heavy drowsiness blurs your focus; you need rest.&quot;)&gt;&gt;
-    &lt;&lt;elseif $sleep &lt;= 25&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Exhaustion threatens to pull you into collapse at any moment.&quot;)&gt;&gt;
+    &lt;&lt;if $sleep &lt;= 75 &amp;&amp; $sleep &gt; 50&gt;&gt;
+      &lt;&lt;run $statusAlerts.push(&quot;A subtle wave of fatigue weighs down your shoulders.&quot;)&gt;&gt;
+    &lt;&lt;elseif $sleep &lt;= 50 &amp;&amp; $sleep &gt; 25&gt;&gt;
+      &lt;&lt;run $statusAlerts.push(&quot;Heavy drowsiness blurs your focus; you need rest.&quot;)&gt;&gt;
+    &lt;&lt;elseif $sleep &lt;= 25&gt;&gt;
+      &lt;&lt;run $statusAlerts.push(&quot;Exhaustion threatens to pull you into collapse at any moment.&quot;)&gt;&gt;
     &lt;&lt;/if&gt;&gt;
 
-    &lt;&lt;if $hygiene &lt;= 50 &amp;&amp; $hygiene &gt; 25&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Sweat and grime cling uncomfortably to your skin.&quot;)&gt;&gt;
-    &lt;&lt;elseif $hygiene &lt;= 25&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;You are covered in filth and dried blood; people will surely notice.&quot;)&gt;&gt;
+    &lt;&lt;if $hygiene &lt;= 50 &amp;&amp; $hygiene &gt; 25&gt;&gt;
+      &lt;&lt;run $statusAlerts.push(&quot;Sweat and grime cling uncomfortably to your skin.&quot;)&gt;&gt;
+    &lt;&lt;elseif $hygiene &lt;= 25&gt;&gt;
+      &lt;&lt;run $statusAlerts.push(&quot;You are covered in filth and dried blood; people will surely notice.&quot;)&gt;&gt;
     &lt;&lt;/if&gt;&gt;
 
-    &lt;&lt;if $bladder &gt;= 60 &amp;&amp; $bladder &lt; 85&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;You feel a persistent pressure in your lower abdomen.&quot;)&gt;&gt;
-    &lt;&lt;elseif $bladder &gt;= 85&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;The desperate need to relieve yourself is becoming impossible to ignore.&quot;)&gt;&gt;
+    &lt;&lt;if $bladder &gt;= 60 &amp;&amp; $bladder &lt; 85&gt;&gt;
+      &lt;&lt;run $statusAlerts.push(&quot;You feel a persistent pressure in your lower abdomen.&quot;)&gt;&gt;
+    &lt;&lt;elseif $bladder &gt;= 85&gt;&gt;
+      &lt;&lt;run $statusAlerts.push(&quot;The desperate need to relieve yourself is becoming impossible to ignore.&quot;)&gt;&gt;
     &lt;&lt;/if&gt;&gt;
 
-    &lt;&lt;if $arousal &gt;= 40 &amp;&amp; $arousal &lt; 75&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;A warm, distracting heat lingers beneath your skin.&quot;)&gt;&gt;
-    &lt;&lt;elseif $arousal &gt;= 75&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Overwhelming desire clouds your judgment and makes your pulse race.&quot;)&gt;&gt;
+    &lt;&lt;if $arousal &gt;= 40 &amp;&amp; $arousal &lt; 75&gt;&gt;
+      &lt;&lt;run $statusAlerts.push(&quot;A warm, distracting heat lingers beneath your skin.&quot;)&gt;&gt;
+    &lt;&lt;elseif $arousal &gt;= 75&gt;&gt;
+      &lt;&lt;run $statusAlerts.push(&quot;Overwhelming desire clouds your judgment and makes your pulse race.&quot;)&gt;&gt;
     &lt;&lt;/if&gt;&gt;
 
-    &lt;&lt;if $pain &gt;= 30 &amp;&amp; $pain &lt; 70&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Bruises and aches throb across your body from recent rough handling.&quot;)&gt;&gt;
-    &lt;&lt;elseif $pain &gt;= 70&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;Sharp, radiating pain makes every movement an ordeal.&quot;)&gt;&gt;
+    &lt;&lt;if $pain &gt;= 30 &amp;&amp; $pain &lt; 70&gt;&gt;
+      &lt;&lt;run $statusAlerts.push(&quot;Bruises and aches throb across your body from recent rough handling.&quot;)&gt;&gt;
+    &lt;&lt;elseif $pain &gt;= 70&gt;&gt;
+      &lt;&lt;run $statusAlerts.push(&quot;Sharp, radiating pain makes every movement an ordeal.&quot;)&gt;&gt;
     &lt;&lt;/if&gt;&gt;
 
-    &lt;&lt;if $parasiteLoad &gt;= 25&gt;&gt; &lt;&lt;run$statusAlerts.push(&quot;A strange, feverish warmth pulses beneath your skin where the flesh-spores took root (&quot; + $parasiteLoad + &quot;% Parasite Load).&quot;)&gt;&gt;
+    &lt;&lt;if $parasiteLoad &gt;= 25&gt;&gt;
+      &lt;&lt;run $statusAlerts.push(&quot;A strange, feverish warmth pulses beneath your skin where the flesh-spores took root (&quot; + $parasiteLoad + &quot;% Parasite Load).&quot;)&gt;&gt;
     &lt;&lt;/if&gt;&gt;
   &lt;&lt;/if&gt;&gt;
-&lt;&lt;/widget&gt;&gt;</tw-passagedata><tw-passagedata pid="5" name="Combat_Encounter" tags="" position="675,600" size="100,100">&lt;&lt;nobr&gt;&gt;
+&lt;&lt;/nobr&gt;&gt;&lt;&lt;/widget&gt;&gt;</tw-passagedata><tw-passagedata pid="5" name="Combat_Encounter" tags="" position="675,600" size="100,100">&lt;&lt;nobr&gt;&gt;
 &lt;&lt;set _c = $combat&gt;&gt;
 &lt;&lt;if !_c&gt;&gt;
   &lt;&lt;goto &quot;Town_Square&quot;&gt;&gt;
@@ -3639,27 +3686,6 @@ window.processCombatTurn = function(command, extraArg) {
   &lt;&lt;set _enemies = _c.enemies || [_c.enemy]&gt;&gt;
   &lt;&lt;set _canAnalyze = window.canAnalyzeEnemy()&gt;&gt;
   &lt;&lt;set _threatPct = ($regionThreat ? ($regionThreat[_c.zone] || 0) : 0)&gt;&gt;
-
-  &lt;style&gt;
-    .kp-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
-    .kp-tab-btn { padding: 7px 6px; border-radius: 6px; border: 1px solid #333; background: #181818; color: #bbb; font-weight: bold; font-size: 0.78em; cursor: pointer; text-align: center; }
-    .kp-tab-btn.active-combat { border-color: #ef5350; background: rgba(239,83,80,0.16); color: #ffcdd2; }
-    .kp-tab-btn.active-seduce { border-color: #f06292; background: rgba(240,98,146,0.16); color: #f8bbd0; }
-    .kp-tab-btn.active-control { border-color: #42a5f5; background: rgba(66,165,245,0.16); color: #bbdefb; }
-
-    .dol-slot-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-bottom: 8px; }
-    @media (max-width: 600px) { .dol-slot-grid { grid-template-columns: 1fr; } }
-    .dol-slot-card { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border-radius: 5px; border: 1px solid #2e2e2e; background: #161616; cursor: pointer; font-size: 0.78em; }
-    .dol-slot-card.is-selected { border-color: #ffb74d; background: rgba(255,183,77,0.12); }
-    .dol-slot-card.is-grabbed { border-left: 3px solid #ef5350; }
-    .dol-slot-card.is-penetrated { border-left: 3px solid #ec407a; background: rgba(236,64,122,0.1); }
-
-    .dol-tactics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-    .tactic-red button { width: 100%; border-color: #e53935 !important; background: rgba(229,57,53,0.18) !important; color: #ffcdd2 !important; }
-    .tactic-orange button { width: 100%; border-color: #fb8c00 !important; background: rgba(251,140,0,0.18) !important; color: #ffe0b2 !important; }
-    .tactic-pink button { width: 100%; border-color: #ec407a !important; background: rgba(236,64,122,0.18) !important; color: #f8bbd0 !important; }
-    .tactic-purple button { width: 100%; border-color: #ab47bc !important; background: rgba(171,71,188,0.18) !important; color: #e1bee7 !important; }
-  &lt;/style&gt;
 
   &lt;!-- COMPACT ENEMY CARDS LIST (1 TO 3 CARDS) --&gt;
   &lt;div id=&quot;combat-enemy-zone&quot; class=&quot;enemy-list&quot;&gt;
@@ -3871,15 +3897,15 @@ window.processCombatTurn = function(command, extraArg) {
       &lt;div class=&quot;combat-panel&quot; style=&quot;padding: 8px 10px;&quot;&gt;
         &lt;div class=&quot;kp-tabs&quot;&gt;
           &lt;div @class=&quot;&#39;kp-tab-btn&#39; + (_c.phase1Tab === &#39;combat&#39; ? &#39; active-combat&#39; : &#39;&#39;)&quot;
-               onclick=&quot;State.variables.combat.phase1Tab = &#39;combat&#39;; Engine.play(&#39;Combat_Encounter&#39;);&quot;&gt;
+               onclick=&quot;window.selectPhase1Tab(&#39;combat&#39;)&quot;&gt;
             ⚔️ Combat / Magic
           &lt;/div&gt;
           &lt;div @class=&quot;&#39;kp-tab-btn&#39; + (_c.phase1Tab === &#39;seduce&#39; ? &#39; active-seduce&#39; : &#39;&#39;)&quot;
-               onclick=&quot;State.variables.combat.phase1Tab = &#39;seduce&#39;; Engine.play(&#39;Combat_Encounter&#39;);&quot;&gt;
+               onclick=&quot;window.selectPhase1Tab(&#39;seduce&#39;)&quot;&gt;
             💋 Seduce / Charm
           &lt;/div&gt;
           &lt;div @class=&quot;&#39;kp-tab-btn&#39; + (_c.phase1Tab === &#39;control&#39; ? &#39; active-control&#39; : &#39;&#39;)&quot;
-               onclick=&quot;State.variables.combat.phase1Tab = &#39;control&#39;; Engine.play(&#39;Combat_Encounter&#39;);&quot;&gt;
+               onclick=&quot;window.selectPhase1Tab(&#39;control&#39;)&quot;&gt;
             🛡️ Guard / Control
           &lt;/div&gt;
         &lt;/div&gt;
@@ -4019,7 +4045,7 @@ window.processCombatTurn = function(command, extraArg) {
               &lt;&lt;set _holderName = (_sl.grabbedBy !== null &amp;&amp; _c.enemies[_sl.grabbedBy]) ? _c.enemies[_sl.grabbedBy].name : &quot;&quot;&gt;&gt;
               &lt;&lt;set _clothTag = window.getSlotClothingLabel(_sKey)&gt;&gt;
               &lt;div @class=&quot;&#39;dol-slot-card&#39; + (_isSel ? &#39; is-selected&#39; : &#39;&#39;) + (_sl.grabbedBy !== null ? &#39; is-grabbed&#39; : &#39;&#39;) + (_sl.state === &#39;penetrated&#39; ? &#39; is-penetrated&#39; : &#39;&#39;)&quot;
-                   @onclick=&quot;&#39;window.selectClinchSlot(\&#39;&#39; + _sKey + &#39;\&#39;); Engine.play(\&#39;Combat_Encounter\&#39;);&#39;&quot;&gt;
+                   @onclick=&quot;&#39;window.selectClinchSlot(\&#39;&#39; + _sKey + &#39;\&#39;)&#39;&quot;&gt;
                 &lt;div&gt;
                   &lt;b&gt;&lt;&lt;= _sl.name&gt;&gt;&lt;/b&gt;
                   &lt;&lt;if _clothTag isnot &quot;—&quot;&gt;&gt;
