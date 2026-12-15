@@ -9,27 +9,6 @@
   <<set _canAnalyze = window.canAnalyzeEnemy()>>
   <<set _threatPct = ($regionThreat ? ($regionThreat[_c.zone] || 0) : 0)>>
 
-  <style>
-    .kp-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
-    .kp-tab-btn { padding: 7px 6px; border-radius: 6px; border: 1px solid #333; background: #181818; color: #bbb; font-weight: bold; font-size: 0.78em; cursor: pointer; text-align: center; }
-    .kp-tab-btn.active-combat { border-color: #ef5350; background: rgba(239,83,80,0.16); color: #ffcdd2; }
-    .kp-tab-btn.active-seduce { border-color: #f06292; background: rgba(240,98,146,0.16); color: #f8bbd0; }
-    .kp-tab-btn.active-control { border-color: #42a5f5; background: rgba(66,165,245,0.16); color: #bbdefb; }
-
-    .dol-slot-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-bottom: 8px; }
-    @media (max-width: 600px) { .dol-slot-grid { grid-template-columns: 1fr; } }
-    .dol-slot-card { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border-radius: 5px; border: 1px solid #2e2e2e; background: #161616; cursor: pointer; font-size: 0.78em; }
-    .dol-slot-card.is-selected { border-color: #ffb74d; background: rgba(255,183,77,0.12); }
-    .dol-slot-card.is-grabbed { border-left: 3px solid #ef5350; }
-    .dol-slot-card.is-penetrated { border-left: 3px solid #ec407a; background: rgba(236,64,122,0.1); }
-
-    .dol-tactics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-    .tactic-red button { width: 100%; border-color: #e53935 !important; background: rgba(229,57,53,0.18) !important; color: #ffcdd2 !important; }
-    .tactic-orange button { width: 100%; border-color: #fb8c00 !important; background: rgba(251,140,0,0.18) !important; color: #ffe0b2 !important; }
-    .tactic-pink button { width: 100%; border-color: #ec407a !important; background: rgba(236,64,122,0.18) !important; color: #f8bbd0 !important; }
-    .tactic-purple button { width: 100%; border-color: #ab47bc !important; background: rgba(171,71,188,0.18) !important; color: #e1bee7 !important; }
-  </style>
-
   <!-- COMPACT ENEMY CARDS LIST (1 TO 3 CARDS) -->
   <div id="combat-enemy-zone" class="enemy-list">
     <<set _activeCount = 0>>
@@ -240,15 +219,15 @@
       <div class="combat-panel" style="padding: 8px 10px;">
         <div class="kp-tabs">
           <div @class="'kp-tab-btn' + (_c.phase1Tab === 'combat' ? ' active-combat' : '')"
-               onclick="State.variables.combat.phase1Tab = 'combat'; Engine.play('Combat_Encounter');">
+               onclick="window.selectPhase1Tab('combat')">
             ⚔️ Combat / Magic
           </div>
           <div @class="'kp-tab-btn' + (_c.phase1Tab === 'seduce' ? ' active-seduce' : '')"
-               onclick="State.variables.combat.phase1Tab = 'seduce'; Engine.play('Combat_Encounter');">
+               onclick="window.selectPhase1Tab('seduce')">
             💋 Seduce / Charm
           </div>
           <div @class="'kp-tab-btn' + (_c.phase1Tab === 'control' ? ' active-control' : '')"
-               onclick="State.variables.combat.phase1Tab = 'control'; Engine.play('Combat_Encounter');">
+               onclick="window.selectPhase1Tab('control')">
             🛡️ Guard / Control
           </div>
         </div>
@@ -388,7 +367,7 @@
               <<set _holderName = (_sl.grabbedBy !== null && _c.enemies[_sl.grabbedBy]) ? _c.enemies[_sl.grabbedBy].name : "">>
               <<set _clothTag = window.getSlotClothingLabel(_sKey)>>
               <div @class="'dol-slot-card' + (_isSel ? ' is-selected' : '') + (_sl.grabbedBy !== null ? ' is-grabbed' : '') + (_sl.state === 'penetrated' ? ' is-penetrated' : '')"
-                   @onclick="'window.selectClinchSlot(\'' + _sKey + '\'); Engine.play(\'Combat_Encounter\');'">
+                   @onclick="'window.selectClinchSlot(\'' + _sKey + '\')'">
                 <div>
                   <b><<= _sl.name>></b>
                   <<if _clothTag isnot "—">>

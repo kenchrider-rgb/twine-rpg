@@ -236,10 +236,22 @@ window.clearAllClinchSlots = function(c) {
   });
 };
 
+window.selectPhase1Tab = function(tabName) {
+  var scState = (typeof State !== "undefined") ? State : SugarCube.State;
+  var scEngine = (typeof Engine !== "undefined") ? Engine : SugarCube.Engine;
+  var c = scState.variables.combat;
+  if (!c) return;
+  c.phase1Tab = tabName;
+  scEngine.play("Combat_Encounter");
+};
+
 window.selectClinchSlot = function(slotKey) {
-  var c = State.variables.combat;
+  var scState = (typeof State !== "undefined") ? State : SugarCube.State;
+  var scEngine = (typeof Engine !== "undefined") ? Engine : SugarCube.Engine;
+  var c = scState.variables.combat;
   if (!c || !c.slots || !c.slots[slotKey] || !c.slots[slotKey].enabled) return;
   c.selectedSlot = slotKey;
+  scEngine.play("Combat_Encounter");
 };
 
 window.enterClinchPhase = function(c, initiatorIdx, initialSlotKey) {
