@@ -1,4 +1,5 @@
 :: StoryInit {"position":"100,400","size":"100,100"}
+<<nobr>>
 /* --- CHARACTER IDENTITY, ANATOMY & CURRENCY (Female + Futanari Path) --- */
 <<set $playerName = "Traveler">>
 <<set $age = 20>>
@@ -7,7 +8,7 @@
   vagina: true,
   breasts: "medium",   /* "small" | "medium" | "large" */
   anus: true,
-  penis: false,        /* Unlocked via late-game Futanari transformation */
+  penis: false,        /* Unlocked via Futanari transformation */
   futanariStage: 0     /* 0 = pure female, 1+ = futanari progression */
 }>>
 <<set $bodyParts = {
@@ -20,7 +21,7 @@
 }>>
 <<set $money = 50>>
 
-/* --- CORE PILLARS: PHYSIQUE & MIND (No focus field, direct allocation) --- */
+/* --- CORE PILLARS: PHYSIQUE & MIND --- */
 <<set $physique = {
   level: 1,
   xp: 0,
@@ -86,7 +87,7 @@
 }>>
 <<set $abyssDepth = 1>>
 
-/* --- CLOTHING LAYERS (DoL-style exposure tracking) --- */
+/* --- CLOTHING LAYERS --- */
 <<set $clothes = {
   upper: "dressed",   /* "dressed" | "displaced" | "stripped" */
   lower: "dressed",   /* "dressed" | "displaced" | "stripped" */
@@ -104,6 +105,7 @@
 <<set $inCombat = false>>
 <<set $combat = null>>
 <<set $scavengedToday = {}>>
+<<set $menuReturnPassage = "Town_Square">>
 
 /* --- WORLD FLAGS & INVENTORY --- */
 <<set $hasInnRoom = false>>
@@ -133,7 +135,8 @@
     combatsWon: 0,
     dodges: 0,
     criticalHits: 0,
-    kills: 0
+    kills: 0,
+    grapplesEscaped: 0
   },
   survival: {
     exhaustionCount: 0,
@@ -166,7 +169,8 @@
     creampiesReceived: 0,
     publicExposures: 0,
     nightExposedWalks: 0,
-    seductionsUsed: 0
+    seductionsUsed: 0,
+    lewdActionsUsed: 0
   },
   morality: {
     innocentsKilled: 0,
@@ -206,3 +210,4 @@
     bribesPaid: 0
   }
 }>>
+<</nobr>>

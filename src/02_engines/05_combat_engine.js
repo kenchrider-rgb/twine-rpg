@@ -36,8 +36,8 @@ window.ensureCombatStats = function() {
   if (!sv.stats.morality) sv.stats.morality = {};
 
   var defaults = {
-    combat: ["combatsWon", "kills", "criticalHits", "attacksMade", "dodges", "hitsTaken", "damageTaken"],
-    adult: ["seductionsUsed", "orgasmCount", "sexCount", "submissionCount", "dominationCount", "creampiesReceived"],
+    combat: ["combatsWon", "kills", "criticalHits", "attacksMade", "dodges", "hitsTaken", "damageTaken", "grapplesEscaped"],
+    adult: ["seductionsUsed", "orgasmCount", "sexCount", "submissionCount", "dominationCount", "creampiesReceived", "lewdActionsUsed"],
     corruption: ["spellsCast", "bloodMagicCast", "corruptionLevel"],
     trauma: ["nearDeathEvents"],
     morality: ["sanityLossEvents"]
@@ -259,6 +259,8 @@ window.startEncounter = function(enemyIds, returnPassage, inTown, zoneOverride) 
       desc: "A street thug with a dagger.",
       gender: "male",
       orientation: "straight",
+      tags: ["human"],
+      preferredSlots: ["leftHand", "rightHand", "vagina", "mouth"],
       level: 1,
       baseXp: 35,
       zone: "town",
@@ -286,6 +288,8 @@ window.startEncounter = function(enemyIds, returnPassage, inTown, zoneOverride) 
       desc: tpl.desc,
       gender: tpl.gender,
       orientation: tpl.orientation,
+      tags: Array.isArray(tpl.tags) ? tpl.tags.slice() : ["human"],
+      preferredSlots: Array.isArray(tpl.preferredSlots) ? tpl.preferredSlots.slice() : ["leftHand", "rightHand", "legs", "breasts", "mouth", "vagina", "anal"],
       level: finalLevel,
       tier: tier,
       baseXp: Math.round((tpl.baseXp || 40) * xpMult),
@@ -591,7 +595,8 @@ window.processCombatTurn = function(command) {
     }
     else if (command === "dawn_smite") {
       sv.mana = Math.max(0, sv.mana - 15);
-      var vsEvil = (target.id === "orc_scout" || target.id === "corrupted_knight") ? 12 : 0;
+      var hasEvilTag = Array.isArray(target.tags) && (target.tags.includes("orc") || target.tags.includes("flesh") || target.tags.includes("corrupted"));
+      var vsEvil = (hasEvilTag || target.id === "orc_scout" || target.id === "corrupted_knight") ? 12 : 0;
       var sDmg = Math.max(8, might + will + 6 + vsEvil);
       target.hp = Math.max(0, target.hp - sDmg);
       target.guard = Math.max(0, target.guard - 25);
@@ -645,7 +650,6 @@ window.processCombatTurn = function(command) {
        PHASE B: 7-SLOT GRAPPLE / SEX-BATTLE TURN (DoL Multi-Slot Control)
        ===================================================================== */
     var didCover = false;
-    var didSquirm = false;
 
     /* 1 & 2. RIGHT HAND & LEFT HAND (Unified "hands" mastery distributes per-hand buff) */
     ["rightHand", "leftHand"].forEach(function(hKey) {
@@ -670,6 +674,7 @@ window.processCombatTurn = function(command) {
           var hLust = window.applyEnemyArousal(fTarget, 9 + influence + buff.lustBonus, true);
           window.gainBodyMasteryXP("hands", 4);
           window.gainPillarXP("mind", 2);
+          sv.stats.adult.lewdActionsUsed += 1;
           c.dominantActs += 1;
           log.push("🖐️ " + hLabel + " strokes " + fTarget.name + " (+" + hLust + " Lust, +" + buff.lustBonus + " Hand Mastery).");
         } else if (slot.action === "fix_clothes") {
@@ -708,6 +713,7 @@ window.processCombatTurn = function(command) {
           if (roll >= holder.difficulty * 2) {
             slot.occupiedBy = null;
             slot.state = "free";
+            sv.stats.combat.grapplesEscaped += 1;
             window.gainPillarXP("physique", 3);
             log.push("💪 You wrench your " + hLabel.toLowerCase() + " free from " + holder.name + "!");
           } else {
@@ -717,6 +723,7 @@ window.processCombatTurn = function(command) {
           var occLust = window.applyEnemyArousal(holder, 11 + influence + buff.lustBonus, true);
           window.gainBodyMasteryXP("hands", 5);
           window.gainPillarXP("mind", 2);
+          sv.stats.adult.lewdActionsUsed += 1;
           c.submissiveActs += 1;
           log.push("🖐️ " + hLabel + " caresses " + holder.name + " within their grip (+" + occLust + " Lust).");
         } else {
@@ -749,12 +756,15 @@ window.processCombatTurn = function(command) {
       } else if (mSlot.action === "kiss" && window.isEnemyActive(target)) {
         var kLust = window.applyEnemyArousal(target, 12 + influence + mBuff.lustBonus, true);
         window.gainBodyMasteryXP("mouth", 4);
+        sv.stats.adult.lewdActionsUsed += 1;
         log.push("💋 You kiss " + target.name + " (+" + kLust + " Lust).");
       } else if (mSlot.action === "siphon_kiss" && window.isEnemyActive(target)) {
         var skLust = window.applyEnemyArousal(target, 15 + influence + mBuff.lustBonus, true);
-        sv.mana = Math.clamp(sv.mana + 15, 0, sv.maxMana);
+        sv.mana = Math.clamp(sv.mana + 18, 0, sv.maxMana);
+        sv.stamina = Math.clamp(sv.stamina + 10, 0, sv.maxStamina);
         window.gainBodyMasteryXP("mouth", 5);
-        log.push("🔮 Essence Kiss on " + target.name + " (+15 Mana, +" + skLust + " Lust)!");
+        sv.stats.adult.lewdActionsUsed += 1;
+        log.push("🔮 Essence Kiss on " + target.name + " (+18 Mana, +10 Stamina, +" + skLust + " Lust)!");
       }
     } else {
       var mHolder = c.enemies[mSlot.occupiedBy];
@@ -765,6 +775,7 @@ window.processCombatTurn = function(command) {
         if (might + grace + mBuff.breakBonus + Math.floor(Math.random() * 6) >= mHolder.difficulty * 2) {
           mSlot.occupiedBy = null;
           mSlot.state = "free";
+          sv.stats.combat.grapplesEscaped += 1;
           log.push("💨 You wrench your head free from " + mHolder.name + "!");
         } else {
           log.push("You strain to pull your head back from " + mHolder.name + ", failing.");
@@ -775,14 +786,19 @@ window.processCombatTurn = function(command) {
         mHolder.anger = Math.clamp(mHolder.anger + 20, 0, 100);
         mSlot.occupiedBy = null;
         mSlot.state = "free";
+        sv.stats.combat.grapplesEscaped += 1;
         log.push("🦷 You sink your teeth into " + mHolder.name + ", forcing them back (-" + hbDmg + " HP)!");
       } else {
         var mLust = window.applyEnemyArousal(mHolder, 15 + influence * 2 + mBuff.lustBonus, true);
         sv.arousal = Math.clamp(sv.arousal + Math.max(2, 8 - willArousalResist), 0, sv.maxArousal);
         window.gainBodyMasteryXP("mouth", 6);
         window.gainPillarXP("mind", 3);
+        sv.stats.adult.lewdActionsUsed += 1;
         c.submissiveActs += 1;
-        if (mSlot.action === "siphon_kiss") sv.mana = Math.clamp(sv.mana + 15, 0, sv.maxMana);
+        if (mSlot.action === "siphon_kiss") {
+          sv.mana = Math.clamp(sv.mana + 18, 0, sv.maxMana);
+          sv.stamina = Math.clamp(sv.stamina + 10, 0, sv.maxStamina);
+        }
         log.push("👄 You use your mouth on " + mHolder.name + " (+" + mLust + " Lust).");
       }
     }
@@ -794,6 +810,7 @@ window.processCombatTurn = function(command) {
       if (bSlot.action === "press_chest" && window.isEnemyActive(target)) {
         var pcLust = window.applyEnemyArousal(target, 10 + influence + bBuff.lustBonus, true);
         window.gainBodyMasteryXP("breasts", 4);
+        sv.stats.adult.lewdActionsUsed += 1;
         log.push("🍒 You press your chest against " + target.name + " (+" + pcLust + " Lust).");
       }
     } else {
@@ -805,6 +822,7 @@ window.processCombatTurn = function(command) {
         if (grace + bBuff.breakBonus + Math.floor(Math.random() * 6) >= bHolder.difficulty * 2) {
           bSlot.occupiedBy = null;
           bSlot.state = "free";
+          sv.stats.combat.grapplesEscaped += 1;
           log.push("💨 You twist your torso away from " + bHolder.name + "'s hands!");
         }
       } else if (bSlot.action === "milk_tease") {
@@ -812,6 +830,7 @@ window.processCombatTurn = function(command) {
         sv.arousal = Math.clamp(sv.arousal + Math.max(2, 7 - willArousalResist), 0, sv.maxArousal);
         window.gainBodyMasteryXP("breasts", 5);
         window.gainPillarXP("mind", 2);
+        sv.stats.adult.lewdActionsUsed += 1;
         log.push("🍒 You arch into " + bHolder.name + "'s touch (+" + mtLust + " Lust).");
       }
     }
@@ -824,6 +843,7 @@ window.processCombatTurn = function(command) {
         var vgLust = window.applyEnemyArousal(target, 12 + influence + vBuff.lustBonus, true);
         sv.arousal = Math.clamp(sv.arousal + Math.max(2, 8 - willArousalResist), 0, sv.maxArousal);
         window.gainBodyMasteryXP("vagina", 4);
+        sv.stats.adult.lewdActionsUsed += 1;
         log.push("🔥 You grind your hips against " + target.name + " (+" + vgLust + " Lust).");
       }
     } else {
@@ -835,17 +855,21 @@ window.processCombatTurn = function(command) {
         if (c.slots.legs.occupiedBy === null && (might + grace + vBuff.breakBonus + Math.floor(Math.random() * 6) >= vHolder.difficulty * 2 + 1)) {
           vSlot.occupiedBy = null;
           vSlot.state = "free";
+          sv.stats.combat.grapplesEscaped += 1;
           log.push("💪 You heave your hips back and break free from " + vHolder.name + "!");
         } else {
           sv.pain = Math.clamp(sv.pain + 4, 0, 100);
           log.push("You try to pull your hips free from " + vHolder.name + ", but remain pinned.");
         }
       } else if (vSlot.action === "squeeze_vagina" || vSlot.action === "serpent_rhythm") {
-        var multBonus = (vSlot.action === "serpent_rhythm") ? 24 : 16;
+        var isSerpent = (vSlot.action === "serpent_rhythm");
+        var multBonus = isSerpent ? 24 : 16;
         var sqLust = window.applyEnemyArousal(vHolder, multBonus + influence * 2 + vBuff.lustBonus, true);
-        sv.arousal = Math.clamp(sv.arousal + Math.max(2, 10 - willArousalResist), 0, sv.maxArousal);
+        var selfGain = isSerpent ? Math.max(1, Math.round((10 - willArousalResist) * 0.5)) : Math.max(2, 10 - willArousalResist);
+        sv.arousal = Math.clamp(sv.arousal + selfGain, 0, sv.maxArousal);
         window.gainBodyMasteryXP("vagina", 6);
         window.gainPillarXP("mind", 4);
+        sv.stats.adult.lewdActionsUsed += 1;
         c.dominantActs += 1;
         log.push("🔥 You tighten and roll your hips around " + vHolder.name + " (+" + sqLust + " Lust)!");
       } else {
@@ -866,6 +890,7 @@ window.processCombatTurn = function(command) {
         if (c.slots.legs.occupiedBy === null && (might + grace + aBuff.breakBonus + Math.floor(Math.random() * 6) >= aHolder.difficulty * 2 + 1)) {
           aSlot.occupiedBy = null;
           aSlot.state = "free";
+          sv.stats.combat.grapplesEscaped += 1;
           log.push("💪 You wrench free from " + aHolder.name + "'s rear hold!");
         } else {
           sv.pain = Math.clamp(sv.pain + 5, 0, 100);
@@ -875,6 +900,7 @@ window.processCombatTurn = function(command) {
         sv.arousal = Math.clamp(sv.arousal + Math.max(2, 10 - willArousalResist), 0, sv.maxArousal);
         window.gainBodyMasteryXP("anal", 6);
         window.gainPillarXP("mind", 4);
+        sv.stats.adult.lewdActionsUsed += 1;
         log.push("🔥 You clench tightly around " + aHolder.name + " (+" + anLust + " Lust)!");
       }
     }
@@ -897,6 +923,7 @@ window.processCombatTurn = function(command) {
       } else if (lSlot.action === "entwine_legs" && window.isEnemyActive(target)) {
         var legLust = window.applyEnemyArousal(target, 11 + influence + lBuff.lustBonus, true);
         window.gainBodyMasteryXP("legs", 4);
+        sv.stats.adult.lewdActionsUsed += 1;
         log.push("🦵 You hook your legs around " + target.name + "'s waist (+" + legLust + " Lust).");
       } else if (lSlot.action === "escape") {
         if (window.countOccupiedSlots(c) === 0) {
@@ -917,6 +944,7 @@ window.processCombatTurn = function(command) {
         if (might + grace + lBuff.breakBonus + Math.floor(Math.random() * 6) >= lHolder.difficulty * 2) {
           lSlot.occupiedBy = null;
           lSlot.state = "free";
+          sv.stats.combat.grapplesEscaped += 1;
           window.gainPillarXP("physique", 3);
           log.push("🦵 You kick your legs free from " + lHolder.name + "!");
         } else {
@@ -926,12 +954,9 @@ window.processCombatTurn = function(command) {
         var llLust = window.applyEnemyArousal(lHolder, 15 + influence + lBuff.lustBonus, true);
         window.gainBodyMasteryXP("legs", 5);
         window.gainPillarXP("mind", 3);
+        sv.stats.adult.lewdActionsUsed += 1;
         log.push("🦵 You lock your ankles behind " + lHolder.name + ", pulling them deeper (+" + llLust + " Lust)!");
       }
-    }
-
-    if (didCover || didSquirm) {
-      /* Minor defensive mitigation tracked for enemy step */
     }
   }
 
@@ -1029,27 +1054,38 @@ window.processCombatTurn = function(command) {
         sv.pain = Math.clamp(sv.pain + Math.round(10 * enemy.roughness), 0, 100);
         sv.stats.combat.hitsTaken += 1;
         sv.stats.combat.damageTaken += rDmg;
+        if (window.hasSkill("lst_t2_maso")) {
+          sv.stamina = Math.clamp(sv.stamina + 6, 0, sv.maxStamina);
+          sv.arousal = Math.clamp(sv.arousal + 5, 0, sv.maxArousal);
+        }
         log.push("⚔️ " + enemy.name + " slashes you cleanly (-" + rDmg + " HP, +Pain)!");
       }
     } else {
-      /* Grapple AI: Escalate occupied slots or claim a free slot */
+      /* Grapple AI: Escalate occupied slots or claim a preferred free slot */
       var mySlots = window.SLOT_KEYS.filter(function(k) { return c.slots[k].occupiedBy === ei; });
 
       if (enemy.anger >= 75 && Math.random() < 0.45) {
         var gHp = Math.max(1, Math.round((8 + Math.floor(Math.random() * 5)) * enemy.roughness) - dmgReduce);
         sv.health = Math.max(0, sv.health - gHp);
         sv.pain = Math.clamp(sv.pain + 10, 0, 100);
+        if (window.hasSkill("lst_t2_maso")) {
+          sv.stamina = Math.clamp(sv.stamina + 6, 0, sv.maxStamina);
+          sv.arousal = Math.clamp(sv.arousal + 5, 0, sv.maxArousal);
+        }
         log.push("💢 Enraged, " + enemy.name + " strikes you brutally (-" + gHp + " HP)!");
         continue;
       }
 
       /* Try to claim an additional slot if holding < 2 slots */
       if (mySlots.length < 2 && Math.random() < 0.55) {
-        var candidates = ["leftHand", "rightHand", "legs", "breasts", "mouth", "vagina", "anal"];
+        var baseOrder = ["leftHand", "rightHand", "legs", "breasts", "mouth", "vagina", "anal"];
+        var candidates = Array.isArray(enemy.preferredSlots) ? enemy.preferredSlots.slice() : [];
+        baseOrder.forEach(function(bk) { if (!candidates.includes(bk)) candidates.push(bk); });
+
         var claimed = false;
         for (var ci = 0; ci < candidates.length; ci++) {
           var ck = candidates[ci];
-          if (c.slots[ck].occupiedBy !== null) continue;
+          if (!c.slots[ck] || c.slots[ck].occupiedBy !== null) continue;
           if (ck === "breasts" && sv.clothes.upper === "dressed") continue;
           if ((ck === "vagina" || ck === "anal") && (sv.clothes.lower === "dressed" || sv.clothes.under === "dressed")) continue;
 
@@ -1075,6 +1111,7 @@ window.processCombatTurn = function(command) {
       } else {
         /* Stimulate occupied slots */
         var rawArousal = Math.round((12 * multiScale) - willArousalResist);
+        if (window.hasSkill("sol_t1_will")) rawArousal = Math.round(rawArousal * 0.75);
         var addArousal = Math.max(2, rawArousal);
         sv.arousal = Math.clamp(sv.arousal + addArousal, 0, sv.maxArousal);
         var eGain = window.applyEnemyArousal(enemy, enemy.lustGain, true);
