@@ -8,6 +8,14 @@ body {
   line-height: 1.5;
 }
 
+/* Lock SugarCube Undo/Redo arrows during active combat encounters */
+body.in-combat-lock #history-backward,
+body.in-combat-lock #history-forward {
+  opacity: 0.22 !important;
+  pointer-events: none !important;
+  cursor: default !important;
+}
+
 #passages {
   max-width: 820px;
   margin: 0 auto;
@@ -47,6 +55,7 @@ button:hover:not(:disabled) {
 }
 
 button:disabled {
+  opacity: 0.42;
   cursor: not-allowed;
 }
 
@@ -103,78 +112,114 @@ select {
 }
 
 /* ==========================================================================
-   COMPACT ENEMY CARDS UI (combat.twee)
+   COMPACT 3-COLUMN ENEMY CARDS UI (combat.twee)
    ========================================================================== */
 .enemy-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
   margin-bottom: 8px;
+  align-items: start;
 }
 
 .enemy-card {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid #3c3c46;
   border-radius: 6px;
-  padding: 7px 10px;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.enemy-card:has(> a.link-internal) {
+  padding: 8px 10px;
   cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
 }
 
-.enemy-card:has(> a.link-internal):hover {
+.enemy-card:hover {
   border-color: #78909c;
   background: rgba(255, 255, 255, 0.065);
 }
 
-.enemy-card.is-targeted {
-  border-color: #ffd54f;
-  background: rgba(255, 213, 79, 0.07);
+.enemy-card.stage-hold {
+  border-color: #ffb74d;
+  background: rgba(255, 183, 77, 0.055);
 }
 
-.enemy-card > a.link-internal {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  opacity: 0;
+.enemy-card.stage-active {
+  border-color: #ec407a;
+  background: rgba(236, 64, 122, 0.07);
+}
+
+.enemy-card.stage-assist {
+  border-color: #42a5f5;
+  background: rgba(66, 165, 245, 0.055);
+}
+
+.enemy-card.stage-outside {
+  opacity: 0.82;
+}
+
+.enemy-card.is-targeted {
+  border-color: #ffd54f;
+  box-shadow: 0 0 0 1px rgba(255, 213, 79, 0.35);
 }
 
 .enemy-card-top {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 3px 8px;
-  margin-bottom: 6px;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .enemy-name-row {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 5px;
 }
 
 .enemy-name {
   font-weight: 700;
-  font-size: 0.94em;
+  font-size: 0.88em;
   color: #ef9a9a;
+  line-height: 1.25;
 }
 
 .enemy-lv {
-  font-size: 0.76em;
+  font-size: 0.72em;
   color: #ffd54f;
   font-weight: 600;
+  white-space: nowrap;
+}
+
+.enemy-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.clinch-pos-badge {
+  font-size: 0.64em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #2f3340;
+  color: #e2e6f0;
+  border: 1px solid #4c5266;
+}
+
+.clinch-pos-badge.badge-muted {
+  background: #1e2028;
+  color: #90a4ae;
+  border-color: #3a3e4d;
 }
 
 .enemy-badge {
-  font-size: 0.66em;
+  font-size: 0.64em;
   font-weight: 700;
   letter-spacing: 0.04em;
-  padding: 1px 6px;
+  padding: 1px 5px;
   border-radius: 4px;
   text-transform: uppercase;
 }
@@ -209,23 +254,38 @@ select {
   border: 1px solid rgba(255, 112, 67, 0.45);
 }
 
+.badge-hold {
+  background: rgba(255, 183, 77, 0.2);
+  color: #ffe082;
+  border: 1px solid rgba(255, 183, 77, 0.48);
+}
+
 .enemy-parens {
-  font-size: 0.74em;
+  font-size: 0.7em;
   color: #b0bec5;
 }
 
+.clinch-slot-line {
+  font-size: 0.74em;
+  color: #f8bbd0;
+  background: rgba(0, 0, 0, 0.22);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Vertical bars inside 3-column cards so labels stay crisp */
 .enemy-bars-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .enemy-bar-label {
   display: flex;
   justify-content: space-between;
-  font-size: 0.72em;
+  font-size: 0.69em;
   color: #cfd8dc;
-  margin-bottom: 2px;
+  margin-bottom: 1px;
 }
 
 .enemy-bar-track {
@@ -245,29 +305,124 @@ select {
 .fill-lust  { background: #f06292; }
 
 .enemy-desc-line {
-  font-size: 0.76em;
+  font-size: 0.72em;
   color: #90a4ae;
   font-style: italic;
-  margin-top: 5px;
+}
+
+/* Inline Phase 2 Action Buttons directly inside Enemy Cards */
+.clinch-card-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.c-inline-btn {
+  padding: 5px 6px;
+  font-size: 0.73em;
+  font-weight: 600;
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.c-btn-red:not(:disabled) {
+  border-color: #c62828;
+  color: #ef9a9a;
+  background: rgba(229, 57, 53, 0.12);
+}
+.c-btn-red:hover:not(:disabled) {
+  background: rgba(229, 57, 53, 0.24);
+  border-color: #ef5350;
+}
+
+.c-btn-orange:not(:disabled) {
+  border-color: #ef6c00;
+  color: #ffcc80;
+  background: rgba(251, 140, 0, 0.12);
+}
+.c-btn-orange:hover:not(:disabled) {
+  background: rgba(251, 140, 0, 0.24);
+  border-color: #ffa726;
+}
+
+.c-btn-pink:not(:disabled) {
+  border-color: #c2185b;
+  color: #f48fb1;
+  background: rgba(236, 64, 122, 0.14);
+}
+.c-btn-pink:hover:not(:disabled) {
+  background: rgba(236, 64, 122, 0.26);
+  border-color: #f06292;
+}
+
+.c-btn-purple:not(:disabled) {
+  border-color: #7b1fa2;
+  color: #ce93d8;
+  background: rgba(171, 71, 188, 0.12);
+}
+.c-btn-purple:hover:not(:disabled) {
+  background: rgba(171, 71, 188, 0.24);
+  border-color: #ba68c8;
+}
+
+.fallen-lust-line {
+  padding: 5px 9px;
+  margin-bottom: 6px;
+  border: 1px dashed #f06292;
+  border-radius: 6px;
+  background: rgba(240, 98, 146, 0.08);
+  font-size: 0.76em;
+  color: #f8bbd0;
 }
 
 /* ==========================================================================
-   COMBAT PANELS, LOG & PHASE 1 KP TABS
+   COMBAT PANELS, LOG, PHASE 1 & PHASE 2 BOTTOM TABS
    ========================================================================== */
 .combat-panel {
   background: rgba(255, 255, 255, 0.035);
   border: 1px solid #34343e;
   border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.player-vitals-bar {
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  font-size: 0.78em;
+  line-height: 1.45;
+}
+
+.vitals-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+.vitals-sub {
+  margin-top: 3px;
 }
 
 .combat-log {
   background: rgba(16, 16, 22, 0.88);
   border: 1px solid #2e2e38;
   border-radius: 6px;
-  max-height: 165px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  font-size: 0.82em;
+  max-height: 130px;
   overflow-y: auto;
-  line-height: 1.42;
+  line-height: 1.4;
   color: #e0e0e0;
+}
+
+.log-line {
+  margin-bottom: 3px;
 }
 
 .kp-tabs {
@@ -275,6 +430,10 @@ select {
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
   margin-bottom: 8px;
+}
+
+.kp-tabs-2 {
+  grid-template-columns: repeat(2, 1fr);
 }
 
 .kp-tab-btn {
@@ -285,7 +444,6 @@ select {
   color: #bbb;
   font-weight: bold;
   font-size: 0.76em;
-  cursor: pointer;
   text-align: center;
   user-select: none;
   white-space: nowrap;
@@ -311,217 +469,112 @@ select {
   color: #bbdefb;
 }
 
-/* ==========================================================================
-   PHASE 2: DEGREES OF LEWDITY (DoL) SINGLE-LINE RADIO-DOT ACCORDION MENU
-   ========================================================================== */
-.dol-part-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.dol-part-item {
-  border: 1px solid #2d2d37;
-  border-left: 3px solid #66bb6a;
-  border-radius: 4px;
-  background: #14141a;
-  overflow: hidden;
-}
-
-.dol-part-item.is-grabbed {
-  border-left-color: #ef5350;
-}
-
-.dol-part-item.is-penetrated {
-  border-left-color: #ec407a;
-  background: rgba(236, 64, 122, 0.06);
-}
-
-.dol-part-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 8px;
-  font-size: 0.78em;
-  cursor: pointer;
-  user-select: none;
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.dol-part-header:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.dol-part-title {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.dol-part-status {
-  flex-shrink: 0;
-  font-size: 0.92em;
-}
-
-.dol-queued-tag {
-  margin-left: 4px;
-  padding: 0 5px;
-  border-radius: 3px;
-  font-size: 0.85em;
-  background: rgba(255, 213, 79, 0.16);
-  border: 1px solid rgba(255, 213, 79, 0.45);
-  color: #ffe082;
-}
-
-.dol-arrow {
-  display: inline-block;
-  color: #90a4ae;
-  transition: transform 0.12s ease;
-}
-
-.dol-part-item.is-open .dol-arrow {
-  transform: rotate(90deg);
-  color: #ffd54f;
-}
-
-.dol-part-body {
-  display: none;
-  padding: 6px 7px;
-  border-top: 1px solid #24242e;
-  background: #101015;
-}
-
-.dol-part-item.is-open .dol-part-body {
-  display: block;
-}
-
-.dol-act-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 5px;
-}
-
-/* Compact Single-Line Radio-Dot Choice (No Big Icons) */
-.dol-choice {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 7px;
-  border-radius: 4px;
-  border: 1px solid #383844;
-  background: #181820;
-  font-size: 0.75em;
-  line-height: 1.2;
-  cursor: pointer;
-  user-select: none;
-  min-width: 0;
-}
-
-.dol-txt {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.dol-dot {
-  flex-shrink: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
-  background: transparent;
-  box-sizing: border-box;
-}
-
-.dol-choice.is-selected .dol-dot {
-  background: currentColor;
-  box-shadow: 0 0 4px currentColor;
-}
-
-.dol-choice.is-disabled {
-  opacity: 0.38;
-  cursor: not-allowed;
-  border-color: #2b2b34 !important;
-  color: #787885 !important;
-  background: #141419 !important;
-}
-
-.dol-c-red:not(.is-disabled) {
-  border-color: #b71c1c;
-  color: #ef9a9a;
-}
-.dol-c-red.is-selected {
-  background: rgba(229, 57, 53, 0.22);
-  border-color: #ef5350;
-}
-
-.dol-c-orange:not(.is-disabled) {
-  border-color: #e65100;
-  color: #ffcc80;
-}
-.dol-c-orange.is-selected {
-  background: rgba(251, 140, 0, 0.22);
-  border-color: #ffa726;
-}
-
-.dol-c-pink:not(.is-disabled) {
-  border-color: #ad1457;
-  color: #f48fb1;
-}
-.dol-c-pink.is-selected {
-  background: rgba(236, 64, 122, 0.24);
-  border-color: #f06292;
-}
-
-.dol-c-purple:not(.is-disabled) {
-  border-color: #6a1b9a;
-  color: #ce93d8;
-}
-.dol-c-purple.is-selected {
-  background: rgba(171, 71, 188, 0.22);
-  border-color: #ba68c8;
-}
-
-/* Continue & Utility Bar */
-.dol-continue-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 8px;
-}
-
-.dol-continue-main {
-  flex: 1 1 100%;
-}
-
-.dol-continue-main button {
-  width: 100%;
-  font-weight: 700;
+.kp-tab-btn.active-talk {
   border-color: #66bb6a;
   background: rgba(102, 187, 106, 0.16);
   color: #c8e6c9;
-  padding: 7px 10px;
 }
 
-.dol-continue-row > button {
-  flex: 1 1 auto;
-  font-size: 0.76em;
-  padding: 5px 8px;
-  white-space: nowrap;
+.kp-tab-panel.is-hidden {
+  display: none;
+}
+
+.combat-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.clinch-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 7px;
+  font-size: 0.74em;
+}
+
+.clinch-free-line {
+  color: #90a4ae;
+}
+
+.clinch-directive-pill {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(102, 187, 106, 0.16);
+  border: 1px solid rgba(102, 187, 106, 0.45);
+  color: #c8e6c9;
+  font-weight: 600;
+}
+
+.c-bottom-red:not(:disabled) {
+  border-color: #c62828;
+  color: #ffcdd2;
+}
+.c-bottom-blue:not(:disabled) {
+  border-color: #1976d2;
+  color: #bbdefb;
+}
+.c-bottom-gold:not(:disabled) {
+  border-color: #f9a825;
+  color: #ffe082;
+}
+.c-bottom-talk:not(:disabled) {
+  border-color: #388e3c;
+  color: #c8e6c9;
+}
+
+.quick-dispatch-bar {
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border: 1px solid #ffd54f;
+  border-radius: 6px;
+  background: rgba(255, 213, 79, 0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78em;
+  color: #ffd54f;
+}
+
+.stun-banner {
+  margin: 8px 0;
+  padding: 8px;
+  border-left: 3px solid #f06292;
+  background: rgba(240, 98, 146, 0.12);
+  font-size: 0.85em;
+}
+
+.outcome-box {
+  margin: 10px 0;
+  padding: 10px 12px;
+  font-size: 0.88em;
+  border-radius: 4px;
+}
+
+.outcome-death    { border-left: 4px solid #e53935; background: rgba(229, 57, 53, 0.16); }
+.outcome-enslaved { border-left: 4px solid #ab47bc; background: rgba(171, 71, 188, 0.16); }
+.outcome-defeat   { border-left: 4px solid #fb8c00; background: rgba(251, 140, 0, 0.14); }
+.outcome-win      { border-left: 4px solid #66bb6a; background: rgba(102, 187, 106, 0.12); }
+
+.outcome-btn {
+  width: 100%;
+  font-weight: 700;
+  padding: 8px 12px;
 }
 
 /* ==========================================================================
    MOBILE RESPONSIVENESS (Android / Narrow Viewports)
    ========================================================================== */
-@media (max-width: 420px) {
-  .enemy-bars-grid {
-    gap: 5px;
+@media (max-width: 680px) {
+  .enemy-list {
+    grid-template-columns: 1fr;
   }
+}
+
+@media (max-width: 420px) {
   .enemy-bar-label {
     font-size: 0.66em;
   }
@@ -529,8 +582,7 @@ select {
     padding: 5px 4px;
     font-size: 0.71em;
   }
-  .dol-choice {
-    font-size: 0.72em;
-    padding: 5px 6px;
+  .c-inline-btn {
+    font-size: 0.7em;
   }
 }
